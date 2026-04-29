@@ -1,136 +1,145 @@
-const filtrosCategorias = document.getElementById("filtrosCategorias");
 const listaProdutos = document.getElementById("listaProdutos");
 const semProdutos = document.getElementById("semProdutos");
+const filtrosCategorias = document.getElementById("filtrosCategorias");
 
-let categoriaAtiva = null;
+let produtos = [];
+let categoriaAtual = "todos";
 
-// depois isso vem do backend
-const categorias = [];
+async function carregarProdutos() {
+  const resposta = await fetch("/produtos");
+  produtos = await resposta.json();
 
-// depois isso vem do backend
-const produtos = [];
-
-function formatarMoeda(valor) {
-  return Number(valor || 0).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
+  filtrarCategoria(categoriaAtual);
 }
 
-function renderizarCategorias(lista) {
-  filtrosCategorias.innerHTML = "";
+async function carregarCategorias() {
+  const resposta = await fetch("/categorias");
+  const categorias = await resposta.json();
 
-  lista.forEach((categoria) => {
-    const botao = document.createElement("button");
-    botao.className = "btn-categoria";
-    botao.textContent = categoria.nome;
-
-    if (categoriaAtiva === categoria.id) {
-      botao.classList.add("ativa");
-    }
-
-    botao.addEventListener("click", () => {
-      if (categoriaAtiva === categoria.id) {
-        categoriaAtiva = null;
-      } else {
-        categoriaAtiva = categoria.id;
-      }
-
-      renderizarCategorias(categorias);
-      renderizarProdutos();
-    });
-
-    filtrosCategorias.appendChild(botao);
-  });
-}
-
-function criarCardProduto(produto) {
-  const card = document.createElement("div");
-  card.className = "produto-card";
-
-  if (produto.ativo === false) {
-    card.classList.add("oculto");
-  }
-
-  card.innerHTML = `
-    <div class="produto-esquerda">
-      <img class="produto-imagem" src="${produto.imagem || ""}" alt="${produto.nome || ""}">
-      <div class="produto-info">
-        <div class="produto-nome">${produto.nome || ""}</div>
-        <div class="produto-descricao">${produto.descricao || ""}</div>
-      </div>
-    </div>
-
-    <div class="produto-preco">${formatarMoeda(produto.preco)}</div>
-
-    <div class="produto-acoes">
-      <button class="btn-visibilidade ${produto.ativo === false ? "oculto" : "visivel"}">
-        ${produto.ativo === false ? "🙈" : "👁"}
-      </button>
-
-      <button class="btn-editar">EDITAR</button>
-      <button class="btn-excluir">🗑</button>
-    </div>
+  filtrosCategorias.innerHTML = `
+    <button class="filtro-categoria active" data-id="todos" onclick="filtrarCategoria('todos')">
+      Todos
+    </button>
   `;
 
-  const btnVisibilidade = card.querySelector(".btn-visibilidade");
-  const btnEditar = card.querySelector(".btn-editar");
-  const btnExcluir = card.querySelector(".btn-excluir");
-
-  btnVisibilidade.addEventListener("click", () => {
-    alterarVisibilidade(produto.id);
+  categorias.forEach((cat) => {
+    filtrosCategorias.innerHTML += `
+      <button class="filtro-categoria" data-id="${cat.id}" onclick="filtrarCategoria(${cat.id})">
+        ${cat.nome}
+      </button>
+    `;
   });
-
-  btnEditar.addEventListener("click", () => {
-    window.location.href = `editar-produto.html?id=${produto.id}`;
-  });
-
-  btnExcluir.addEventListener("click", () => {
-    excluirProduto(produto.id);
-  });
-
-  return card;
 }
 
-function renderizarProdutos() {
-  listaProdutos.innerHTML = "";
+function atualizarBotaoCategoria(idCategoria) {
+  document.querySelectorAll(".filtro-categoria").forEach((btn) => {
+    btn.classList.remove("active");
+  });
 
-  let listaFiltrada = produtos;
+  const botaoAtivo = document.querySelector(`.filtro-categoria[data-id="${idCategoria}"]`);
 
-  if (categoriaAtiva !== null) {
-    listaFiltrada = produtos.filter(
-      (produto) => produto.categoria_id === categoriaAtiva
-    );
+  if (botaoAtivo) {
+    botaoAtivo.classList.add("active");
+  }
+}
+
+function filtrarCategoria(idCategoria) {
+  categoriaAtual = idCategoria;
+  atualizarBotaoCategoria(idCategoria);
+
+  if (idCategoria === "todos") {
+    renderizarProdutos(produtos);
+    return;
   }
 
-  if (!listaFiltrada.length) {
+  const filtrados = produtos.filter((produto) => produto.categoria_id == idCategoria);
+  renderizarProdutos(filtrados);
+}
+
+function renderizarProdutos(lista) {
+  listaProdutos.innerHTML = "";
+
+  if (!lista || lista.length === 0) {
     semProdutos.style.display = "block";
     return;
   }
 
   semProdutos.style.display = "none";
 
-  listaFiltrada.forEach((produto) => {
-    listaProdutos.appendChild(criarCardProduto(produto));
+  lista.forEach((produto) => {
+    const imagem = produto.imagem || "/admin/assets/img/sem-imagem.png";
+
+    listaProdutos.innerHTML += `
+      <div class="produto-card ${produto.ativo ? "" : "produto-inativo"}">
+        <img 
+          src="${imagem}" 
+          alt="${produto.nome}" 
+          class="produto-img"
+          onerror="this.src='/admin/assets/img/sem-imagem.png'"
+        >
+
+        <div class="produto-info">
+          <h3>${produto.nome}</h3>
+          <p>${produto.descricao || ""}</p>
+        </div>
+
+        <div class="produto-preco">
+          R$ ${Number(produto.preco).toFixed(2).replace(".", ",")}
+        </div>
+
+        <div class="produto-acoes">
+          <button class="btn-olho ${produto.ativo ? "ativo" : "inativo"}" onclick="alterarStatus(${produto.id}, ${produto.ativo})">
+            ${produto.ativo ? "👁" : "🚫"}
+          </button>
+
+          <a href="/admin/editar-produto?id=${produto.id}" class="btn-editar">
+            EDITAR
+          </a>
+
+          <button class="btn-excluir" onclick="excluirProduto(${produto.id})">
+            🗑
+          </button>
+        </div>
+      </div>
+    `;
   });
 }
 
-function alterarVisibilidade(id) {
-  const produto = produtos.find((item) => item.id === id);
-  if (!produto) return;
+async function alterarStatus(id, ativoAtual) {
+  const novoStatus = ativoAtual ? 0 : 1;
 
-  produto.ativo = !produto.ativo;
-  renderizarProdutos();
+  const resposta = await fetch(`/produtos/${id}/status`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      ativo: novoStatus
+    })
+  });
+
+  if (resposta.ok) {
+    await carregarProdutos();
+  } else {
+    alert("Erro ao alterar status do produto");
+  }
 }
 
-function excluirProduto(id) {
-  console.log("Excluir produto:", id);
-  // depois você liga com backend
+async function excluirProduto(id) {
+  const confirmar = confirm("Tem certeza que deseja excluir este produto?");
+
+  if (!confirmar) return;
+
+  const resposta = await fetch(`/produtos/${id}`, {
+    method: "DELETE"
+  });
+
+  if (resposta.ok) {
+    await carregarProdutos();
+  } else {
+    alert("Erro ao excluir produto");
+  }
 }
 
-function iniciarCardapio() {
-  renderizarCategorias(categorias);
-  renderizarProdutos();
-}
-
-iniciarCardapio();
+carregarCategorias();
+carregarProdutos();

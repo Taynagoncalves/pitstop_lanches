@@ -1,17 +1,25 @@
 const express = require("express");
 const path = require("path");
 const app = express();
-const db = require("./backend/models/db");
-const bcrypt = require("bcrypt");
 
 const authRoutes = require("./backend/src/routes/authRoutes");
 const categoriasRoutes = require("./backend/src/routes/categoriasRoutes");
-
+const produtosRoutes = require("./backend/src/routes/produtosRoutes");
+const adicionaisRoutes = require("./backend/src/routes/adicionaisRoutes");
+const configuracoesRoutes = require("./backend/src/routes/configuracoesRoutes");
+// MIDDLEWARES
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
+// UPLOADS
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// ROTAS BACKEND
 app.use("/", authRoutes);
 app.use("/", categoriasRoutes);
-
+app.use("/", produtosRoutes);
+app.use("/", adicionaisRoutes);
+app.use("/", configuracoesRoutes);
 // FRONTEND CLIENTE
 app.use(express.static(path.join(__dirname, "frontendCliente")));
 
@@ -23,15 +31,18 @@ app.get("/cadastro", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendCliente/pages/cadastro.html"));
 });
 
-
-
-
-
-
-
+app.get("/home", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendCliente/pages/home.html"));
+});
+app.get("/produto", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendCliente/pages/produto.html"));
+});
 
 // FRONTEND ADMIN
-app.use("/admin/assets", express.static(path.join(__dirname, "frontendAdmin/assets")));
+app.use(
+  "/admin/assets",
+  express.static(path.join(__dirname, "frontendAdmin/assets"))
+);
 
 app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/login.html"));
@@ -61,18 +72,11 @@ app.get("/admin/adicionais", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/adicionais.html"));
 });
 
+app.get("/admin/area-entrega", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendAdmin/pages/area-entrega.html"));
+});
 
-
-
-
-
-
-
-
-
-
-
-//servidor
+// SERVIDOR
 app.listen(8000, () => {
   console.log("Servidor rodando em http://localhost:8000");
 });

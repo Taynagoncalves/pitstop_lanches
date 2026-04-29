@@ -78,6 +78,20 @@
             </select>
           </div>
 
+           <div class="campo">
+           <label for="temAdicionais">Tem adicionais?</label>
+           <select id="temAdicionais" name="temAdicionais">
+           <option value="nao">Não</option>
+           <option value="sim">Sim</option>
+           </select>
+        </div>
+
+           <div class="campo" id="campoGrupoAdicional" style="display: none;">
+           <label for="grupoAdicional">Grupo de adicionais</label>
+           <select id="grupoAdicional" name="grupoAdicional">
+           <option value="">Selecionar grupo</option>
+         </select>
+</div>
           <div class="acoes-form">
             <button type="submit" class="btn-salvar">SALVAR PRODUTO</button>
             <a href="/admin/cardapio.html" class="btn-cancelar">CANCELAR</a>

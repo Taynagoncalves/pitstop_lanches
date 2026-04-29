@@ -1,0 +1,261 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f5f5;
+  font-family: Arial, sans-serif;
+  color: #111;
+}
+
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #fff;
+  padding-bottom: 75px;
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  text-align: center;
+  padding: 18px 12px 0;
+}
+
+.top-icons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.icon-topo {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+}
+
+.carrinho-area {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #d40000;
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo {
+  width: 400px;
+  max-width: 100%;
+  display: block;
+  margin: 5px auto -60px;
+}
+
+.status {
+  position: sticky;
+  top: 248px;
+  z-index: 99;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 8px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.status span {
+  width: 16px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+
+.status.aberto span {
+  background: #009c2f;
+}
+
+.status.aberto p {
+  color: #009c2f;
+}
+
+.status.fechado span {
+  background: #b80000;
+}
+
+.status.fechado p {
+  color: #b80000;
+}
+
+.status p {
+  margin: 0;
+}
+
+.categorias {
+  position: sticky;
+  top: 287px;
+  z-index: 98;
+  background: #fff;
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 12px 10px 0;
+  border-bottom: 1px solid #ddd;
+  white-space: nowrap;
+}
+
+.categorias button {
+  background: transparent;
+  border: none;
+  padding: 0 0 10px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #222;
+}
+
+.categorias button.active {
+  color: #c40000;
+  font-weight: bold;
+  border-bottom: 2px solid #c40000;
+}
+
+.lista-produtos {
+  padding: 16px 18px;
+}
+
+.card-produto {
+  display: grid;
+  grid-template-columns: 115px 1fr;
+  gap: 15px;
+  background: #fff;
+  border-radius: 7px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  padding: 10px;
+  margin-bottom: 22px;
+}
+
+.card-produto img {
+  width: 115px;
+  height: 115px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.info-produto {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-produto h3 {
+  margin: 12px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.info-produto p {
+  margin: 0;
+  font-size: 11px;
+  color: #666;
+  line-height: 1.25;
+}
+
+.rodape-produto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  grid-column: 1 / 3;
+}
+
+.preco {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.btn-quero {
+  background: #009c2f;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-quero.fechado {
+  background: #b80000;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.btn-quero:disabled {
+  pointer-events: none;
+}
+
+.menu-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  max-width: 430px;
+  width: 100%;
+  height: 58px;
+  background: #fff;
+  border-top: 1px solid #ddd;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.menu-bottom a,
+.menu-item {
+  text-decoration: none;
+  color: #444;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.menu-item .icon,
+.menu-bottom img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  margin: 0 auto 3px;
+}
+
+.menu-item.active {
+  color: #d00000;
+}
+
+.pedido-icon {
+  position: relative;
+}
+
+.badge-menu {
+  position: absolute;
+  top: -8px;
+  right: 22px;
+  background: #d40000;
+  color: #fff;
+  font-size: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}

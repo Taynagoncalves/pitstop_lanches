@@ -1,0 +1,178 @@
+const express = require("express");
+const router = express.Router();
+const db = require("../../models/db");
+const multer = require("multer");
+const path = require("path");
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "uploads/");
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ storage });
+
+// CRIAR PRODUTO
+router.post("/produtos", upload.single("imagem"), (req, res) => {
+  const { nome, descricao, preco, categoria_id, grupo_adicional_id } = req.body;
+
+  const imagem = req.file ? `/uploads/${req.file.filename}` : null;
+
+  if (!nome || !preco || !categoria_id) {
+    return res.status(400).json({ erro: "Preencha os campos obrigatórios" });
+  }
+
+  const sql = `
+    INSERT INTO produtos 
+    (nome, descricao, preco, imagem, categoria_id, grupo_adicional_id)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
+
+  db.query(
+    sql,
+    [
+      nome,
+      descricao,
+      preco,
+      imagem,
+      categoria_id,
+      grupo_adicional_id || null   // 🔥 ESSA LINHA RESOLVE
+    ],
+    (erro, resultado) => {
+      if (erro) {
+        console.log(erro);
+        return res.status(500).json({ erro: "Erro ao salvar produto" });
+      }
+
+      res.status(201).json({
+        mensagem: "Produto salvo",
+        id: resultado.insertId
+      });
+    }
+  );
+});
+
+// LISTAR PRODUTOS
+router.get("/produtos", (req, res) => {
+  const sql = `
+    SELECT p.*, c.nome AS categoria_nome
+    FROM produtos p
+    INNER JOIN categorias c ON p.categoria_id = c.id
+    ORDER BY p.id DESC
+  `;
+
+  db.query(sql, (erro, resultado) => {
+    if (erro) {
+      console.log(erro);
+      return res.status(500).json({ erro: "Erro ao buscar produtos" });
+    }
+
+    res.json(resultado);
+  });
+});
+
+
+// BUSCAR UM PRODUTO
+router.get("/produtos/:id", (req, res) => {
+  const { id } = req.params;
+
+  const sql = `
+    SELECT 
+      p.*,
+      c.nome AS categoria_nome,
+      c.contem_adicionais,
+      c.grupo_adicional_id
+    FROM produtos p
+    INNER JOIN categorias c ON p.categoria_id = c.id
+    WHERE p.id = ?
+  `;
+
+  db.query(sql, [id], (erro, resultado) => {
+    if (erro) {
+      console.log(erro);
+      return res.status(500).json({ erro: "Erro ao buscar produto" });
+    }
+
+    if (resultado.length === 0) {
+      return res.status(404).json({ erro: "Produto não encontrado" });
+    }
+
+    res.json(resultado[0]);
+  });
+});
+
+// EDITAR PRODUTO
+router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
+  const { id } = req.params;
+  const { nome, descricao, preco, categoria_id } = req.body;
+
+  let sql;
+  let valores;
+
+  if (req.file) {
+    const imagem = `/uploads/${req.file.filename}`;
+
+    sql = `
+      UPDATE produtos 
+      SET nome = ?, descricao = ?, preco = ?, categoria_id = ?, imagem = ?
+      WHERE id = ?
+    `;
+
+    valores = [nome, descricao, preco, categoria_id, imagem, id];
+  } else {
+    sql = `
+      UPDATE produtos 
+      SET nome = ?, descricao = ?, preco = ?, categoria_id = ?
+      WHERE id = ?
+    `;
+
+    valores = [nome, descricao, preco, categoria_id, id];
+  }
+
+  db.query(sql, valores, (erro) => {
+    if (erro) {
+      console.log(erro);
+      return res.status(500).json({ erro: "Erro ao editar produto" });
+    }
+
+    res.json({ mensagem: "Produto editado com sucesso" });
+  });
+});
+
+// ATIVAR / DESATIVAR PRODUTO
+router.put("/produtos/:id/status", (req, res) => {
+  const { id } = req.params;
+  const { ativo } = req.body;
+
+  const sql = "UPDATE produtos SET ativo = ? WHERE id = ?";
+
+  db.query(sql, [ativo, id], (erro) => {
+    if (erro) {
+      console.log(erro);
+      return res.status(500).json({ erro: "Erro ao alterar status" });
+    }
+
+    res.json({ mensagem: "Status alterado com sucesso" });
+  });
+});
+
+// EXCLUIR PRODUTO
+router.delete("/produtos/:id", (req, res) => {
+  const { id } = req.params;
+
+  const sql = "DELETE FROM produtos WHERE id = ?";
+
+  db.query(sql, [id], (erro) => {
+    if (erro) {
+      console.log(erro);
+      return res.status(500).json({ erro: "Erro ao excluir produto" });
+    }
+
+    res.json({ mensagem: "Produto excluído com sucesso" });
+  });
+});
+
+module.exports = router;

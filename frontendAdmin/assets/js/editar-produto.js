@@ -4,13 +4,10 @@ const selectCategoria = document.getElementById("categoria");
 const params = new URLSearchParams(window.location.search);
 const idProduto = params.get("id");
 
-// depois vem do backend
-const categorias = [];
+async function carregarCategorias() {
+  const resposta = await fetch("/categorias");
+  const categorias = await resposta.json();
 
-// depois vem do backend
-const produto = null;
-
-function carregarCategorias() {
   selectCategoria.innerHTML = '<option value="">Selecionar a categoria</option>';
 
   categorias.forEach((categoria) => {
@@ -21,8 +18,15 @@ function carregarCategorias() {
   });
 }
 
-function preencherFormulario() {
-  if (!produto) return;
+async function carregarProduto() {
+  if (!idProduto) {
+    alert("Produto não encontrado");
+    window.location.href = "/admin/cardapio";
+    return;
+  }
+
+  const resposta = await fetch(`/produtos/${idProduto}`);
+  const produto = await resposta.json();
 
   document.getElementById("nome").value = produto.nome || "";
   document.getElementById("descricao").value = produto.descricao || "";
@@ -30,20 +34,38 @@ function preencherFormulario() {
   document.getElementById("categoria").value = produto.categoria_id || "";
 }
 
-formEditarProduto.addEventListener("submit", (e) => {
+formEditarProduto.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const produtoEditado = {
-    id: idProduto,
-    nome: document.getElementById("nome").value,
-    descricao: document.getElementById("descricao").value,
-    valor: document.getElementById("valor").value,
-    categoria: document.getElementById("categoria").value
-  };
+  const formData = new FormData();
 
-  console.log("Salvar edição:", produtoEditado);
-  // depois você envia pro backend
+  formData.append("nome", document.getElementById("nome").value);
+  formData.append("descricao", document.getElementById("descricao").value);
+  formData.append("preco", document.getElementById("valor").value);
+  formData.append("categoria_id", document.getElementById("categoria").value);
+
+  const imagem = document.getElementById("imagem").files[0];
+
+  if (imagem) {
+    formData.append("imagem", imagem);
+  }
+
+  const resposta = await fetch(`/produtos/${idProduto}`, {
+    method: "PUT",
+    body: formData
+  });
+
+  if (resposta.ok) {
+    alert("Produto editado com sucesso!");
+    window.location.href = "/admin/cardapio";
+  } else {
+    alert("Erro ao editar produto");
+  }
 });
 
-carregarCategorias();
-preencherFormulario();
+async function iniciar() {
+  await carregarCategorias();
+  await carregarProduto();
+}
+
+iniciar();

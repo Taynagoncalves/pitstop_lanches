@@ -128,3 +128,11 @@ CREATE TABLE pedido_item_adicionais (
     REFERENCES adicionais(id)
     ON DELETE CASCADE
 );
+
+CREATE TABLE configuracoes_loja (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  loja_aberta TINYINT(1) DEFAULT 1
+);
+
+INSERT INTO configuracoes_loja (loja_aberta) VALUES (1);
+ALTER TABLE categorias ADD ativo TINYINT(1) DEFAULT 1;

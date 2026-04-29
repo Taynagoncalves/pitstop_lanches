@@ -97,3 +97,50 @@
 .item-categoria.oculta {
   background: #ecd1d1;
 }
+.item-categoria {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 160px;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  background: #fff;
+}
+
+.categoria-inativa {
+  background: #f3d4d4;
+}
+
+.acoes {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn-visibilidade,
+.btn-editar,
+.btn-excluir {
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+
+.btn-visibilidade.visivel {
+  background: #0aa83f;
+  color: white;
+}
+
+.btn-visibilidade.oculto {
+  background: #ff9800;
+  color: white;
+}
+
+.btn-editar {
+  background: #5d8ec5;
+  color: white;
+}
+
+.btn-excluir {
+  background: #e60000;
+  color: white;
+}

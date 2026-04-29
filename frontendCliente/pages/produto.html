@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produto</title>
+   <link rel="stylesheet" href="/assets/css/home.css">
+  <link rel="stylesheet" href="/assets/css/produto.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topo">
+    <div class="top-icons">
+      <button onclick="voltar()" class="btn-voltar">‹</button>
+
+      <div class="lado-direito">
+        
+
+        <div class="carrinho-area">
+          <img src="/assets/icons/carrinho.png" class="icon-topo" alt="Carrinho">
+          <span id="badgeCarrinho" class="badge">0</span>
+        </div>
+      </div>
+    </div>
+
+    <img src="/assets/img/logoavenidao.png" class="logo" alt="Avenidão Container">
+  </header>
+
+  <main class="conteudo">
+    <div class="card">
+
+      <h2>Detalhes do Produto</h2>
+
+      <div class="produto-info">
+        <img id="imagemProduto" alt="Produto">
+
+        <div class="produto-textos">
+          <h3 id="nomeProduto"></h3>
+          <p id="descProduto"></p>
+        </div>
+      </div>
+
+      <div id="areaAdicionais" class="area-adicionais"></div>
+
+      <div class="obs">
+        <label>Observações</label>
+        <textarea id="observacao" placeholder="Sem cebola, sem alface e etc..."></textarea>
+      </div>
+
+      <div class="rodape-total">
+        <span>Total:</span>
+        <strong id="total">R$ 0,00</strong>
+      </div>
+
+      <button class="btn-add">Adicionar ao Carrinho</button>
+
+    </div>
+  </main>
+
+  <footer class="menu-bottom">
+
+    <a href="/home" class="menu-item active">
+      <img src="/assets/icons/home-vermelho.png" data-tipo="home" class="icon" alt="Início">
+      <span>Início</span>
+    </a>
+
+    <a href="#" class="menu-item">
+      <div class="pedido-icon">
+        <img src="/assets/icons/pedidos.png" data-tipo="pedidos" class="icon" alt="Pedidos">
+        <span id="badgePedidos" class="badge-menu">0</span>
+      </div>
+      <span>Pedidos</span>
+    </a>
+
+    <a href="#" class="menu-item">
+      <img src="/assets/icons/perfil.png" data-tipo="perfil" class="icon" alt="Perfil">
+      <span>Perfil</span>
+    </a>
+
+  </footer>
+
+</div>
+
+<script src="/assets/js/produto.js"></script>
+</body>
+</html>
