@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrinho</title>
+
+  <link rel="stylesheet" href="/assets/css/carrinho.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topo-carrinho">
+    <button class="btn-voltar" onclick="voltar()">‹</button>
+    <img src="/assets/img/logoavenidao.png" class="logo-carrinho" alt="Avenidão Container">
+  </header>
+
+  <main class="conteudo-carrinho">
+
+    <section class="card-dados">
+
+      <div class="tipo-entrega">
+        <button id="btnRetirar" class="ativo">Retirar</button>
+        <button id="btnEntrega">Entrega</button>
+      </div>
+
+      <div class="campo">
+        <span>👤</span>
+        <input id="nomeCliente" type="text" placeholder="Nome">
+      </div>
+
+      <div class="linha-campos">
+        <div class="campo">
+          <span>📞</span>
+          <input id="telefoneCliente" type="text" placeholder="Telefone">
+        </div>
+
+        <div class="campo campo-extra-entrega hidden">
+          <input id="cepCliente" type="text" placeholder="CEP">
+        </div>
+      </div>
+
+      <div id="areaEntrega" class="area-entrega hidden">
+        <div class="linha-campos">
+          <div class="campo">
+            <span>📍</span>
+            <input id="ruaCliente" type="text" placeholder="Endereço">
+          </div>
+
+          <div class="campo campo-numero">
+            <input id="numeroCliente" type="text" placeholder="Numero">
+          </div>
+        </div>
+
+        <div class="campo">
+          <input id="complementoCliente" type="text" placeholder="Complemento...">
+        </div>
+      </div>
+
+    </section>
+
+    <h3 class="titulo-carrinho">🛒 CARRINHO:</h3>
+
+    <section id="listaCarrinho" class="lista-carrinho">
+      <!-- itens do banco -->
+    </section>
+
+    <section class="pagamento">
+      <h3>SELECIONE UMA FORMA DE PAGAMENTO</h3>
+
+      <button id="btnPagamentoEntrega">Pagar na Entrega</button>
+      <button id="btnPagamentoBalcao">Pagamento no Balcão</button>
+      <button id="btnPagamentoOnline">Pagamento Online</button>
+    </section>
+
+  </main>
+
+  <footer class="menu-bottom">
+
+    <a href="/home" class="menu-item active">
+      <img src="/assets/icons/home-vermelho.png" data-tipo="home" class="icon" alt="Início">
+      <span>Início</span>
+    </a>
+
+    <a href="#" class="menu-item">
+      <div class="pedido-icon">
+        <img src="/assets/icons/pedidos.png" data-tipo="pedidos" class="icon" alt="Pedidos">
+        <span id="badgePedidos" class="badge-menu">0</span>
+      </div>
+      <span>Pedidos</span>
+    </a>
+
+    <a href="#" class="menu-item">
+      <img src="/assets/icons/perfil.png" data-tipo="perfil" class="icon" alt="Perfil">
+      <span>Perfil</span>
+    </a>
+
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/assets/js/carrinho.js"></script>
+</body>
+</html>

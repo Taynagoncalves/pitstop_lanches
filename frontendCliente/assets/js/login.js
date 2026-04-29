@@ -16,7 +16,6 @@ document.querySelectorAll("#toggleSenha").forEach(icon => {
   });
 });
 
-// 🔥 função padrão igual cadastro
 function validarCampo(index, condicao, msgErro) {
   const input = inputs[index];
   const grupo = input.closest(".input-group");
@@ -26,20 +25,19 @@ function validarCampo(index, condicao, msgErro) {
 
   if (!condicao) {
     erro.innerText = msgErro;
-    erro.className = "erro-msg erro"; // 🔥 deixa vermelho
+    erro.className = "erro-msg erro";
     erro.style.display = "block";
     grupo.classList.add("error");
     return false;
-  } else {
-    erro.style.display = "none";
-    grupo.classList.add("success");
-    return true;
   }
+
+  erro.style.display = "none";
+  grupo.classList.add("success");
+  return true;
 }
 
 // 🔥 LOGIN
 document.querySelector(".btn-primary").addEventListener("click", async () => {
-
   let valido = true;
 
   const email = inputs[0];
@@ -49,20 +47,20 @@ document.querySelector(".btn-primary").addEventListener("click", async () => {
     valido = false;
   }
 
-  if (!validarCampo(1, senha.value !== "", "Informe sua senha")) {
+  if (!validarCampo(1, senha.value.trim() !== "", "Informe sua senha")) {
     valido = false;
   }
 
   if (!valido) return;
 
   try {
-    const resposta = await fetch("http://localhost:8000/login", {
+    const resposta = await fetch("/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        email: email.value,
+        email: email.value.trim(),
         senha: senha.value
       })
     });
@@ -70,15 +68,18 @@ document.querySelector(".btn-primary").addEventListener("click", async () => {
     const data = await resposta.json();
 
     if (resposta.ok) {
-      window.location.href = "/pages/home.html";
+      // 🔥 salva o usuário logado para usar no carrinho
+      localStorage.setItem("usuario", JSON.stringify(data.usuario));
+
+      window.location.href = "/home";
     } else {
-      validarCampo(1, false, data.erro); // 🔥 erro no campo senha
+      validarCampo(1, false, data.erro || "Erro ao fazer login");
     }
 
-  } catch {
-    console.log("Erro ao conectar");
+  } catch (erro) {
+    console.log("Erro ao conectar:", erro);
+    validarCampo(1, false, "Erro ao conectar com o servidor");
   }
-
 });
 
 // navegação
@@ -87,5 +88,5 @@ window.irCadastro = function () {
 };
 
 window.irHome = function () {
-  window.location.href = "/pages/home.html";
+  window.location.href = "/home";
 };

@@ -48,19 +48,25 @@ CREATE TABLE categorias (
 -- =========================
 CREATE TABLE produtos (
   id INT AUTO_INCREMENT PRIMARY KEY,
+
   nome VARCHAR(150) NOT NULL,
   descricao TEXT,
   preco DECIMAL(10,2) NOT NULL,
   imagem VARCHAR(255),
 
   categoria_id INT NOT NULL,
+  grupo_adicional_id INT NULL,
+
   ativo TINYINT(1) DEFAULT 1,
 
   FOREIGN KEY (categoria_id)
     REFERENCES categorias(id)
-    ON DELETE CASCADE
-);
+    ON DELETE CASCADE,
 
+  FOREIGN KEY (grupo_adicional_id)
+    REFERENCES grupos_adicionais(id)
+    ON DELETE SET NULL
+);
 -- =========================
 -- ADICIONAIS
 -- =========================
@@ -136,3 +142,52 @@ CREATE TABLE configuracoes_loja (
 
 INSERT INTO configuracoes_loja (loja_aberta) VALUES (1);
 ALTER TABLE categorias ADD ativo TINYINT(1) DEFAULT 1;
+
+CREATE TABLE carrinhos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT NULL,
+  nome_cliente VARCHAR(100),
+  telefone VARCHAR(20),
+  tipo_entrega ENUM('retirar','entrega') DEFAULT 'retirar',
+  rua VARCHAR(150),
+  numero VARCHAR(20),
+  complemento VARCHAR(150),
+  forma_pagamento VARCHAR(50),
+  status ENUM('aberto','finalizado') DEFAULT 'aberto',
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (usuario_id)
+    REFERENCES usuarios(id)
+    ON DELETE SET NULL
+);
+
+CREATE TABLE carrinho_itens (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  carrinho_id INT NOT NULL,
+  produto_id INT NOT NULL,
+  quantidade INT DEFAULT 1,
+  observacao TEXT,
+
+  FOREIGN KEY (carrinho_id)
+    REFERENCES carrinhos(id)
+    ON DELETE CASCADE,
+
+  FOREIGN KEY (produto_id)
+    REFERENCES produtos(id)
+    ON DELETE CASCADE
+);
+
+CREATE TABLE carrinho_item_adicionais (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  carrinho_item_id INT NOT NULL,
+  adicional_id INT NOT NULL,
+  quantidade INT DEFAULT 1,
+
+  FOREIGN KEY (carrinho_item_id)
+    REFERENCES carrinho_itens(id)
+    ON DELETE CASCADE,
+
+  FOREIGN KEY (adicional_id)
+    REFERENCES adicionais(id)
+    ON DELETE CASCADE
+);

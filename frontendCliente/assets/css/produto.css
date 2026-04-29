@@ -16,6 +16,7 @@ body {
   background: #fff;
   padding-bottom: 70px;
   position: relative;
+  overflow: visible;
 }
 
 .topo {
@@ -23,7 +24,10 @@ body {
   text-align: center;
   padding: 14px 13px 0;
   height: 250px;
+  overflow: visible;
+  z-index: 1;
 }
+
 .top-icons {
   display: flex;
   align-items: center;
@@ -80,17 +84,19 @@ body {
   top: 45px;
   left: 50%;
   transform: translateX(-50%);
+  z-index: 1;
 }
 
 .conteudo {
   padding: 0 14px;
-  margin-top: -55px;
+  margin-top: -80px;
   position: relative;
-  z-index: 10;
+  z-index: 999;
 }
+
 .card {
   position: relative;
-  z-index: 20;
+  z-index: 1000;
   background: #fff;
   border-radius: 10px;
   margin-top: 0;
@@ -219,6 +225,7 @@ textarea {
   display: flex;
   justify-content: space-around;
   align-items: center;
+  z-index: 10;
 }
 
 .menu-item {

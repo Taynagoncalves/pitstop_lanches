@@ -82,7 +82,29 @@
   </footer>
 
 </div>
+<div id="modalCarrinho" class="modal-carrinho">
+  <div class="modal-conteudo">
+    <div class="modal-topo">
+      <h3>Meu Carrinho</h3>
+      <button id="fecharCarrinho">×</button>
+    </div>
 
+    <div id="itensCarrinhoModal" class="itens-carrinho-modal">
+      <!-- itens do banco -->
+    </div>
+
+    <div class="modal-total">
+      <span>Total:</span>
+      <strong id="totalCarrinhoModal">R$ 0,00</strong>
+    </div>
+
+    <button id="btnFinalizarCarrinho" class="btn-finalizar-carrinho">
+      Finalizar Carrinho
+    </button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="/assets/js/produto.js"></script>
 </body>
 </html>

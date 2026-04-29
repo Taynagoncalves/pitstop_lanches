@@ -7,6 +7,8 @@ const categoriasRoutes = require("./backend/src/routes/categoriasRoutes");
 const produtosRoutes = require("./backend/src/routes/produtosRoutes");
 const adicionaisRoutes = require("./backend/src/routes/adicionaisRoutes");
 const configuracoesRoutes = require("./backend/src/routes/configuracoesRoutes");
+const carrinhoRoutes = require("./backend/src/routes/carrinhoRoutes");
+
 // MIDDLEWARES
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -20,6 +22,7 @@ app.use("/", categoriasRoutes);
 app.use("/", produtosRoutes);
 app.use("/", adicionaisRoutes);
 app.use("/", configuracoesRoutes);
+app.use("/", carrinhoRoutes);
 // FRONTEND CLIENTE
 app.use(express.static(path.join(__dirname, "frontendCliente")));
 
@@ -37,7 +40,9 @@ app.get("/home", (req, res) => {
 app.get("/produto", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendCliente/pages/produto.html"));
 });
-
+app.get("/carrinho", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendCliente/pages/carrinho.html"));
+});
 // FRONTEND ADMIN
 app.use(
   "/admin/assets",

@@ -104,6 +104,76 @@ function diminuirAdicional(idAdicional) {
   renderizarAdicionais();
   atualizarTotal();
 }
+async function abrirModalCarrinho() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    Swal.fire({
+      icon: "warning",
+      title: "Faça login",
+      text: "Você precisa estar logado para ver o carrinho.",
+      confirmButtonColor: "#ff5b00"
+    });
+    return;
+  }
+
+  const modal = document.getElementById("modalCarrinho");
+  const areaItens = document.getElementById("itensCarrinhoModal");
+  const totalArea = document.getElementById("totalCarrinhoModal");
+
+  const resposta = await fetch(`/carrinho/${usuario.id}`);
+  const itens = await resposta.json();
+
+  areaItens.innerHTML = "";
+  let total = 0;
+
+  if (itens.length === 0) {
+    areaItens.innerHTML = `<p>Seu carrinho está vazio.</p>`;
+  }
+
+  itens.forEach((item) => {
+    const subtotal = Number(item.preco) * Number(item.quantidade);
+    total += subtotal;
+
+    areaItens.innerHTML += `
+      <div class="item-modal-carrinho">
+        <img src="${item.imagem || "/assets/img/sem-imagem.png"}">
+
+        <div>
+          <h4>${item.nome}</h4>
+          <p>Qtd: ${item.quantidade}</p>
+        </div>
+
+        <strong>R$ ${subtotal.toFixed(2).replace(".", ",")}</strong>
+      </div>
+    `;
+  });
+
+  totalArea.textContent = "R$ " + total.toFixed(2).replace(".", ",");
+  modal.classList.add("aberto");
+}
+
+function fecharModalCarrinho() {
+  document.getElementById("modalCarrinho").classList.remove("aberto");
+}
+
+document.getElementById("fecharCarrinho").addEventListener("click", fecharModalCarrinho);
+
+document.getElementById("btnFinalizarCarrinho").addEventListener("click", () => {
+  window.location.href = "/carrinho";
+});
+
+function fecharModalCarrinho() {
+  document.getElementById("modalCarrinho").classList.remove("aberto");
+}
+
+document.querySelector(".carrinho-area").addEventListener("click", abrirModalCarrinho);
+
+document.getElementById("fecharCarrinho").addEventListener("click", fecharModalCarrinho);
+
+document.getElementById("btnFinalizarCarrinho").addEventListener("click", () => {
+  window.location.href = "/carrinho";
+});
 
 function atualizarTotal() {
   let total = Number(produto.preco);
@@ -120,5 +190,88 @@ function atualizarTotal() {
 function voltar() {
   window.location.href = "/home";
 }
+async function atualizarBadgeCarrinho() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
+  if (!usuario) {
+    badgeCarrinho.textContent = 0;
+    return;
+  }
+
+  const res = await fetch(`/carrinho/contador/${usuario.id}`);
+  const dados = await res.json();
+
+  badgeCarrinho.textContent = dados.total || 0;
+}
+
+document.querySelector(".btn-add").addEventListener("click", async () => {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    Swal.fire({
+      icon: "warning",
+      title: "Faça login",
+      text: "Você precisa estar logado para adicionar ao carrinho.",
+      confirmButtonColor: "#ff5b00"
+    });
+    return;
+  }
+
+  const observacao = document.getElementById("observacao").value;
+
+  const adicionais = Object.keys(adicionaisSelecionados).map((id) => {
+    return {
+      adicional_id: Number(id),
+      quantidade: adicionaisSelecionados[id]
+    };
+  });
+
+  try {
+    const resposta = await fetch("/carrinho/adicionar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        usuario_id: usuario.id,
+        produto_id: produto.id,
+        quantidade: 1,
+        observacao,
+        adicionais
+      })
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      Swal.fire({
+        icon: "error",
+        title: "Erro",
+        text: dados.erro || "Erro ao adicionar ao carrinho",
+        confirmButtonColor: "#ff5b00"
+      });
+      return;
+    }
+
+    await atualizarBadgeCarrinho();
+
+    Swal.fire({
+      icon: "success",
+      title: "Adicionado!",
+      text: "Produto adicionado ao carrinho.",
+      timer: 1600,
+      showConfirmButton: false
+    });
+
+  } catch (erro) {
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Não foi possível conectar com o servidor.",
+      confirmButtonColor: "#ff5b00"
+    });
+  }
+});
+document.querySelector(".carrinho-area").addEventListener("click", abrirModalCarrinho);
 carregarProduto();
+atualizarBadgeCarrinho();

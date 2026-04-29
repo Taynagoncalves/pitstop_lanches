@@ -1,0 +1,304 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  font-family: Arial, sans-serif;
+  color: #111;
+}
+
+.app {
+  max-width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: #fff;
+  padding-bottom: 68px;
+  position: relative;
+}
+
+.topo-carrinho {
+  position: relative;
+  height: 130px;
+  text-align: center;
+  padding-top: 15px;
+  overflow: visible;
+}
+
+.btn-voltar {
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  border: none;
+  background: transparent;
+  font-size: 42px;
+  line-height: 1;
+  cursor: pointer;
+  color: #111;
+}
+
+.logo-carrinho {
+  width: 260px;
+  display: block;
+  margin: 0 auto;
+}
+
+.conteudo-carrinho {
+  padding: 0 28px;
+  margin-top: -4px;
+}
+
+.card-dados {
+  background: #fff;
+  border-radius: 8px;
+  padding: 14px 16px 18px;
+  box-shadow: 4px 4px 7px rgba(0,0,0,0.35);
+  position: relative;
+  z-index: 5;
+}
+
+.tipo-entrega {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.tipo-entrega button {
+  width: 88px;
+  height: 30px;
+  background: #fff;
+  border: 1px solid #aaa;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tipo-entrega button:first-child {
+  border-radius: 7px 0 0 7px;
+}
+
+.tipo-entrega button:last-child {
+  border-radius: 0 7px 7px 0;
+}
+
+.tipo-entrega button.ativo {
+  background: #ff5b00;
+  color: #fff;
+  border-color: #ff5b00;
+  font-weight: bold;
+}
+
+.campo {
+  width: 100%;
+  height: 28px;
+  border: 1px solid #aaa;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+
+.campo span {
+  font-size: 15px;
+  margin-right: 6px;
+}
+
+.campo input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  background: transparent;
+}
+
+.linha-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.campo-numero {
+  max-width: 92px;
+}
+
+.area-entrega {
+  margin-top: 0;
+}
+
+.hidden {
+  display: none;
+}
+
+.titulo-carrinho {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.lista-carrinho {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.item-carrinho {
+  min-height: 90px;
+  background: #fff;
+  border-radius: 7px;
+  box-shadow: 2px 3px 7px rgba(0,0,0,0.23);
+  display: grid;
+  grid-template-columns: 78px 1fr 58px;
+  gap: 8px;
+  padding: 9px;
+  align-items: center;
+}
+
+.item-carrinho img {
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.info-item h4 {
+  margin: 0 0 13px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.controle-qtd {
+  width: 66px;
+  height: 30px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 2px 4px 6px rgba(0,0,0,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.controle-qtd button {
+  border: none;
+  background: transparent;
+  color: #c40000;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.controle-qtd span {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.acoes-item {
+  text-align: right;
+}
+
+.acoes-item .editar {
+  color: #c40000;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.acoes-item .btn-lixeira {
+  border: none;
+  background: transparent;
+  color: #c40000;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.preco-item {
+  display: block;
+  margin-top: 17px;
+  color: #3b2600;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.pagamento {
+  margin-top: 18px;
+  background: #fff;
+  box-shadow: 2px 3px 7px rgba(0,0,0,0.25);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pagamento h3 {
+  margin: 0;
+  padding: 11px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  border-bottom: 1px solid #bbb;
+}
+
+.pagamento button {
+  width: 100%;
+  height: 31px;
+  background: #fff;
+  border: none;
+  border-bottom: 1px solid #bbb;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.pagamento button:last-child {
+  border-bottom: none;
+}
+
+.menu-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 390px;
+  width: 100%;
+  height: 58px;
+  background: #fff;
+  border-top: 1px solid #ddd;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 100;
+}
+
+.menu-item {
+  text-decoration: none;
+  color: #555;
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.menu-item.active {
+  color: #d00000;
+}
+
+.menu-item .icon {
+  width: 24px;
+  height: 24px;
+  display: block;
+  margin: 0 auto 2px;
+}
+
+.pedido-icon {
+  position: relative;
+}
+
+.badge-menu {
+  position: absolute;
+  top: -8px;
+  right: 18px;
+  background: #d00000;
+  color: #fff;
+  font-size: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}

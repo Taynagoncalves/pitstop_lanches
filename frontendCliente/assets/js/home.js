@@ -146,6 +146,82 @@ function configurarMenuInferior() {
 function abrirProduto(id) {
   window.location.href = `/produto?id=${id}`;
 }
+
+async function abrirModalCarrinho() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    Swal.fire({
+      icon: "warning",
+      title: "Faça login",
+      text: "Você precisa estar logado para ver o carrinho.",
+      confirmButtonColor: "#ff5b00"
+    });
+    return;
+  }
+
+  const modal = document.getElementById("modalCarrinho");
+  const areaItens = document.getElementById("itensCarrinhoModal");
+  const totalArea = document.getElementById("totalCarrinhoModal");
+
+  const resposta = await fetch(`/carrinho/${usuario.id}`);
+  const itens = await resposta.json();
+
+  areaItens.innerHTML = "";
+  let total = 0;
+
+  if (itens.length === 0) {
+    areaItens.innerHTML = `<p>Seu carrinho está vazio.</p>`;
+  }
+
+  itens.forEach((item) => {
+    const subtotal = Number(item.preco) * Number(item.quantidade);
+    total += subtotal;
+
+    areaItens.innerHTML += `
+      <div class="item-modal-carrinho">
+        <img src="${item.imagem || "/assets/img/sem-imagem.png"}">
+
+        <div>
+          <h4>${item.nome}</h4>
+          <p>Qtd: ${item.quantidade}</p>
+          ${item.observacao ? `<p>Obs: ${item.observacao}</p>` : ""}
+        </div>
+
+        <strong>R$ ${subtotal.toFixed(2).replace(".", ",")}</strong>
+      </div>
+    `;
+  });
+
+  totalArea.textContent = "R$ " + total.toFixed(2).replace(".", ",");
+  modal.classList.add("aberto");
+}
+
+function fecharModalCarrinho() {
+  document.getElementById("modalCarrinho").classList.remove("aberto");
+}
+
+document.querySelector(".carrinho-area").addEventListener("click", abrirModalCarrinho);
+
+document.getElementById("fecharCarrinho").addEventListener("click", fecharModalCarrinho);
+
+document.getElementById("btnFinalizarCarrinho").addEventListener("click", () => {
+  window.location.href = "/carrinho";
+});
+
+async function atualizarBadgeCarrinho() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    badgeCarrinho.textContent = 0;
+    return;
+  }
+
+  const res = await fetch(`/carrinho/contador/${usuario.id}`);
+  const dados = await res.json();
+
+  badgeCarrinho.textContent = dados.total || 0;
+}
 // INICIAR TELA
 async function iniciar() {
   configurarMenuInferior();
@@ -153,6 +229,7 @@ async function iniciar() {
   await carregarCategorias();
   await carregarProdutos();
   await carregarStatusLoja();
+  await atualizarBadgeCarrinho();
 }
 
 iniciar();

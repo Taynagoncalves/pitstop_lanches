@@ -39,11 +39,11 @@ router.post("/produtos", upload.single("imagem"), (req, res) => {
       preco,
       imagem,
       categoria_id,
-      grupo_adicional_id || null   // 🔥 ESSA LINHA RESOLVE
+      grupo_adicional_id || null
     ],
     (erro, resultado) => {
       if (erro) {
-        console.log(erro);
+        console.log("ERRO AO SALVAR PRODUTO:", erro);
         return res.status(500).json({ erro: "Erro ao salvar produto" });
       }
 
@@ -54,7 +54,6 @@ router.post("/produtos", upload.single("imagem"), (req, res) => {
     }
   );
 });
-
 // LISTAR PRODUTOS
 router.get("/produtos", (req, res) => {
   const sql = `
