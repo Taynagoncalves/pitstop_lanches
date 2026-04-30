@@ -40,6 +40,11 @@ async function carregarAdicionais() {
 function renderizarAdicionais() {
   const area = document.getElementById("areaAdicionais");
 
+  if (!produto.grupo_adicional_id || adicionaisProduto.length === 0) {
+    area.innerHTML = "";
+    return;
+  }
+
   area.innerHTML = `
     <div class="topo-adicionais">
       <button class="btn-adicionais" onclick="alternarAdicionais()">
@@ -54,9 +59,7 @@ function renderizarAdicionais() {
     </div>
   `;
 
-  if (!adicionaisAberto) {
-    return;
-  }
+  if (!adicionaisAberto) return;
 
   adicionaisProduto.forEach((adicional) => {
     const qtd = adicionaisSelecionados[adicional.id] || 0;
@@ -132,7 +135,11 @@ async function abrirModalCarrinho() {
   }
 
   itens.forEach((item) => {
-    const subtotal = Number(item.preco) * Number(item.quantidade);
+    const precoProduto = Number(item.preco);
+    const totalAdicionais = Number(item.total_adicionais || 0);
+     const quantidade = Number(item.quantidade);
+
+    const subtotal = (precoProduto + totalAdicionais) * quantidade;
     total += subtotal;
 
     areaItens.innerHTML += `

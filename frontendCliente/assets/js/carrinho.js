@@ -1,9 +1,19 @@
 const usuario = JSON.parse(localStorage.getItem("usuario"));
 
 const listaCarrinho = document.getElementById("listaCarrinho");
+
 const btnRetirar = document.getElementById("btnRetirar");
 const btnEntrega = document.getElementById("btnEntrega");
 const areaEntrega = document.getElementById("areaEntrega");
+
+const cepCliente = document.getElementById("cepCliente");
+const ruaCliente = document.getElementById("ruaCliente");
+const bairroCliente = document.getElementById("bairroCliente");
+const campoExtraEntrega = document.querySelector(".campo-extra-entrega");
+
+const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
+const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
+const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
 
 let tipoEntrega = "retirar";
 
@@ -23,6 +33,46 @@ function preencherUsuario() {
   document.getElementById("telefoneCliente").value = usuario?.telefone || "";
 }
 
+function atualizarPagamentos() {
+  if (tipoEntrega === "retirar") {
+    btnPagamentoEntrega.classList.add("hidden");
+    btnPagamentoBalcao.classList.remove("hidden");
+  } else {
+    btnPagamentoEntrega.classList.remove("hidden");
+    btnPagamentoBalcao.classList.add("hidden");
+  }
+
+  btnPagamentoOnline.classList.remove("hidden");
+}
+
+function selecionarRetirada() {
+  tipoEntrega = "retirar";
+
+  btnRetirar.classList.add("ativo");
+  btnEntrega.classList.remove("ativo");
+
+  areaEntrega.classList.add("hidden");
+  campoExtraEntrega.classList.add("hidden");
+
+  cepCliente.value = "";
+  ruaCliente.value = "";
+  bairroCliente.value = "";
+
+  atualizarPagamentos();
+}
+
+function selecionarEntrega() {
+  tipoEntrega = "entrega";
+
+  btnEntrega.classList.add("ativo");
+  btnRetirar.classList.remove("ativo");
+
+  areaEntrega.classList.remove("hidden");
+  campoExtraEntrega.classList.remove("hidden");
+
+  atualizarPagamentos();
+}
+
 async function carregarCarrinho() {
   const res = await fetch(`/carrinho/${usuario.id}`);
   const itens = await res.json();
@@ -35,7 +85,11 @@ async function carregarCarrinho() {
   }
 
   itens.forEach((item) => {
-    const subtotal = Number(item.preco) * Number(item.quantidade);
+    const precoProduto = Number(item.preco);
+    const totalAdicionais = Number(item.total_adicionais || 0);
+    const quantidade = Number(item.quantidade);
+
+    const subtotal = (precoProduto + totalAdicionais) * quantidade;
 
     listaCarrinho.innerHTML += `
       <div class="item-carrinho">
@@ -44,16 +98,25 @@ async function carregarCarrinho() {
         <div class="info-item">
           <h4>${item.nome}</h4>
 
+          ${
+            totalAdicionais > 0
+              ? `<small>Adicionais: R$ ${totalAdicionais.toFixed(2).replace(".", ",")}</small>`
+              : ""
+          }
+
           <div class="controle-qtd">
-            <button onclick="alterarQuantidade(${item.id}, ${item.quantidade - 1})">−</button>
-            <span>${item.quantidade}</span>
-            <button onclick="alterarQuantidade(${item.id}, ${item.quantidade + 1})">+</button>
+            <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
+            <span>${quantidade}</span>
+            <button onclick="alterarQuantidade(${item.id}, ${quantidade + 1})">+</button>
           </div>
         </div>
 
         <div class="acoes-item">
           <div class="editar">Editar</div>
-          <button class="btn-lixeira" onclick="removerItem(${item.id})">🗑</button>
+
+          <button class="btn-lixeira" onclick="removerItem(${item.id})">
+            🗑
+          </button>
 
           <strong class="preco-item">
             R$ ${subtotal.toFixed(2).replace(".", ",")}
@@ -63,6 +126,57 @@ async function carregarCarrinho() {
     `;
   });
 }
+
+cepCliente.addEventListener("input", async () => {
+  const cep = cepCliente.value.replace(/\D/g, "");
+  cepCliente.value = cep;
+
+  if (cep.length !== 8) return;
+
+  try {
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const dados = await resposta.json();
+
+    if (dados.erro) {
+      Swal.fire({
+        icon: "error",
+        title: "CEP inválido",
+        text: "Digite um CEP válido.",
+        confirmButtonColor: "#ff5b00"
+      });
+
+      cepCliente.value = "";
+      ruaCliente.value = "";
+      bairroCliente.value = "";
+      return;
+    }
+
+    if (dados.localidade !== "Cascavel" || dados.uf !== "PR") {
+      Swal.fire({
+        icon: "warning",
+        title: "Fora da área de entrega",
+        text: "Aceitamos somente CEP de Cascavel - PR.",
+        confirmButtonColor: "#ff5b00"
+      });
+
+      cepCliente.value = "";
+      ruaCliente.value = "";
+      bairroCliente.value = "";
+      return;
+    }
+
+    ruaCliente.value = dados.logradouro || "";
+    bairroCliente.value = dados.bairro || "";
+
+  } catch (erro) {
+    Swal.fire({
+      icon: "error",
+      title: "Erro ao buscar CEP",
+      text: "Tente novamente.",
+      confirmButtonColor: "#ff5b00"
+    });
+  }
+});
 
 async function alterarQuantidade(id, quantidade) {
   if (quantidade <= 0) {
@@ -89,44 +203,48 @@ async function removerItem(id) {
   carregarCarrinho();
 }
 
-btnRetirar.addEventListener("click", () => {
-  tipoEntrega = "retirar";
+function marcarPagamento(botao) {
+  document.querySelectorAll(".opcao-pagamento").forEach((btn) => {
+    btn.classList.remove("selecionado");
+  });
 
-  btnRetirar.classList.add("ativo");
-  btnEntrega.classList.remove("ativo");
+  botao.classList.add("selecionado");
+}
 
-  areaEntrega.classList.add("hidden");
+btnRetirar.addEventListener("click", selecionarRetirada);
+btnEntrega.addEventListener("click", selecionarEntrega);
 
-  document.querySelector(".campo-extra-entrega").classList.add("hidden");
+btnPagamentoEntrega.addEventListener("click", () => {
+  marcarPagamento(btnPagamentoEntrega);
 
-  document.getElementById("btnPagamentoEntrega").style.display = "none";
-  document.getElementById("btnPagamentoBalcao").style.display = "block";
+  Swal.fire({
+    icon: "success",
+    title: "Próxima etapa",
+    text: "Pagamento na entrega selecionado.",
+    confirmButtonColor: "#ff5b00"
+  });
 });
 
-btnEntrega.addEventListener("click", () => {
-  tipoEntrega = "entrega";
+btnPagamentoBalcao.addEventListener("click", () => {
+  marcarPagamento(btnPagamentoBalcao);
 
-  btnEntrega.classList.add("ativo");
-  btnRetirar.classList.remove("ativo");
-
-  areaEntrega.classList.remove("hidden");
-
-  document.querySelector(".campo-extra-entrega").classList.remove("hidden");
-
-  document.getElementById("btnPagamentoEntrega").style.display = "block";
-  document.getElementById("btnPagamentoBalcao").style.display = "none";
+  Swal.fire({
+    icon: "success",
+    title: "Próxima etapa",
+    text: "Pagamento no balcão selecionado.",
+    confirmButtonColor: "#ff5b00"
+  });
 });
 
-document.getElementById("btnPagamentoEntrega").addEventListener("click", () => {
-  Swal.fire("Próxima etapa", "Pagamento na entrega selecionado.", "success");
-});
+btnPagamentoOnline.addEventListener("click", () => {
+  marcarPagamento(btnPagamentoOnline);
 
-document.getElementById("btnPagamentoBalcao").addEventListener("click", () => {
-  Swal.fire("Próxima etapa", "Pagamento no balcão selecionado.", "success");
-});
-
-document.getElementById("btnPagamentoOnline").addEventListener("click", () => {
-  Swal.fire("Próxima etapa", "Pagamento online selecionado.", "success");
+  Swal.fire({
+    icon: "success",
+    title: "Próxima etapa",
+    text: "Pagamento online selecionado.",
+    confirmButtonColor: "#ff5b00"
+  });
 });
 
 function voltar() {
@@ -135,5 +253,4 @@ function voltar() {
 
 preencherUsuario();
 carregarCarrinho();
-
-document.getElementById("btnPagamentoEntrega").style.display = "none";
+selecionarRetirada();

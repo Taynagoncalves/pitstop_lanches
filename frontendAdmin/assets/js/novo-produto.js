@@ -90,7 +90,9 @@ formProduto.addEventListener("submit", async (e) => {
   formData.append("descricao", descricao);
   formData.append("preco", preco);
   formData.append("categoria_id", categoria_id);
-  formData.append("grupo_adicional_id", temAdicionalSelecionado ? grupo_adicional_id : "");
+  if (temAdicionalSelecionado) {
+  formData.append("grupo_adicional_id", grupo_adicional_id);
+}
 
   if (imagem) {
     formData.append("imagem", imagem);

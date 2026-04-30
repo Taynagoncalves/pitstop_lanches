@@ -25,40 +25,47 @@
         <button id="btnEntrega">Entrega</button>
       </div>
 
-      <div class="campo">
-        <span>👤</span>
-        <input id="nomeCliente" type="text" placeholder="Nome">
-      </div>
+<div class="campo">
+  <img src="/assets/icons/perfil.png" class="icon-input">
+  <input id="nomeCliente" type="text" placeholder="Nome">
+</div>
 
-      <div class="linha-campos">
-        <div class="campo">
-          <span>📞</span>
-          <input id="telefoneCliente" type="text" placeholder="Telefone">
-        </div>
+<div class="linha-campos">
+  <div class="campo">
+    <img src="/assets/icons/telefone.png" class="icon-input">
+    <input id="telefoneCliente" type="text" placeholder="Telefone">
+  </div>
 
-        <div class="campo campo-extra-entrega hidden">
-          <input id="cepCliente" type="text" placeholder="CEP">
-        </div>
-      </div>
+  <div class="campo campo-extra-entrega hidden">
+    <input id="cepCliente" type="text" placeholder="CEP">
+  </div>
+</div>
 
-      <div id="areaEntrega" class="area-entrega hidden">
-        <div class="linha-campos">
-          <div class="campo">
-            <span>📍</span>
-            <input id="ruaCliente" type="text" placeholder="Endereço">
-          </div>
+<div id="areaEntrega" class="area-entrega hidden">
+  <div class="linha-campos">
 
-          <div class="campo campo-numero">
-            <input id="numeroCliente" type="text" placeholder="Numero">
-          </div>
-        </div>
+    <div class="campo">
+      <img src="/assets/icons/localizacao.png" class="icon-input">
+      <input id="ruaCliente" type="text" placeholder="Rua" readonly>
+    </div>
 
-        <div class="campo">
-          <input id="complementoCliente" type="text" placeholder="Complemento...">
-        </div>
-      </div>
+    <div class="campo campo-numero">
+      <img src="/assets/icons/home.png" class="icon-input">
+      <input id="numeroCliente" type="text" placeholder="Número">
+    </div>
 
-    </section>
+  </div>
+
+  <div class="linha-campos">
+    <div class="campo">
+      <input id="bairroCliente" type="text" placeholder="Bairro" readonly>
+    </div>
+
+    <div class="campo">
+      <input id="complementoCliente" type="text" placeholder="Complemento...">
+    </div>
+  </div>
+</div>
 
     <h3 class="titulo-carrinho">🛒 CARRINHO:</h3>
 
@@ -66,13 +73,33 @@
       <!-- itens do banco -->
     </section>
 
-    <section class="pagamento">
-      <h3>SELECIONE UMA FORMA DE PAGAMENTO</h3>
+ <section class="pagamento">
+  <h3>Forma de pagamento</h3>
 
-      <button id="btnPagamentoEntrega">Pagar na Entrega</button>
-      <button id="btnPagamentoBalcao">Pagamento no Balcão</button>
-      <button id="btnPagamentoOnline">Pagamento Online</button>
-    </section>
+  <button id="btnPagamentoEntrega" class="opcao-pagamento">
+    <span class="icone-pagamento">💵</span>
+    <div>
+      <strong>Pagar na entrega</strong>
+      <small>Dinheiro, cartão ou Pix na entrega</small>
+    </div>
+  </button>
+
+  <button id="btnPagamentoBalcao" class="opcao-pagamento">
+    <span class="icone-pagamento">🏪</span>
+    <div>
+      <strong>Pagamento no balcão</strong>
+      <small>Pague ao retirar seu pedido</small>
+    </div>
+  </button>
+
+  <button id="btnPagamentoOnline" class="opcao-pagamento">
+    <span class="icone-pagamento">💳</span>
+    <div>
+      <strong>Pagamento online</strong>
+      <small>Pague agora pelo aplicativo</small>
+    </div>
+  </button>
+</section>
 
   </main>
 

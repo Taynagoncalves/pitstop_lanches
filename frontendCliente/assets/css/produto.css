@@ -322,3 +322,20 @@ textarea {
   font-weight: bold;
   cursor: pointer;
 }
+.produto-info {
+  min-width: 0;
+}
+
+.produto-info p {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+
+  word-break: break-word;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3; /* limita */
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

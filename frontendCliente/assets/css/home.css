@@ -350,3 +350,30 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
+
+.card-produto {
+  position: relative;
+  min-height: 175px;
+  overflow: hidden;
+}
+
+.info-produto {
+  min-width: 0;
+  padding-right: 5px;
+}
+
+.info-produto p {
+  max-width: 100%;
+  overflow: visible;
+  display: block;
+  word-break: break-word;
+  white-space: normal;
+}
+.rodape-produto {
+  margin-top: auto;
+}
+
+.btn-quero {
+  min-width: 95px;
+  flex-shrink: 0;
+}

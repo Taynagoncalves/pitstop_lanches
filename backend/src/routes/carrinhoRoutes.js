@@ -130,7 +130,15 @@ router.get("/carrinho/:usuario_id", (req, res) => {
       ci.observacao,
       p.nome,
       p.preco,
-      p.imagem
+      p.imagem,
+
+      COALESCE((
+        SELECT SUM(a.valor * cia.quantidade)
+        FROM carrinho_item_adicionais cia
+        INNER JOIN adicionais a ON a.id = cia.adicional_id
+        WHERE cia.carrinho_item_id = ci.id
+      ), 0) AS total_adicionais
+
     FROM carrinhos c
     JOIN carrinho_itens ci ON ci.carrinho_id = c.id
     JOIN produtos p ON p.id = ci.produto_id
@@ -146,7 +154,6 @@ router.get("/carrinho/:usuario_id", (req, res) => {
     res.json(itens);
   });
 });
-
 // ALTERAR QUANTIDADE
 router.put("/carrinho/item/:id", (req, res) => {
   const { id } = req.params;

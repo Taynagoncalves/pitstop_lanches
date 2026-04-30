@@ -17,7 +17,9 @@ const upload = multer({ storage });
 
 // CRIAR PRODUTO
 router.post("/produtos", upload.single("imagem"), (req, res) => {
-  const { nome, descricao, preco, categoria_id, grupo_adicional_id } = req.body;
+  let { nome, descricao, preco, categoria_id, grupo_adicional_id } = req.body;
+
+  grupo_adicional_id = grupo_adicional_id || null;
 
   const imagem = req.file ? `/uploads/${req.file.filename}` : null;
 
@@ -82,8 +84,7 @@ router.get("/produtos/:id", (req, res) => {
     SELECT 
       p.*,
       c.nome AS categoria_nome,
-      c.contem_adicionais,
-      c.grupo_adicional_id
+      c.contem_adicionais
     FROM produtos p
     INNER JOIN categorias c ON p.categoria_id = c.id
     WHERE p.id = ?
@@ -102,7 +103,6 @@ router.get("/produtos/:id", (req, res) => {
     res.json(resultado[0]);
   });
 });
-
 // EDITAR PRODUTO
 router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
   const { id } = req.params;

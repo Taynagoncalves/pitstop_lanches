@@ -72,15 +72,24 @@ function renderizarPedidos(lista) {
   semPedidos.style.display = "none";
 }
 
-function atualizarResumo(dados) {
-  totalPedidos.textContent = dados.totalPedidos ?? 0;
-  totalPagoHoje.textContent = formatarMoeda(dados.totalPagoHoje ?? 0);
-  totalClientes.textContent = dados.totalClientes ?? 0;
+async function carregarResumoDashboard() {
+  const resposta = await fetch("/dashboard/resumo");
+
+  if (!resposta.ok) {
+    console.error(await resposta.text());
+    return;
+  }
+
+  const dados = await resposta.json();
+
+  totalPedidos.textContent = dados.totalPedidos || 0;
+  totalPagoHoje.textContent = formatarMoeda(dados.totalPagoHoje || 0);
+  totalClientes.textContent = dados.totalClientes || 0;
 }
 
 async function iniciarTela() {
   await carregarStatusLoja();
-  atualizarResumo(dashboard);
+  await carregarResumoDashboard();
   renderizarPedidos(pedidos);
 }
 

@@ -128,9 +128,8 @@ body {
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
-
 .titulo-carrinho {
   margin: 16px 0 8px;
   font-size: 13px;
@@ -224,34 +223,65 @@ body {
 .pagamento {
   margin-top: 18px;
   background: #fff;
-  box-shadow: 2px 3px 7px rgba(0,0,0,0.25);
-  border-radius: 3px;
+  border-radius: 12px;
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.22);
   overflow: hidden;
 }
 
 .pagamento h3 {
   margin: 0;
-  padding: 11px 8px;
-  font-size: 12px;
+  padding: 14px 14px 10px;
+  font-size: 13px;
   font-weight: 800;
-  border-bottom: 1px solid #bbb;
+  text-transform: uppercase;
+  border-bottom: 1px solid #eee;
 }
 
-.pagamento button {
+.opcao-pagamento {
   width: 100%;
-  height: 31px;
+  min-height: 58px;
   background: #fff;
   border: none;
-  border-bottom: 1px solid #bbb;
-  font-size: 12px;
-  font-weight: bold;
+  border-bottom: 1px solid #eee;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
   cursor: pointer;
 }
 
-.pagamento button:last-child {
+.opcao-pagamento:last-child {
   border-bottom: none;
 }
 
+.icone-pagamento {
+  width: 34px;
+  height: 34px;
+  background: #fff1e8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.opcao-pagamento strong {
+  display: block;
+  font-size: 13px;
+  color: #111;
+}
+
+.opcao-pagamento small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #777;
+}
+
+.opcao-pagamento:active {
+  background: #fff4ed;
+}
 .menu-bottom {
   position: fixed;
   bottom: 0;
@@ -301,4 +331,50 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
+}
+.icon-input {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+.opcao-pagamento {
+  position: relative;
+  transition: 0.2s ease;
+}
+
+.opcao-pagamento::after {
+  content: "›";
+  position: absolute;
+  right: 16px;
+  font-size: 24px;
+  color: #ff5b00;
+  font-weight: bold;
+}
+
+.opcao-pagamento:hover,
+.opcao-pagamento:active {
+  background: #fff3eb;
+  transform: scale(0.98);
+}
+
+.opcao-pagamento.selecionado {
+  background: #fff3eb;
+  border-left: 5px solid #ff5b00;
+}
+
+.opcao-pagamento.selecionado::after {
+  content: "✓";
+  font-size: 18px;
+}
+
+.btn-remover-modal {
+  border: none;
+  background: #c40000;
+  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: bold;
+  cursor: pointer;
 }
