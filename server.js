@@ -43,6 +43,10 @@ app.get("/produto", (req, res) => {
 app.get("/carrinho", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendCliente/pages/carrinho.html"));
 });
+app.get("/pedidos", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendCliente/pages/pedidos.html"));
+});
+
 // FRONTEND ADMIN
 app.use(
   "/admin/assets",

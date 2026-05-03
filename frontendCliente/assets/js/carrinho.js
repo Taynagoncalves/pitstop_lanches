@@ -216,39 +216,144 @@ btnEntrega.addEventListener("click", selecionarEntrega);
 
 btnPagamentoEntrega.addEventListener("click", () => {
   marcarPagamento(btnPagamentoEntrega);
-
-  Swal.fire({
-    icon: "success",
-    title: "Próxima etapa",
-    text: "Pagamento na entrega selecionado.",
-    confirmButtonColor: "#ff5b00"
-  });
+  escolherPagamentoPresencial("entrega");
 });
 
 btnPagamentoBalcao.addEventListener("click", () => {
   marcarPagamento(btnPagamentoBalcao);
-
-  Swal.fire({
-    icon: "success",
-    title: "Próxima etapa",
-    text: "Pagamento no balcão selecionado.",
-    confirmButtonColor: "#ff5b00"
-  });
+  escolherPagamentoPresencial("balcao");
 });
 
 btnPagamentoOnline.addEventListener("click", () => {
   marcarPagamento(btnPagamentoOnline);
-
-  Swal.fire({
-    icon: "success",
-    title: "Próxima etapa",
-    text: "Pagamento online selecionado.",
-    confirmButtonColor: "#ff5b00"
-  });
+  escolherPagamentoOnline();
 });
 
 function voltar() {
   window.location.href = "/home";
+}
+
+async function escolherPagamentoOnline() {
+  const { value } = await Swal.fire({
+    title: "Pagamento online",
+    input: "select",
+    inputOptions: {
+      pix: "Pix",
+      credito: "Cartão de crédito",
+      debito: "Cartão de débito"
+    },
+    inputPlaceholder: "Selecione",
+    confirmButtonText: "Continuar",
+    confirmButtonColor: "#ff5b00"
+  });
+
+  if (!value) return;
+
+  finalizarPedido("online", value);
+}
+
+async function escolherPagamentoPresencial(tipoPagamento) {
+  const { value } = await Swal.fire({
+    title: tipoPagamento === "entrega" ? "Pagamento na entrega" : "Pagamento no balcão",
+    input: "select",
+    inputOptions: {
+      dinheiro: "Dinheiro",
+      pix: "Pix",
+      credito: "Cartão de crédito",
+      debito: "Cartão de débito"
+    },
+    inputPlaceholder: "Selecione",
+    confirmButtonText: "Continuar",
+    confirmButtonColor: "#ff5b00"
+  });
+
+  if (!value) return;
+
+  let precisaTroco = false;
+  let trocoPara = null;
+
+  if (value === "dinheiro") {
+    const resposta = await Swal.fire({
+      title: "Precisa de troco?",
+      showDenyButton: true,
+      confirmButtonText: "Sim",
+      denyButtonText: "Não",
+      confirmButtonColor: "#ff5b00"
+    });
+
+    precisaTroco = resposta.isConfirmed;
+
+    if (precisaTroco) {
+      const troco = await Swal.fire({
+        title: "Troco para quanto?",
+        input: "number",
+        inputPlaceholder: "Ex: 100",
+        confirmButtonText: "Finalizar",
+        confirmButtonColor: "#ff5b00"
+      });
+
+      if (!troco.value) return;
+
+      trocoPara = troco.value;
+    }
+  }
+
+  finalizarPedido(tipoPagamento, value, precisaTroco, trocoPara);
+}
+
+async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
+  const nome = document.getElementById("nomeCliente").value.trim();
+  const telefone = document.getElementById("telefoneCliente").value.trim();
+
+  if (!nome || !telefone) {
+    Swal.fire("Atenção", "Preencha nome e telefone.", "warning");
+    return;
+  }
+
+  if (tipoEntrega === "entrega") {
+    if (!cepCliente.value || !ruaCliente.value || !bairroCliente.value || !document.getElementById("numeroCliente").value.trim()) {
+      Swal.fire("Atenção", "Preencha os dados de entrega.", "warning");
+      return;
+    }
+  }
+
+  const resposta = await fetch("/pedido/finalizar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      usuario_id: usuario.id,
+      nome_cliente: nome,
+      telefone_cliente: telefone,
+      tipo_entrega: tipoEntrega,
+      tipo_pagamento: tipoPagamento,
+      forma_pagamento_detalhe: formaDetalhe,
+      cep: cepCliente.value || null,
+      rua: ruaCliente.value || null,
+      bairro: bairroCliente.value || null,
+      numero: document.getElementById("numeroCliente")?.value || null,
+      complemento: document.getElementById("complementoCliente")?.value || null,
+      precisa_troco: precisaTroco,
+      troco_para: trocoPara
+    })
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    Swal.fire("Erro", dados.erro || "Erro ao finalizar pedido.", "error");
+    return;
+  }
+
+  Swal.fire({
+    icon: "success",
+    title: "Pedido enviado!",
+    text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
+    confirmButtonColor: "#ff5b00"
+  }).then(() => {
+    window.location.href = "/home";
+  });
 }
 
 preencherUsuario();

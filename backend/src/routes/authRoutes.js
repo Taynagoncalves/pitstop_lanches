@@ -10,8 +10,14 @@ router.post("/login", login);
 router.get("/dashboard/resumo", (req, res) => {
   const sql = `
     SELECT 
-      0 AS totalPedidos,
-      0 AS totalPagoHoje,
+      (SELECT COUNT(*) FROM pedidos) AS totalPedidos,
+
+      (SELECT COALESCE(SUM(total), 0)
+       FROM pedidos
+       WHERE tipo_pagamento = 'online'
+       AND DATE(criado_em) = CURDATE()
+      ) AS totalPagoHoje,
+
       (SELECT COUNT(*) FROM usuarios) AS totalClientes
   `;
 

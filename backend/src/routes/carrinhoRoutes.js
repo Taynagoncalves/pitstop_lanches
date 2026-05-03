@@ -187,4 +187,252 @@ router.delete("/carrinho/item/:id", (req, res) => {
   });
 });
 
+router.post("/pedido/finalizar", async (req, res) => {
+  const {
+    usuario_id,
+    nome_cliente,
+    telefone_cliente,
+    tipo_entrega,
+    tipo_pagamento,
+    forma_pagamento_detalhe,
+    cep,
+    rua,
+    bairro,
+    numero,
+    complemento,
+    precisa_troco,
+    troco_para
+  } = req.body;
+
+  const conn = db.promise();
+
+  try {
+    await conn.beginTransaction();
+
+    const [carrinhos] = await conn.query(
+      "SELECT id FROM carrinhos WHERE usuario_id = ? AND status = 'aberto' LIMIT 1",
+      [usuario_id]
+    );
+
+    if (!carrinhos.length) {
+      await conn.rollback();
+      return res.status(400).json({ erro: "Carrinho vazio" });
+    }
+
+    const carrinhoId = carrinhos[0].id;
+
+    const [itens] = await conn.query(`
+      SELECT 
+        ci.id AS carrinho_item_id,
+        ci.produto_id,
+        ci.quantidade,
+        ci.observacao,
+        p.preco,
+        COALESCE((
+          SELECT SUM(a.valor * cia.quantidade)
+          FROM carrinho_item_adicionais cia
+          INNER JOIN adicionais a ON a.id = cia.adicional_id
+          WHERE cia.carrinho_item_id = ci.id
+        ), 0) AS total_adicionais
+      FROM carrinho_itens ci
+      INNER JOIN produtos p ON p.id = ci.produto_id
+      WHERE ci.carrinho_id = ?
+    `, [carrinhoId]);
+
+    if (!itens.length) {
+      await conn.rollback();
+      return res.status(400).json({ erro: "Carrinho vazio" });
+    }
+
+    const total = itens.reduce((soma, item) => {
+      return soma + (Number(item.preco) + Number(item.total_adicionais)) * Number(item.quantidade);
+    }, 0);
+
+    const [pedidoResult] = await conn.query(`
+      INSERT INTO pedidos
+      (
+        usuario_id, total, status, tipo_pagamento, tipo_entrega,
+        nome_cliente, telefone_cliente, cep, rua, bairro, numero,
+        complemento, forma_pagamento_detalhe, precisa_troco, troco_para
+      )
+      VALUES (?, ?, 'novo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      usuario_id,
+      total,
+      tipo_pagamento,
+      tipo_entrega,
+      nome_cliente,
+      telefone_cliente,
+      cep || null,
+      rua || null,
+      bairro || null,
+      numero || null,
+      complemento || null,
+      forma_pagamento_detalhe,
+      precisa_troco ? 1 : 0,
+      troco_para || null
+    ]);
+
+    const pedidoId = pedidoResult.insertId;
+
+    for (const item of itens) {
+      const [itemResult] = await conn.query(`
+        INSERT INTO pedido_itens
+        (pedido_id, produto_id, quantidade, observacao)
+        VALUES (?, ?, ?, ?)
+      `, [
+        pedidoId,
+        item.produto_id,
+        item.quantidade,
+        item.observacao || null
+      ]);
+
+      const pedidoItemId = itemResult.insertId;
+
+      const [adicionais] = await conn.query(`
+        SELECT adicional_id, quantidade
+        FROM carrinho_item_adicionais
+        WHERE carrinho_item_id = ?
+      `, [item.carrinho_item_id]);
+
+      for (const adicional of adicionais) {
+        await conn.query(`
+          INSERT INTO pedido_item_adicionais
+          (pedido_item_id, adicional_id, quantidade)
+          VALUES (?, ?, ?)
+        `, [
+          pedidoItemId,
+          adicional.adicional_id,
+          adicional.quantidade
+        ]);
+      }
+    }
+
+    await conn.query(
+      "UPDATE carrinhos SET status = 'finalizado' WHERE id = ?",
+      [carrinhoId]
+    );
+
+    await conn.commit();
+
+    res.json({
+      sucesso: true,
+      pedido_id: pedidoId
+    });
+
+  } catch (erro) {
+    await conn.rollback();
+    console.log("ERRO AO FINALIZAR PEDIDO:", erro);
+    res.status(500).json({ erro: "Erro ao finalizar pedido" });
+  }
+});
+
+// LISTAR PEDIDOS NO ADMIN
+router.get("/admin/pedidos", (req, res) => {
+  const sql = `
+    SELECT 
+      id,
+      nome_cliente,
+      telefone_cliente,
+      total,
+      status,
+      tipo_pagamento,
+      tipo_entrega,
+      forma_pagamento_detalhe,
+      rua,
+      bairro,
+      numero,
+      complemento,
+      criado_em
+    FROM pedidos
+    ORDER BY id DESC
+  `;
+
+  db.query(sql, (erro, pedidos) => {
+    if (erro) {
+      console.log("ERRO AO BUSCAR PEDIDOS:", erro);
+      return res.status(500).json({ erro: "Erro ao buscar pedidos" });
+    }
+
+    res.json(pedidos);
+  });
+});
+
+// ATUALIZAR STATUS DO PEDIDO
+router.put("/admin/pedido/:id/status", (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  const sql = `UPDATE pedidos SET status = ? WHERE id = ?`;
+
+  db.query(sql, [status, id], (erro) => {
+    if (erro) {
+      console.log("ERRO AO ATUALIZAR STATUS:", erro);
+      return res.status(500).json({ erro: "Erro ao atualizar status" });
+    }
+
+    res.json({ sucesso: true });
+  });
+});
+
+// PEDIDOS DO CLIENTE
+router.get("/cliente/pedidos/:usuario_id", (req, res) => {
+  const { usuario_id } = req.params;
+
+  const sql = `
+    SELECT *
+    FROM pedidos
+    WHERE usuario_id = ?
+    ORDER BY id DESC
+  `;
+
+  db.query(sql, [usuario_id], (erro, pedidos) => {
+    if (erro) {
+      console.log("ERRO PEDIDOS CLIENTE:", erro);
+      return res.status(500).json({ erro: "Erro ao buscar pedidos" });
+    }
+
+    res.json(pedidos);
+  });
+});
+
+// CLIENTE CONCLUIR PEDIDO
+router.put("/cliente/pedido/:id/concluir", (req, res) => {
+  const { id } = req.params;
+
+  const sql = `
+    UPDATE pedidos
+    SET status = 'concluido'
+    WHERE id = ?
+  `;
+
+  db.query(sql, [id], (erro) => {
+    if (erro) {
+      console.log("ERRO AO CONCLUIR PEDIDO:", erro);
+      return res.status(500).json({ erro: "Erro ao concluir pedido" });
+    }
+
+    res.json({ sucesso: true });
+  });
+});
+// CONTADOR DE PEDIDOS ATIVOS DO CLIENTE
+router.get("/cliente/pedidos/contador/:usuario_id", (req, res) => {
+  const { usuario_id } = req.params;
+
+  const sql = `
+    SELECT COUNT(*) AS total
+    FROM pedidos
+    WHERE usuario_id = ?
+    AND status != 'concluido'
+  `;
+
+  db.query(sql, [usuario_id], (erro, resultado) => {
+    if (erro) {
+      console.log("ERRO AO CONTAR PEDIDOS:", erro);
+      return res.status(500).json({ erro: "Erro ao contar pedidos" });
+    }
+
+    res.json({ total: resultado[0].total || 0 });
+  });
+});
 module.exports = router;

@@ -191,3 +191,28 @@ CREATE TABLE carrinho_item_adicionais (
     REFERENCES adicionais(id)
     ON DELETE CASCADE
 );
+
+ALTER TABLE pedidos
+ADD nome_cliente VARCHAR(100),
+ADD telefone_cliente VARCHAR(20),
+ADD cep VARCHAR(20),
+ADD rua VARCHAR(150),
+ADD bairro VARCHAR(100),
+ADD numero VARCHAR(20),
+ADD complemento VARCHAR(150),
+ADD forma_pagamento_detalhe VARCHAR(50),
+ADD precisa_troco TINYINT DEFAULT 0,
+ADD troco_para DECIMAL(10,2) NULL;
+
+ALTER TABLE pedidos
+MODIFY tipo_pagamento ENUM('online','entrega','balcao');
+
+ALTER TABLE pedido_itens
+ADD observacao TEXT NULL;
+
+ALTER TABLE pedido_item_adicionais
+ADD quantidade INT DEFAULT 1;
+
+
+ALTER TABLE pedidos 
+MODIFY status ENUM('novo','preparo','entrega','pronto','concluido') DEFAULT 'novo';

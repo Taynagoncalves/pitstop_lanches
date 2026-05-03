@@ -1,0 +1,245 @@
+const listaPedidos = document.getElementById("listaPedidos");
+const btnAtivos = document.getElementById("btnAtivos");
+const btnHistorico = document.getElementById("btnHistorico");
+
+const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+let modo = "ativos";
+
+if (!usuario) {
+  window.location.href = "/";
+}
+
+function voltar() {
+  window.location.href = "/home";
+}
+
+btnAtivos.addEventListener("click", () => {
+  modo = "ativos";
+  btnAtivos.classList.add("ativo");
+  btnHistorico.classList.remove("ativo");
+  carregarPedidos();
+});
+
+btnHistorico.addEventListener("click", () => {
+  modo = "historico";
+  btnHistorico.classList.add("ativo");
+  btnAtivos.classList.remove("ativo");
+  carregarPedidos();
+});
+
+async function carregarPedidos() {
+  try {
+    const resposta = await fetch(`/cliente/pedidos/${usuario.id}`);
+
+    if (!resposta.ok) {
+      listaPedidos.innerHTML = `<p class="msg-vazia">Erro ao carregar pedidos.</p>`;
+      return;
+    }
+
+    const pedidos = await resposta.json();
+
+    listaPedidos.innerHTML = "";
+
+    const pedidosFiltrados = pedidos.filter((pedido) => {
+      const ativo = pedido.status !== "concluido";
+
+      if (modo === "ativos") return ativo;
+      return !ativo;
+    });
+
+    if (pedidosFiltrados.length === 0) {
+      listaPedidos.innerHTML = `
+        <p class="msg-vazia">
+          ${modo === "ativos" ? "Nenhum pedido ativo." : "Nenhum pedido no histórico."}
+        </p>
+      `;
+      return;
+    }
+
+    pedidosFiltrados.forEach((pedido) => {
+      let etapa = 1;
+
+      if (pedido.status === "preparo") etapa = 2;
+      if (pedido.status === "entrega") etapa = 3;
+      if (pedido.status === "pronto") etapa = 3;
+      if (pedido.status === "concluido") etapa = 3;
+
+      const ehEntrega = pedido.tipo_entrega === "entrega";
+
+      const textoEtapas = ehEntrega
+        ? ["Recebido", "Em preparo", "Saiu para entrega"]
+        : ["Recebido", "Em preparo", "Pronto"];
+
+      const textoTipo = ehEntrega ? "Entrega" : "Retirada";
+      const formaPagamento =
+        pedido.forma_pagamento_detalhe || pedido.tipo_pagamento || "Pagamento";
+
+       const mostrarBotao =
+       pedido.status !== "concluido";
+
+    let aviso = "";
+
+if (pedido.status === "novo") {
+  aviso = `
+    <div class="aviso-status">
+      <strong>!</strong>
+      <p>
+        Esperando a confirmação do Avenidão...
+      </p>
+    </div>
+  `;
+}
+
+if (pedido.status === "preparo") {
+  if (pedido.tipo_entrega === "entrega") {
+    aviso = `
+      <div class="aviso-status">
+        <strong>!</strong>
+        <p>
+          Nem sempre conseguimos atualizar o status do pedido para <b>"SAIU PARA ENTREGA"</b>.<br>
+          Por favor, aguarde o tempo estimado para entrega.
+        </p>
+      </div>
+    `;
+  } else {
+    aviso = `
+      <div class="aviso-status">
+        <strong>!</strong>
+        <p>
+          Nem sempre conseguimos atualizar o status do pedido para <b>"PRONTO"</b>.<br>
+          Por favor, aguarde o tempo estimado e dirija-se até a loja.
+        </p>
+      </div>
+    `;
+  }
+}
+
+if (pedido.status === "entrega") {
+  aviso = `
+    <div class="aviso-status">
+      <strong>!</strong>
+      <p>
+        Seu pedido saiu para entrega!
+      </p>
+    </div>
+  `;
+}
+
+if (pedido.status === "pronto") {
+  aviso = `
+    <div class="aviso-status">
+      <strong>!</strong>
+      <p>
+        Seu pedido está pronto para retirada!
+      </p>
+    </div>
+  `;
+}
+
+      listaPedidos.innerHTML += `
+        <div class="card-pedido">
+          <h3>Pedido #${pedido.id}</h3>
+
+          <p class="tipo-pedido">${textoTipo}</p>
+
+          <div class="status-bar">
+            <div class="${etapa >= 1 ? "ativo" : ""}"></div>
+            <div class="${etapa >= 2 ? "ativo" : ""}"></div>
+            <div class="${etapa >= 3 ? "ativo" : ""}"></div>
+          </div>
+
+          <div class="status-texto">
+            <span>${textoEtapas[0]}</span>
+            <span>${textoEtapas[1]}</span>
+            <span>${textoEtapas[2]}</span>
+          </div>
+
+          <div class="info-pagamento">
+            <span>Forma de pagamento: ${formatarPagamento(formaPagamento)}</span>
+            <strong>${formatarMoeda(pedido.total)}</strong>
+          </div>
+
+          ${
+            mostrarBotao
+              ? `
+                <div class="acoes-pedido">
+                  <button class="btn-whatsapp" onclick="falarComLoja()">
+                    Falar com a Loja
+                  </button>
+
+                  <button class="btn-concluir" onclick="concluirPedidoCliente(${pedido.id})">
+                    Concluir pedido
+                  </button>
+                </div>
+              `
+              : ""
+          }
+
+          ${aviso}
+        </div>
+      `;
+    });
+  } catch (erro) {
+    console.error(erro);
+    listaPedidos.innerHTML = `<p class="msg-vazia">Erro de conexão.</p>`;
+  }
+}
+
+async function concluirPedidoCliente(id) {
+  const result = await Swal.fire({
+    title: "Concluir pedido?",
+    text: "Tem certeza que deseja concluir este pedido?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonColor: "#ff5b00",
+    cancelButtonColor: "#999",
+    confirmButtonText: "Sim, concluir",
+    cancelButtonText: "Cancelar"
+  });
+
+  if (!result.isConfirmed) return;
+
+  await fetch(`/cliente/pedido/${id}/concluir`, {
+    method: "PUT"
+  });
+
+  await Swal.fire({
+    title: "Pedido concluído!",
+    icon: "success",
+    confirmButtonColor: "#ff5b00",
+    timer: 1500,
+    showConfirmButton: false
+  });
+
+  carregarPedidos();
+}
+
+function falarComLoja() {
+  window.open("https://wa.me/5545998269678", "_blank");
+}
+
+function formatarMoeda(valor) {
+  return Number(valor || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+
+function formatarPagamento(valor) {
+  const mapa = {
+    pix: "Pix",
+    credito: "Cartão de crédito",
+    debito: "Cartão de débito",
+    dinheiro: "Dinheiro",
+    online: "Pagamento online",
+    balcao: "Pagamento no balcão",
+    entrega: "Pagamento na entrega"
+  };
+
+  return mapa[valor] || valor;
+}
+
+carregarPedidos();
+
+setInterval(carregarPedidos, 5000);

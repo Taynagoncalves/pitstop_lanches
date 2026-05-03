@@ -203,16 +203,11 @@ body {
   display: none;
 }
 
-.pedido-card {
-  background: #f6f6f6;
-  border: 1px solid #d3d3d3;
-}
-
 .pedido-topo {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 26px;
+  justify-content: space-between;
+  padding: 10px 14px;
   font-size: 14px;
   font-weight: bold;
 }
@@ -339,4 +334,140 @@ body {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+
+.pedido-topo {
+  background: #ffd9c2;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.badge-novo {
+  background: #ff8c00;
+  color: #fff;
+  padding: 3px 8px;
+  font-weight: bold;
+}
+.pedido-card {
+  background: #fff;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  overflow: hidden;
+  border: 1px solid #eee;
+  transition: 0.2s;
+}
+
+.pedido-card:hover {
+  transform: translateY(-2px);
+}
+.pedido-corpo {
+  display: grid;
+  grid-template-columns: 1.5fr 150px 100px 110px 60px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+
+.pedido-cliente p {
+  margin: 3px 0;
+  font-size: 13px;
+  color: #444;
+}
+
+.pedido-cliente span {
+  color: #ff5b00;
+  font-weight: bold;
+}
+
+.pedido-pagamento {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+}
+
+.pedido-total {
+  font-size: 16px;
+  font-weight: bold;
+  color: #222;
+}
+
+.btn-aceitar {
+  background: #ff7a2f;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  height: 34px;
+  padding: 0 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-pronto {
+  background: #4f86c6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  height: 34px;
+  padding: 0 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-imprimir {
+  background: #f8d7da;
+  border: none;
+  border-radius: 8px;
+  height: 34px;
+  cursor: pointer;
+}
+.pedido-card.novo .pedido-topo {
+  background: #fff3cd;
+}
+
+.pedido-card.preparo .pedido-topo {
+  background: #71c586;
+}
+
+.pedido-card.entrega .pedido-topo {
+  background: #fff0f0;
+}
+
+.pedido-card.concluido .pedido-topo {
+  background: #75a0e0;
+}
+.badge-novo {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.pedido-card.novo .badge-novo {
+  background: #ffc107;
+  color: #000;
+}
+
+.pedido-card.preparo .badge-novo {
+  background: #4a915b;
+  color: #fff;
+}
+
+.pedido-card.entrega .badge-novo {
+  background: #dc3545;
+  color: #fff;
+}
+
+.pedido-card.concluido .badge-novo {
+  background: #2563eb;
+  color: #fff;
 }

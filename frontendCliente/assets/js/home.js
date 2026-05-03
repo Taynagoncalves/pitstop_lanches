@@ -119,7 +119,7 @@ function configurarMenuInferior() {
 
   menuItems.forEach((item) => {
     item.addEventListener("click", (e) => {
-      e.preventDefault();
+      
 
       // REMOVE ACTIVE DE TODOS
       menuItems.forEach((i) => {
@@ -222,6 +222,22 @@ async function atualizarBadgeCarrinho() {
 
   badgeCarrinho.textContent = dados.total || 0;
 }
+
+
+async function atualizarBadgePedidos() {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+  if (!usuario) {
+    badgePedidos.textContent = 0;
+    return;
+  }
+
+  const res = await fetch(`/cliente/pedidos/contador/${usuario.id}`);
+  const dados = await res.json();
+
+  badgePedidos.textContent = dados.total || 0;
+}
+
 // INICIAR TELA
 async function iniciar() {
   configurarMenuInferior();
@@ -230,6 +246,7 @@ async function iniciar() {
   await carregarProdutos();
   await carregarStatusLoja();
   await atualizarBadgeCarrinho();
+  await atualizarBadgePedidos();
 }
 
 iniciar();

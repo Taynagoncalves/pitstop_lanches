@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos</title>
+  <link rel="stylesheet" href="/assets/css/home.css">
+  <link rel="stylesheet" href="/assets/css/pedidos.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topo">
+    <button onclick="voltar()">‹</button>
+    <h2>Pedidos</h2>
+  </header>
+
+  <div class="tabs">
+    <button id="btnAtivos" class="ativo">Ativos</button>
+    <button id="btnHistorico">Histórico</button>
+  </div>
+
+  <main id="listaPedidos"></main>
+
+  <!-- MENU IGUAL HOME -->
+  <footer class="menu-bottom">
+
+    <a href="/home" class="menu-item">
+      <img src="/assets/icons/home.png" class="icon">
+      <span>Início</span>
+    </a>
+
+    <a href="/pedidos" class="menu-item active">
+      <img src="/assets/icons/pedidos-vermelho.png" class="icon">
+      <span>Pedidos</span>
+    </a>
+
+    <a href="#" class="menu-item">
+      <img src="/assets/icons/perfil.png" class="icon">
+      <span>Perfil</span>
+    </a>
+
+  </footer>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/assets/js/pedidos.js"></script>
+</body>
+</html>
