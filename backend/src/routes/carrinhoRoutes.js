@@ -126,6 +126,7 @@ router.get("/carrinho/:usuario_id", (req, res) => {
   const sql = `
     SELECT 
       ci.id,
+      ci.produto_id,
       ci.quantidade,
       ci.observacao,
       p.nome,
@@ -137,7 +138,17 @@ router.get("/carrinho/:usuario_id", (req, res) => {
         FROM carrinho_item_adicionais cia
         INNER JOIN adicionais a ON a.id = cia.adicional_id
         WHERE cia.carrinho_item_id = ci.id
-      ), 0) AS total_adicionais
+      ), 0) AS total_adicionais,
+
+      (
+        SELECT GROUP_CONCAT(
+          CONCAT(a.nome, ' +', cia.quantidade)
+          SEPARATOR ', '
+        )
+        FROM carrinho_item_adicionais cia
+        INNER JOIN adicionais a ON a.id = cia.adicional_id
+        WHERE cia.carrinho_item_id = ci.id
+      ) AS adicionais_nomes
 
     FROM carrinhos c
     JOIN carrinho_itens ci ON ci.carrinho_id = c.id
@@ -154,38 +165,9 @@ router.get("/carrinho/:usuario_id", (req, res) => {
     res.json(itens);
   });
 });
-// ALTERAR QUANTIDADE
-router.put("/carrinho/item/:id", (req, res) => {
-  const { id } = req.params;
-  const { quantidade } = req.body;
 
-  const sql = `UPDATE carrinho_itens SET quantidade = ? WHERE id = ?`;
 
-  db.query(sql, [quantidade, id], (err) => {
-    if (err) {
-      console.log(err);
-      return res.status(500).json({ erro: "Erro ao atualizar quantidade" });
-    }
 
-    res.json({ sucesso: true });
-  });
-});
-
-// REMOVER ITEM
-router.delete("/carrinho/item/:id", (req, res) => {
-  const { id } = req.params;
-
-  const sql = `DELETE FROM carrinho_itens WHERE id = ?`;
-
-  db.query(sql, [id], (err) => {
-    if (err) {
-      console.log(err);
-      return res.status(500).json({ erro: "Erro ao remover item" });
-    }
-
-    res.json({ sucesso: true });
-  });
-});
 function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -544,4 +526,118 @@ router.get("/cliente/pedidos/contador/:usuario_id", (req, res) => {
     res.json({ total: resultado[0].total || 0 });
   });
 });
+
+// BUSCAR ITEM PARA EDITAR
+router.get("/carrinho/item/:id", (req, res) => {
+  const { id } = req.params;
+
+  const sqlItem = `
+    SELECT *
+    FROM carrinho_itens
+    WHERE id = ?
+  `;
+
+  db.query(sqlItem, [id], (err, result) => {
+    if (err) {
+      console.log("ERRO AO BUSCAR ITEM:", err);
+      return res.status(500).json({ erro: "Erro ao buscar item" });
+    }
+
+    if (!result.length) {
+      return res.status(404).json({ erro: "Item não encontrado" });
+    }
+
+    const item = result[0];
+
+    const sqlAdicionais = `
+      SELECT adicional_id, quantidade
+      FROM carrinho_item_adicionais
+      WHERE carrinho_item_id = ?
+    `;
+
+    db.query(sqlAdicionais, [id], (err2, adicionais) => {
+      if (err2) {
+        console.log("ERRO AO BUSCAR ADICIONAIS:", err2);
+        return res.status(500).json({ erro: "Erro ao buscar adicionais" });
+      }
+
+      item.adicionais = adicionais || [];
+      res.json(item);
+    });
+  });
+});
+
+// EDITAR ITEM
+router.put("/carrinho/item/:id/editar", async (req, res) => {
+  const { id } = req.params;
+  const { observacao, adicionais } = req.body;
+
+  const conn = db.promise();
+
+  try {
+    await conn.query(
+      "UPDATE carrinho_itens SET observacao = ? WHERE id = ?",
+      [observacao || null, id]
+    );
+
+    await conn.query(
+      "DELETE FROM carrinho_item_adicionais WHERE carrinho_item_id = ?",
+      [id]
+    );
+
+    if (adicionais && adicionais.length > 0) {
+      for (const adicional of adicionais) {
+        await conn.query(
+          `
+          INSERT INTO carrinho_item_adicionais
+          (carrinho_item_id, adicional_id, quantidade)
+          VALUES (?, ?, ?)
+          `,
+          [id, adicional.adicional_id, adicional.quantidade || 1]
+        );
+      }
+    }
+
+    res.json({ sucesso: true });
+  } catch (erro) {
+    console.log("ERRO AO EDITAR ITEM:", erro);
+    res.status(500).json({ erro: "Erro ao editar item" });
+  }
+});
+
+// ALTERAR QUANTIDADE
+router.put("/carrinho/item/:id/quantidade", (req, res) => {
+  const { id } = req.params;
+  const { quantidade } = req.body;
+
+  const sql = `
+    UPDATE carrinho_itens
+    SET quantidade = ?
+    WHERE id = ?
+  `;
+
+  db.query(sql, [quantidade, id], (err) => {
+    if (err) {
+      console.log("ERRO AO ALTERAR QUANTIDADE:", err);
+      return res.status(500).json({ erro: "Erro ao alterar quantidade" });
+    }
+
+    res.json({ sucesso: true });
+  });
+});
+
+// REMOVER ITEM
+router.delete("/carrinho/item/:id", (req, res) => {
+  const { id } = req.params;
+
+  db.query("DELETE FROM carrinho_itens WHERE id = ?", [id], (err) => {
+    if (err) {
+      console.log("ERRO AO REMOVER ITEM:", err);
+      return res.status(500).json({ erro: "Erro ao remover item" });
+    }
+
+    res.json({ sucesso: true });
+  });
+});
+
 module.exports = router;

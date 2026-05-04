@@ -173,25 +173,35 @@ async function abrirModalCarrinho() {
   if (itens.length === 0) {
     areaItens.innerHTML = `<p>Seu carrinho está vazio.</p>`;
   }
+itens.forEach((item) => {
+  const precoProduto = Number(item.preco);
+  const totalAdicionais = Number(item.total_adicionais || 0);
+  const quantidade = Number(item.quantidade);
 
-  itens.forEach((item) => {
-    const subtotal = Number(item.preco) * Number(item.quantidade);
-    total += subtotal;
+  const subtotal = (precoProduto + totalAdicionais) * quantidade;
+  total += subtotal;
 
-    areaItens.innerHTML += `
-      <div class="item-modal-carrinho">
-        <img src="${item.imagem || "/assets/img/sem-imagem.png"}">
+  areaItens.innerHTML += `
+    <div class="item-modal-carrinho">
+      <img src="${item.imagem || "/assets/img/sem-imagem.png"}">
 
-        <div>
-          <h4>${item.nome}</h4>
-          <p>Qtd: ${item.quantidade}</p>
-          ${item.observacao ? `<p>Obs: ${item.observacao}</p>` : ""}
-        </div>
+      <div>
+        <h4>${item.nome}</h4>
+        <p>Qtd: ${quantidade}</p>
 
-        <strong>R$ ${subtotal.toFixed(2).replace(".", ",")}</strong>
+        ${
+          item.adicionais_nomes
+            ? `<p><b>Adicionais:</b> ${item.adicionais_nomes}</p>`
+            : ""
+        }
+
+        ${item.observacao ? `<p><b>Obs:</b> ${item.observacao}</p>` : ""}
       </div>
-    `;
-  });
+
+      <strong>R$ ${subtotal.toFixed(2).replace(".", ",")}</strong>
+    </div>
+  `;
+});
 
   totalArea.textContent = "R$ " + total.toFixed(2).replace(".", ",");
   modal.classList.add("aberto");

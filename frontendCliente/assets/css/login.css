@@ -289,3 +289,33 @@ body {
   border-radius: 10px;
   font-weight: bold;
 }
+
+@media (min-width: 768px) {
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .container {
+    width: 420px;
+    height: auto;
+    min-height: 600px;
+
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+
+    overflow: hidden;
+  }
+
+  .logo img {
+    width: 200px;
+  }
+
+  .login-box {
+    margin-top: 160px;
+  }
+
+}

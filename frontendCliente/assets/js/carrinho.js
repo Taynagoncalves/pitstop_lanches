@@ -14,13 +14,10 @@ const campoExtraEntrega = document.querySelector(".campo-extra-entrega");
 const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
 const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
 const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
-const resumoEntrega = document.getElementById("resumoEntrega");
-const valorTaxaEntrega = document.getElementById("valorTaxaEntrega");
-const valorTotalComEntrega = document.getElementById("valorTotalComEntrega");
 
 let totalCarrinho = 0;
 let taxaEntrega = 0;
-
+let somenteRetirada = false;
 let tipoEntrega = "retirar";
 
 if (!usuario) {
@@ -32,6 +29,13 @@ if (!usuario) {
   }).then(() => {
     window.location.href = "/";
   });
+}
+
+async function carregarConfigEntrega() {
+  const resposta = await fetch("/area-entrega/config");
+  const config = await resposta.json();
+
+  somenteRetirada = config.somente_retirada === 1;
 }
 
 function preencherUsuario() {
@@ -68,6 +72,18 @@ function selecionarRetirada() {
 }
 
 function selecionarEntrega() {
+  if (somenteRetirada) {
+    Swal.fire({
+      icon: "warning",
+      title: "Entrega indisponível",
+      text: "Não estamos entregando no momento, somente pedidos para retirar ou consumo no local.",
+      confirmButtonColor: "#ff5b00"
+    });
+
+    selecionarRetirada();
+    return;
+  }
+
   tipoEntrega = "entrega";
 
   btnEntrega.classList.add("ativo");
@@ -93,6 +109,7 @@ async function carregarCarrinho() {
   }
 
   itens.forEach((item) => {
+    renderizarTotalCarrinho();
     const precoProduto = Number(item.preco);
     const totalAdicionais = Number(item.total_adicionais || 0);
     const quantidade = Number(item.quantidade);
@@ -101,43 +118,80 @@ async function carregarCarrinho() {
 
     totalCarrinho += subtotal;
 
-    listaCarrinho.innerHTML += `
-      <div class="item-carrinho">
-        <img src="${item.imagem || "/assets/img/sem-imagem.png"}" alt="${item.nome}">
+listaCarrinho.innerHTML += `
+  <div class="item-carrinho">
+    <img src="${item.imagem || "/assets/img/sem-imagem.png"}" alt="${item.nome}">
 
-        <div class="info-item">
-          <h4>${item.nome}</h4>
+    <div class="info-item">
+      <h4>${item.nome}</h4>
 
-          ${
-            totalAdicionais > 0
-              ? `<small>Adicionais: R$ ${totalAdicionais.toFixed(2).replace(".", ",")}</small>`
-              : ""
-          }
+      ${
+        item.adicionais_nomes
+          ? `<small><b>Adicionais:</b> ${item.adicionais_nomes}</small>`
+          : ""
+      }
 
-          <div class="controle-qtd">
-            <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
-            <span>${quantidade}</span>
-            <button onclick="alterarQuantidade(${item.id}, ${quantidade + 1})">+</button>
-          </div>
-        </div>
+      ${
+        item.observacao
+          ? `<small><b>Obs:</b> ${item.observacao}</small>`
+          : ""
+      }
 
-        <div class="acoes-item">
-          <div class="editar">Editar</div>
-
-          <button class="btn-lixeira" onclick="removerItem(${item.id})">
-            🗑
-          </button>
-
-          <strong class="preco-item">
-            R$ ${subtotal.toFixed(2).replace(".", ",")}
-          </strong>
-        </div>
+      <div class="controle-qtd">
+        <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
+        <span>${quantidade}</span>
+        <button onclick="alterarQuantidade(${item.id}, ${quantidade + 1})">+</button>
       </div>
-    `;
+    </div>
+
+    <div class="acoes-item">
+      <button class="editar" onclick="editarItemCarrinho(${item.id}, ${item.produto_id})">
+        Editar
+      </button>
+
+      <button class="btn-lixeira" onclick="removerItem(${item.id})">
+        🗑
+      </button>
+
+      <strong class="preco-item">
+        R$ ${subtotal.toFixed(2).replace(".", ",")}
+      </strong>
+    </div>
+  </div>
+`;
   });
 
   atualizarResumoEntrega();
 }
+function renderizarTotalCarrinho() {
+  const areaTotal = document.getElementById("areaTotalCarrinho");
+
+  if (!areaTotal) return;
+
+  const totalFinal = totalCarrinho + (taxaEntrega || 0);
+
+  areaTotal.innerHTML = `
+    <div class="resumo-total">
+      <p>Subtotal: <strong>${formatarMoeda(totalCarrinho)}</strong></p>
+
+      ${
+        tipoEntrega === "entrega" && taxaEntrega > 0
+          ? `<p>Taxa de entrega: <strong>${formatarMoeda(taxaEntrega)}</strong></p>`
+          : ""
+      }
+
+      <hr>
+
+      <p class="total-final">
+        Total: <strong>${formatarMoeda(totalFinal)}</strong>
+      </p>
+    </div>
+  `;
+}
+function editarItemCarrinho(itemId, produtoId) {
+  window.location.href = `/produto?id=${produtoId}&itemId=${itemId}&modo=editar`;
+}
+
 cepCliente.addEventListener("input", async () => {
   const cep = cepCliente.value.replace(/\D/g, "");
   cepCliente.value = cep;
@@ -190,14 +244,16 @@ cepCliente.addEventListener("input", async () => {
     });
   }
 });
-
+function atualizarResumoEntrega() {
+  renderizarTotalCarrinho();
+}
 async function alterarQuantidade(id, quantidade) {
   if (quantidade <= 0) {
     removerItem(id);
     return;
   }
 
-  await fetch(`/carrinho/item/${id}`, {
+  await fetch(`/carrinho/item/${id}/quantidade`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -369,17 +425,7 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
   });
 }
 
-function atualizarResumoEntrega() {
-  if (tipoEntrega !== "entrega" || taxaEntrega <= 0) {
-    resumoEntrega.classList.add("hidden");
-    return;
-  }
 
-  resumoEntrega.classList.remove("hidden");
-
-  valorTaxaEntrega.textContent = formatarMoeda(taxaEntrega);
-  valorTotalComEntrega.textContent = formatarMoeda(totalCarrinho + taxaEntrega);
-}
 
 async function calcularEntregaCliente() {
   const rua = ruaCliente.value.trim();
@@ -429,6 +475,12 @@ function formatarMoeda(valor) {
 document.getElementById("numeroCliente").addEventListener("input", () => {
   calcularEntregaCliente();
 });
-preencherUsuario();
-carregarCarrinho();
-selecionarRetirada();
+async function iniciarCarrinho() {
+  await carregarConfigEntrega();
+
+  preencherUsuario();
+  await carregarCarrinho();
+  selecionarRetirada();
+}
+
+iniciarCarrinho();

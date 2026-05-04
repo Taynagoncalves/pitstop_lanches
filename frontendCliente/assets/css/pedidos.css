@@ -18,19 +18,21 @@ body {
 }
 
 .topo {
-  height: 66px;
-  border-bottom: 1px solid #ccc;
+  position: relative;
+  height: 60px;
   display: flex;
   align-items: center;
-  padding: 0 15px;
-  gap: 12px;
+  justify-content: center; /* centraliza */
+  border-bottom: 1px solid #ddd;
 }
 
 .topo button,
 .btn-voltar {
+  position: absolute;
+  left: 15px;
+  font-size: 28px;
+  background: none;
   border: none;
-  background: transparent;
-  font-size: 34px;
   cursor: pointer;
 }
 
