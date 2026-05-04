@@ -14,11 +14,17 @@ const campoExtraEntrega = document.querySelector(".campo-extra-entrega");
 const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
 const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
 const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
+const btnEnviarPedido = document.getElementById("btnEnviarPedido");
 
 let totalCarrinho = 0;
 let taxaEntrega = 0;
 let somenteRetirada = false;
 let tipoEntrega = "retirar";
+
+let pagamentoSelecionado = null;
+let detalhePagamentoSelecionado = null;
+let precisaTrocoSelecionado = false;
+let trocoParaSelecionado = null;
 
 if (!usuario) {
   Swal.fire({
@@ -43,6 +49,21 @@ function preencherUsuario() {
   document.getElementById("telefoneCliente").value = usuario?.telefone || "";
 }
 
+function limparPagamentoSelecionado() {
+  pagamentoSelecionado = null;
+  detalhePagamentoSelecionado = null;
+  precisaTrocoSelecionado = false;
+  trocoParaSelecionado = null;
+
+  document.querySelectorAll(".opcao-pagamento").forEach((btn) => {
+    btn.classList.remove("selecionado");
+  });
+
+  if (btnEnviarPedido) {
+    btnEnviarPedido.classList.add("hidden");
+  }
+}
+
 function atualizarPagamentos() {
   if (tipoEntrega === "retirar") {
     btnPagamentoEntrega.classList.add("hidden");
@@ -57,6 +78,7 @@ function atualizarPagamentos() {
 
 function selecionarRetirada() {
   tipoEntrega = "retirar";
+  taxaEntrega = 0;
 
   btnRetirar.classList.add("ativo");
   btnEntrega.classList.remove("ativo");
@@ -69,6 +91,8 @@ function selecionarRetirada() {
   bairroCliente.value = "";
 
   atualizarPagamentos();
+  limparPagamentoSelecionado();
+  renderizarTotalCarrinho();
 }
 
 function selecionarEntrega() {
@@ -93,6 +117,8 @@ function selecionarEntrega() {
   campoExtraEntrega.classList.remove("hidden");
 
   atualizarPagamentos();
+  limparPagamentoSelecionado();
+  renderizarTotalCarrinho();
 }
 
 async function carregarCarrinho() {
@@ -104,23 +130,20 @@ async function carregarCarrinho() {
 
   if (!itens.length) {
     listaCarrinho.innerHTML = `<p>Seu carrinho está vazio.</p>`;
-    atualizarResumoEntrega();
+    renderizarTotalCarrinho();
     return;
   }
 
   itens.forEach((item) => {
-    renderizarTotalCarrinho();
     const precoProduto = Number(item.preco);
     const totalAdicionais = Number(item.total_adicionais || 0);
     const quantidade = Number(item.quantidade);
 
     const subtotal = (precoProduto + totalAdicionais) * quantidade;
-
     totalCarrinho += subtotal;
 
-listaCarrinho.innerHTML += `
-  <div class="item-carrinho">
-    <img src="${item.imagem || "/assets/img/sem-imagem.png"}" alt="${item.nome}">
+   listaCarrinho.innerHTML += `
+  <div class="item-carrinho item-carrinho-compacto">
 
     <div class="info-item">
       <h4>${item.nome}</h4>
@@ -161,8 +184,9 @@ listaCarrinho.innerHTML += `
 `;
   });
 
-  atualizarResumoEntrega();
+  renderizarTotalCarrinho();
 }
+
 function renderizarTotalCarrinho() {
   const areaTotal = document.getElementById("areaTotalCarrinho");
 
@@ -188,6 +212,7 @@ function renderizarTotalCarrinho() {
     </div>
   `;
 }
+
 function editarItemCarrinho(itemId, produtoId) {
   window.location.href = `/produto?id=${produtoId}&itemId=${itemId}&modo=editar`;
 }
@@ -195,6 +220,9 @@ function editarItemCarrinho(itemId, produtoId) {
 cepCliente.addEventListener("input", async () => {
   const cep = cepCliente.value.replace(/\D/g, "");
   cepCliente.value = cep;
+
+  taxaEntrega = 0;
+  renderizarTotalCarrinho();
 
   if (cep.length !== 8) return;
 
@@ -232,9 +260,6 @@ cepCliente.addEventListener("input", async () => {
 
     ruaCliente.value = dados.logradouro || "";
     bairroCliente.value = dados.bairro || "";
-    taxaEntrega = 0;
-    atualizarResumoEntrega();
-
   } catch (erro) {
     Swal.fire({
       icon: "error",
@@ -244,9 +269,46 @@ cepCliente.addEventListener("input", async () => {
     });
   }
 });
-function atualizarResumoEntrega() {
+
+async function calcularEntregaCliente() {
+  const rua = ruaCliente.value.trim();
+  const bairro = bairroCliente.value.trim();
+  const numero = document.getElementById("numeroCliente").value.trim();
+
+  if (!rua || !bairro || !numero) return;
+
+  const resposta = await fetch("/area-entrega/calcular", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      rua,
+      bairro,
+      numero
+    })
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    taxaEntrega = 0;
+    renderizarTotalCarrinho();
+
+    Swal.fire({
+      icon: "warning",
+      title: "Fora da área de entrega",
+      text: dados.erro || "Não entregamos nesse endereço.",
+      confirmButtonColor: "#ff5b00"
+    });
+
+    return;
+  }
+
+  taxaEntrega = Number(dados.taxa_entrega || 0);
   renderizarTotalCarrinho();
 }
+
 async function alterarQuantidade(id, quantidade) {
   if (quantidade <= 0) {
     removerItem(id);
@@ -261,7 +323,11 @@ async function alterarQuantidade(id, quantidade) {
     body: JSON.stringify({ quantidade })
   });
 
-  carregarCarrinho();
+  await carregarCarrinho();
+
+  if (tipoEntrega === "entrega") {
+    await calcularEntregaCliente();
+  }
 }
 
 async function removerItem(id) {
@@ -269,7 +335,11 @@ async function removerItem(id) {
     method: "DELETE"
   });
 
-  carregarCarrinho();
+  await carregarCarrinho();
+
+  if (tipoEntrega === "entrega") {
+    await calcularEntregaCliente();
+  }
 }
 
 function marcarPagamento(botao) {
@@ -298,10 +368,6 @@ btnPagamentoOnline.addEventListener("click", () => {
   escolherPagamentoOnline();
 });
 
-function voltar() {
-  window.location.href = "/home";
-}
-
 async function escolherPagamentoOnline() {
   const { value } = await Swal.fire({
     title: "Pagamento online",
@@ -318,7 +384,12 @@ async function escolherPagamentoOnline() {
 
   if (!value) return;
 
-  finalizarPedido("online", value);
+  pagamentoSelecionado = "online";
+  detalhePagamentoSelecionado = value;
+  precisaTrocoSelecionado = false;
+  trocoParaSelecionado = null;
+
+  btnEnviarPedido.classList.remove("hidden");
 }
 
 async function escolherPagamentoPresencial(tipoPagamento) {
@@ -357,7 +428,7 @@ async function escolherPagamentoPresencial(tipoPagamento) {
         title: "Troco para quanto?",
         input: "number",
         inputPlaceholder: "Ex: 100",
-        confirmButtonText: "Finalizar",
+        confirmButtonText: "Continuar",
         confirmButtonColor: "#ff5b00"
       });
 
@@ -367,8 +438,27 @@ async function escolherPagamentoPresencial(tipoPagamento) {
     }
   }
 
-  finalizarPedido(tipoPagamento, value, precisaTroco, trocoPara);
+  pagamentoSelecionado = tipoPagamento;
+  detalhePagamentoSelecionado = value;
+  precisaTrocoSelecionado = precisaTroco;
+  trocoParaSelecionado = trocoPara;
+
+  btnEnviarPedido.classList.remove("hidden");
 }
+
+btnEnviarPedido.addEventListener("click", () => {
+  if (!pagamentoSelecionado || !detalhePagamentoSelecionado) {
+    Swal.fire("Atenção", "Selecione uma forma de pagamento.", "warning");
+    return;
+  }
+
+  finalizarPedido(
+    pagamentoSelecionado,
+    detalhePagamentoSelecionado,
+    precisaTrocoSelecionado,
+    trocoParaSelecionado
+  );
+});
 
 async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
   const nome = document.getElementById("nomeCliente").value.trim();
@@ -380,11 +470,24 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
   }
 
   if (tipoEntrega === "entrega") {
-    if (!cepCliente.value || !ruaCliente.value || !bairroCliente.value || !document.getElementById("numeroCliente").value.trim()) {
+    if (
+      !cepCliente.value ||
+      !ruaCliente.value ||
+      !bairroCliente.value ||
+      !document.getElementById("numeroCliente").value.trim()
+    ) {
       Swal.fire("Atenção", "Preencha os dados de entrega.", "warning");
       return;
     }
+
+    if (taxaEntrega <= 0) {
+      Swal.fire("Atenção", "Aguarde o cálculo da taxa de entrega.", "warning");
+      return;
+    }
   }
+
+  btnEnviarPedido.disabled = true;
+  btnEnviarPedido.textContent = "Enviando...";
 
   const resposta = await fetch("/pedido/finalizar", {
     method: "POST",
@@ -410,6 +513,9 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
 
   const dados = await resposta.json();
 
+  btnEnviarPedido.disabled = false;
+  btnEnviarPedido.textContent = "Enviar pedido";
+
   if (!resposta.ok) {
     Swal.fire("Erro", dados.erro || "Erro ao finalizar pedido.", "error");
     return;
@@ -421,49 +527,12 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
     text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
     confirmButtonColor: "#ff5b00"
   }).then(() => {
-    window.location.href = "/home";
+    window.location.href = "/pedidos";
   });
 }
 
-
-
-async function calcularEntregaCliente() {
-  const rua = ruaCliente.value.trim();
-  const bairro = bairroCliente.value.trim();
-  const numero = document.getElementById("numeroCliente").value.trim();
-
-  if (!rua || !bairro || !numero) return;
-
-  const resposta = await fetch("/area-entrega/calcular", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      rua,
-      bairro,
-      numero
-    })
-  });
-
-  const dados = await resposta.json();
-
-  if (!resposta.ok) {
-    taxaEntrega = 0;
-    atualizarResumoEntrega();
-
-    Swal.fire({
-      icon: "warning",
-      title: "Fora da área de entrega",
-      text: dados.erro || "Não entregamos nesse endereço.",
-      confirmButtonColor: "#ff5b00"
-    });
-
-    return;
-  }
-
-  taxaEntrega = Number(dados.taxa_entrega || 0);
-  atualizarResumoEntrega();
+function voltar() {
+  window.location.href = "/home";
 }
 
 function formatarMoeda(valor) {
@@ -472,9 +541,11 @@ function formatarMoeda(valor) {
     currency: "BRL"
   });
 }
+
 document.getElementById("numeroCliente").addEventListener("input", () => {
   calcularEntregaCliente();
 });
+
 async function iniciarCarrinho() {
   await carregarConfigEntrega();
 
