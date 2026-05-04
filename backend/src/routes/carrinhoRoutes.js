@@ -254,21 +254,19 @@ router.post("/pedido/finalizar", async (req, res) => {
     numero,
     complemento,
     precisa_troco,
-    troco_para
+    troco_para,
+    taxa_entrega
   } = req.body;
 
   const conn = db.promise();
 
   try {
-    await conn.beginTransaction();
-
     const [carrinhos] = await conn.query(
       "SELECT id FROM carrinhos WHERE usuario_id = ? AND status = 'aberto' LIMIT 1",
       [usuario_id]
     );
 
     if (!carrinhos.length) {
-      await conn.rollback();
       return res.status(400).json({ erro: "Carrinho vazio" });
     }
 
@@ -281,56 +279,49 @@ router.post("/pedido/finalizar", async (req, res) => {
         ci.quantidade,
         ci.observacao,
         p.preco,
-        COALESCE((
-          SELECT SUM(a.valor * cia.quantidade)
-          FROM carrinho_item_adicionais cia
-          INNER JOIN adicionais a ON a.id = cia.adicional_id
-          WHERE cia.carrinho_item_id = ci.id
-        ), 0) AS total_adicionais
+        COALESCE(SUM(a.valor * cia.quantidade), 0) AS total_adicionais
       FROM carrinho_itens ci
-      INNER JOIN produtos p ON p.id = ci.produto_id
+      JOIN produtos p ON p.id = ci.produto_id
+      LEFT JOIN carrinho_item_adicionais cia ON cia.carrinho_item_id = ci.id
+      LEFT JOIN adicionais a ON a.id = cia.adicional_id
       WHERE ci.carrinho_id = ?
+      GROUP BY ci.id
     `, [carrinhoId]);
 
     if (!itens.length) {
-      await conn.rollback();
       return res.status(400).json({ erro: "Carrinho vazio" });
     }
-let taxaEntrega = 0;
 
-if (tipo_entrega === "entrega") {
-  const entrega = await calcularTaxaEntrega({
-    rua,
-    numero,
-    bairro
-  });
+    let taxaEntrega = 0;
 
-  if (!entrega) {
-    await conn.rollback();
-    return res.status(400).json({
-      erro: "Não entregamos nesse endereço."
-    });
-  }
+    if (tipo_entrega === "entrega") {
+      taxaEntrega = Number(taxa_entrega || 0);
 
-  taxaEntrega = entrega.valor;
-}
-   const subtotal = itens.reduce((soma, item) => {
-  return soma + (Number(item.preco) + Number(item.total_adicionais)) * Number(item.quantidade);
-}, 0);
+      if (taxaEntrega <= 0) {
+        return res.status(400).json({
+          erro: "Taxa de entrega não calculada. Verifique o endereço."
+        });
+      }
+    }
 
-const total = subtotal + taxaEntrega;
+    const subtotal = itens.reduce((soma, item) => {
+      return soma + (Number(item.preco) + Number(item.total_adicionais)) * Number(item.quantidade);
+    }, 0);
+
+    const total = subtotal + taxaEntrega;
 
     const [pedidoResult] = await conn.query(`
       INSERT INTO pedidos
       (
-        usuario_id, total, status, tipo_pagamento, tipo_entrega,
+        usuario_id, total, taxa_entrega, status, tipo_pagamento, tipo_entrega,
         nome_cliente, telefone_cliente, cep, rua, bairro, numero,
         complemento, forma_pagamento_detalhe, precisa_troco, troco_para
       )
-      VALUES (?, ?, 'novo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, 'novo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       usuario_id,
       total,
+      taxaEntrega,
       tipo_pagamento,
       tipo_entrega,
       nome_cliente,
@@ -347,37 +338,67 @@ const total = subtotal + taxaEntrega;
 
     const pedidoId = pedidoResult.insertId;
 
-    for (const item of itens) {
-      const [itemResult] = await conn.query(`
-        INSERT INTO pedido_itens
-        (pedido_id, produto_id, quantidade, observacao)
-        VALUES (?, ?, ?, ?)
-      `, [
-        pedidoId,
-        item.produto_id,
-        item.quantidade,
-        item.observacao || null
-      ]);
+    const valoresItens = itens.map((item) => [
+      pedidoId,
+      item.produto_id,
+      item.quantidade,
+      item.observacao || null
+    ]);
 
-      const pedidoItemId = itemResult.insertId;
+    await conn.query(
+      `
+      INSERT INTO pedido_itens
+      (pedido_id, produto_id, quantidade, observacao)
+      VALUES ?
+      `,
+      [valoresItens]
+    );
 
-      const [adicionais] = await conn.query(`
-        SELECT adicional_id, quantidade
-        FROM carrinho_item_adicionais
-        WHERE carrinho_item_id = ?
-      `, [item.carrinho_item_id]);
+    const [pedidoItens] = await conn.query(
+      `
+      SELECT id, produto_id
+      FROM pedido_itens
+      WHERE pedido_id = ?
+      `,
+      [pedidoId]
+    );
 
-      for (const adicional of adicionais) {
-        await conn.query(`
-          INSERT INTO pedido_item_adicionais
-          (pedido_item_id, adicional_id, quantidade)
-          VALUES (?, ?, ?)
-        `, [
-          pedidoItemId,
-          adicional.adicional_id,
-          adicional.quantidade
+    const [adicionaisCarrinho] = await conn.query(
+      `
+      SELECT 
+        ci.produto_id,
+        cia.adicional_id,
+        cia.quantidade
+      FROM carrinho_item_adicionais cia
+      JOIN carrinho_itens ci ON ci.id = cia.carrinho_item_id
+      WHERE ci.carrinho_id = ?
+      `,
+      [carrinhoId]
+    );
+
+    const valoresAdicionais = [];
+
+    adicionaisCarrinho.forEach((adc) => {
+      const pedidoItem = pedidoItens.find((pi) => pi.produto_id === adc.produto_id);
+
+      if (pedidoItem) {
+        valoresAdicionais.push([
+          pedidoItem.id,
+          adc.adicional_id,
+          adc.quantidade
         ]);
       }
+    });
+
+    if (valoresAdicionais.length > 0) {
+      await conn.query(
+        `
+        INSERT INTO pedido_item_adicionais
+        (pedido_item_id, adicional_id, quantidade)
+        VALUES ?
+        `,
+        [valoresAdicionais]
+      );
     }
 
     await conn.query(
@@ -385,19 +406,15 @@ const total = subtotal + taxaEntrega;
       [carrinhoId]
     );
 
-    await conn.commit();
-
     res.json({
       sucesso: true,
       pedido_id: pedidoId
     });
 
   } catch (erro) {
-    await conn.rollback();
     console.log("ERRO AO FINALIZAR PEDIDO:", erro);
     res.status(500).json({ erro: "Erro ao finalizar pedido" });
   }
-
 });
 
 // LISTAR PEDIDOS NO ADMIN

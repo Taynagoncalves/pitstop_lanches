@@ -510,7 +510,7 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
       troco_para: trocoPara
     })
   });
-
+  taxa_entrega: taxaEntrega || 0
   const dados = await resposta.json();
 
   btnEnviarPedido.disabled = false;
