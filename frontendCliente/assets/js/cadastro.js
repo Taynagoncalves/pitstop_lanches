@@ -112,7 +112,7 @@ botao.addEventListener("click", async () => {
   if (!valido) return;
 
   try {
-    const resposta = await fetch("http://localhost:8000/register", {
+    const resposta = await fetch("/register", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
