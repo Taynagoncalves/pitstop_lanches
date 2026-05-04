@@ -398,24 +398,6 @@ const total = subtotal + taxaEntrega;
     res.status(500).json({ erro: "Erro ao finalizar pedido" });
   }
 
-  let taxaEntrega = 0;
-
-if (tipo_entrega === "entrega") {
-  const entrega = await calcularTaxaEntrega({
-    rua,
-    numero,
-    bairro
-  });
-
-  if (!entrega) {
-    await conn.rollback();
-    return res.status(400).json({
-      erro: "Não entregamos nesse endereço."
-    });
-  }
-
-  taxaEntrega = entrega.valor;
-}
 });
 
 // LISTAR PEDIDOS NO ADMIN
