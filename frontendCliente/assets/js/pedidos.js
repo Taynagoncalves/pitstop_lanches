@@ -156,9 +156,16 @@ if (pedido.status === "pronto") {
           </div>
 
           <div class="info-pagamento">
-            <span>Forma de pagamento: ${formatarPagamento(formaPagamento)}</span>
-            <strong>${formatarMoeda(pedido.total)}</strong>
-          </div>
+  <span>Forma de pagamento: ${formatarPagamento(formaPagamento)}</span>
+
+  ${
+    Number(pedido.taxa_entrega || 0) > 0
+      ? `<small>Taxa de entrega: ${formatarMoeda(pedido.taxa_entrega)}</small>`
+      : ""
+  }
+
+  <strong>Total: ${formatarMoeda(pedido.total)}</strong>
+</div>
 
           ${
             mostrarBotao

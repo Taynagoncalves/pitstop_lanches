@@ -378,3 +378,22 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
+
+.resumo-entrega {
+  background: #fff;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  box-shadow: 2px 3px 7px rgba(0,0,0,0.2);
+  font-size: 14px;
+}
+
+.resumo-entrega p {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0;
+}
+
+.resumo-entrega strong {
+  color: #3b2600;
+}

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Área de Entrega</title>
+
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+  <link rel="stylesheet" href="/admin/assets/css/area-entrega.css">
+</head>
+<body>
+
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="loja-status">
+      <button id="btnStatusLoja" class="status-loja ligado" type="button">
+        <span class="switch-track">
+          <span class="switch-ball"></span>
+        </span>
+        <span id="textoStatusLoja">LIGADO</span>
+      </button>
+    </div>
+
+    <div class="logo-area">
+      <img src="/admin/assets/img/logoavenidao.png" alt="Logo">
+    </div>
+
+     <nav class="menu">
+        <a href="/admin/index" >
+          <img src="/admin/assets/icons/sino.png" alt="">
+          <span>Ver Pedidos</span>
+        </a>
+
+        <a href="/admin/cardapio">
+          <img src="/admin/assets/icons/cardapio.png" alt="">
+          <span>Cardápio</span>
+        </a>
+
+        <a href="/admin/categorias">
+          <img src="/admin/assets/icons/categoria.png" alt="">
+          <span>Categorias</span>
+        </a>
+
+        <a href="/admin/adicionais">
+          <img src="/admin/assets/icons/botao-mais.png" alt="">
+          <span>Adicionais</span>
+        </a>
+
+        <a href="/admin/area-entrega"class="active">
+          <img src="/admin/assets/icons/entrega.png" alt="">
+          <span>Área de entrega</span>
+        </a>
+      </nav>
+    </aside>
+
+  <main class="content">
+
+    <div class="topo-entrega">
+      <label class="somente-retirada">
+        <span>Somente para retirada</span>
+        <input type="checkbox" id="somenteRetirada">
+        <i></i>
+      </label>
+    </div>
+
+    <div class="titulo-pagina">Area de Entrega</div>
+
+    <section class="box">
+      <h3>Adicionar nova faixa de entrega</h3>
+
+      <div class="form-faixa">
+        <div>
+          <label>Distancia em KM</label>
+          <input id="distanciaKm" type="number" step="0.1">
+        </div>
+
+        <div>
+          <label>Valor</label>
+          <input id="valorFaixa" type="number" step="0.01">
+        </div>
+
+        <button id="btnAdicionarFaixa">ADICIONAR FAIXA</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>Faixas de entregas</h3>
+
+      <div class="cabecalho-tabela">
+        <strong>Distancia em KM</strong>
+        <strong>Valor</strong>
+        <strong></strong>
+      </div>
+
+      <div id="listaFaixas"></div>
+    </section>
+
+  </main>
+</div>
+
+<script src="/admin/assets/js/admin.js"></script>
+<script src="/admin/assets/js/area-entrega.js"></script>
+</body>
+</html>

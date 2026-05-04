@@ -14,6 +14,12 @@ const campoExtraEntrega = document.querySelector(".campo-extra-entrega");
 const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
 const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
 const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
+const resumoEntrega = document.getElementById("resumoEntrega");
+const valorTaxaEntrega = document.getElementById("valorTaxaEntrega");
+const valorTotalComEntrega = document.getElementById("valorTotalComEntrega");
+
+let totalCarrinho = 0;
+let taxaEntrega = 0;
 
 let tipoEntrega = "retirar";
 
@@ -78,9 +84,11 @@ async function carregarCarrinho() {
   const itens = await res.json();
 
   listaCarrinho.innerHTML = "";
+  totalCarrinho = 0;
 
   if (!itens.length) {
     listaCarrinho.innerHTML = `<p>Seu carrinho está vazio.</p>`;
+    atualizarResumoEntrega();
     return;
   }
 
@@ -90,6 +98,8 @@ async function carregarCarrinho() {
     const quantidade = Number(item.quantidade);
 
     const subtotal = (precoProduto + totalAdicionais) * quantidade;
+
+    totalCarrinho += subtotal;
 
     listaCarrinho.innerHTML += `
       <div class="item-carrinho">
@@ -125,8 +135,9 @@ async function carregarCarrinho() {
       </div>
     `;
   });
-}
 
+  atualizarResumoEntrega();
+}
 cepCliente.addEventListener("input", async () => {
   const cep = cepCliente.value.replace(/\D/g, "");
   cepCliente.value = cep;
@@ -167,6 +178,8 @@ cepCliente.addEventListener("input", async () => {
 
     ruaCliente.value = dados.logradouro || "";
     bairroCliente.value = dados.bairro || "";
+    taxaEntrega = 0;
+    atualizarResumoEntrega();
 
   } catch (erro) {
     Swal.fire({
@@ -356,6 +369,66 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
   });
 }
 
+function atualizarResumoEntrega() {
+  if (tipoEntrega !== "entrega" || taxaEntrega <= 0) {
+    resumoEntrega.classList.add("hidden");
+    return;
+  }
+
+  resumoEntrega.classList.remove("hidden");
+
+  valorTaxaEntrega.textContent = formatarMoeda(taxaEntrega);
+  valorTotalComEntrega.textContent = formatarMoeda(totalCarrinho + taxaEntrega);
+}
+
+async function calcularEntregaCliente() {
+  const rua = ruaCliente.value.trim();
+  const bairro = bairroCliente.value.trim();
+  const numero = document.getElementById("numeroCliente").value.trim();
+
+  if (!rua || !bairro || !numero) return;
+
+  const resposta = await fetch("/area-entrega/calcular", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      rua,
+      bairro,
+      numero
+    })
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    taxaEntrega = 0;
+    atualizarResumoEntrega();
+
+    Swal.fire({
+      icon: "warning",
+      title: "Fora da área de entrega",
+      text: dados.erro || "Não entregamos nesse endereço.",
+      confirmButtonColor: "#ff5b00"
+    });
+
+    return;
+  }
+
+  taxaEntrega = Number(dados.taxa_entrega || 0);
+  atualizarResumoEntrega();
+}
+
+function formatarMoeda(valor) {
+  return Number(valor || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+document.getElementById("numeroCliente").addEventListener("input", () => {
+  calcularEntregaCliente();
+});
 preencherUsuario();
 carregarCarrinho();
 selecionarRetirada();

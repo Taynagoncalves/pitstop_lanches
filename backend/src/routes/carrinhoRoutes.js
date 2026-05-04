@@ -186,6 +186,77 @@ router.delete("/carrinho/item/:id", (req, res) => {
     res.json({ sucesso: true });
   });
 });
+function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) *
+    Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) ** 2;
+
+  return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+async function geocodificarEndereco(endereco) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(endereco)}`;
+
+  const resposta = await fetch(url, {
+    headers: {
+      "User-Agent": "AvenidaoContainer/1.0"
+    }
+  });
+
+  const dados = await resposta.json();
+
+  if (!dados.length) return null;
+
+  return {
+    lat: Number(dados[0].lat),
+    lon: Number(dados[0].lon)
+  };
+}
+
+async function calcularTaxaEntrega({ rua, numero, bairro }) {
+  const enderecoLoja = "Avenida Papagaios, 2191, Floresta, Cascavel, Paraná";
+  const enderecoCliente = `${rua}, ${numero}, ${bairro}, Cascavel, Paraná`;
+
+  const loja = await geocodificarEndereco(enderecoLoja);
+  const cliente = await geocodificarEndereco(enderecoCliente);
+
+  if (!loja || !cliente) {
+    throw new Error("Não foi possível calcular a distância");
+  }
+
+  const distancia = calcularDistanciaKm(
+    loja.lat,
+    loja.lon,
+    cliente.lat,
+    cliente.lon
+  );
+
+  const [faixas] = await db.promise().query(
+    `
+      SELECT *
+      FROM faixas_entrega
+      WHERE distancia_km >= ?
+      ORDER BY distancia_km ASC
+      LIMIT 1
+    `,
+    [distancia]
+  );
+
+  if (!faixas.length) {
+    return null;
+  }
+
+  return {
+    distancia,
+    valor: Number(faixas[0].valor)
+  };
+}
 
 router.post("/pedido/finalizar", async (req, res) => {
   const {
@@ -243,10 +314,29 @@ router.post("/pedido/finalizar", async (req, res) => {
       await conn.rollback();
       return res.status(400).json({ erro: "Carrinho vazio" });
     }
+let taxaEntrega = 0;
 
-    const total = itens.reduce((soma, item) => {
-      return soma + (Number(item.preco) + Number(item.total_adicionais)) * Number(item.quantidade);
-    }, 0);
+if (tipo_entrega === "entrega") {
+  const entrega = await calcularTaxaEntrega({
+    rua,
+    numero,
+    bairro
+  });
+
+  if (!entrega) {
+    await conn.rollback();
+    return res.status(400).json({
+      erro: "Não entregamos nesse endereço."
+    });
+  }
+
+  taxaEntrega = entrega.valor;
+}
+   const subtotal = itens.reduce((soma, item) => {
+  return soma + (Number(item.preco) + Number(item.total_adicionais)) * Number(item.quantidade);
+}, 0);
+
+const total = subtotal + taxaEntrega;
 
     const [pedidoResult] = await conn.query(`
       INSERT INTO pedidos
@@ -325,6 +415,25 @@ router.post("/pedido/finalizar", async (req, res) => {
     console.log("ERRO AO FINALIZAR PEDIDO:", erro);
     res.status(500).json({ erro: "Erro ao finalizar pedido" });
   }
+
+  let taxaEntrega = 0;
+
+if (tipo_entrega === "entrega") {
+  const entrega = await calcularTaxaEntrega({
+    rua,
+    numero,
+    bairro
+  });
+
+  if (!entrega) {
+    await conn.rollback();
+    return res.status(400).json({
+      erro: "Não entregamos nesse endereço."
+    });
+  }
+
+  taxaEntrega = entrega.valor;
+}
 });
 
 // LISTAR PEDIDOS NO ADMIN

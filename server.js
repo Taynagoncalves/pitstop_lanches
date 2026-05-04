@@ -8,6 +8,7 @@ const produtosRoutes = require("./backend/src/routes/produtosRoutes");
 const adicionaisRoutes = require("./backend/src/routes/adicionaisRoutes");
 const configuracoesRoutes = require("./backend/src/routes/configuracoesRoutes");
 const carrinhoRoutes = require("./backend/src/routes/carrinhoRoutes");
+const areaEntregaRoutes = require("./backend/src/routes/areaEntregaRoutes");
 
 // MIDDLEWARES
 app.use(express.json());
@@ -23,6 +24,7 @@ app.use("/", produtosRoutes);
 app.use("/", adicionaisRoutes);
 app.use("/", configuracoesRoutes);
 app.use("/", carrinhoRoutes);
+app.use("/", areaEntregaRoutes);
 // FRONTEND CLIENTE
 app.use(express.static(path.join(__dirname, "frontendCliente")));
 

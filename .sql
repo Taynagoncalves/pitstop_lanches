@@ -216,3 +216,21 @@ ADD quantidade INT DEFAULT 1;
 
 ALTER TABLE pedidos 
 MODIFY status ENUM('novo','preparo','entrega','pronto','concluido') DEFAULT 'novo';
+
+CREATE TABLE configuracoes_entrega (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  somente_retirada TINYINT(1) DEFAULT 0,
+  endereco_loja VARCHAR(255) DEFAULT 'Avenida Papagaios, 2191 - Floresta, Cascavel - PR'
+);
+
+INSERT INTO configuracoes_entrega (somente_retirada)
+VALUES (0);
+
+CREATE TABLE faixas_entrega (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  distancia_km DECIMAL(10,2) NOT NULL,
+  valor DECIMAL(10,2) NOT NULL
+);
+
+ALTER TABLE pedidos
+ADD taxa_entrega DECIMAL(10,2) DEFAULT 0;
