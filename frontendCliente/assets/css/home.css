@@ -107,18 +107,6 @@ body {
   margin: 0;
 }
 
-.categorias {
-  position: sticky;
-  top: 287px;
-  z-index: 98;
-  background: #fff;
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  padding: 12px 10px 0;
-  border-bottom: 1px solid #ddd;
-  white-space: nowrap;
-}
 
 
 .categorias button.active {
