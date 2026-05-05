@@ -37,14 +37,30 @@ async function geocodificarEndereco(endereco) {
 }
 
 async function calcularTaxaEntrega({ rua, numero, bairro }) {
-  const enderecoLoja = "Avenida Papagaios, 2191, Floresta, Cascavel, Paraná";
-  const enderecoCliente = `${rua}, ${numero}, ${bairro}, Cascavel, Paraná`;
+  const enderecoLoja = "Avenida Papagaios, 2191, Floresta, Cascavel, Paraná, Brasil";
+
+  const tentativasCliente = [
+    `${rua}, ${numero}, ${bairro}, Cascavel, Paraná, Brasil`,
+    `${rua}, ${bairro}, Cascavel, Paraná, Brasil`,
+    `${bairro}, Cascavel, Paraná, Brasil`
+  ];
 
   const loja = await geocodificarEndereco(enderecoLoja);
-  const cliente = await geocodificarEndereco(enderecoCliente);
 
-  if (!loja || !cliente) {
-    throw new Error("Não foi possível calcular a distância");
+  if (!loja) {
+    throw new Error("Não foi possível localizar o endereço da loja");
+  }
+
+  let cliente = null;
+
+  for (const endereco of tentativasCliente) {
+    cliente = await geocodificarEndereco(endereco);
+
+    if (cliente) break;
+  }
+
+  if (!cliente) {
+    throw new Error("Não foi possível localizar o endereço do cliente");
   }
 
   const distancia = calcularDistanciaKm(
@@ -159,11 +175,7 @@ router.post("/area-entrega/calcular", async (req, res) => {
   const { rua, numero, bairro } = req.body;
 
   try {
-    const entrega = await calcularTaxaEntrega({
-      rua,
-      numero,
-      bairro
-    });
+    const entrega = await calcularTaxaEntrega({ rua, numero, bairro });
 
     if (!entrega) {
       return res.status(400).json({
@@ -177,8 +189,11 @@ router.post("/area-entrega/calcular", async (req, res) => {
     });
 
   } catch (erro) {
-    console.log("ERRO AO CALCULAR ENTREGA:", erro);
-    res.status(500).json({ erro: "Erro ao calcular entrega" });
+    console.log("ERRO AO CALCULAR ENTREGA:", erro.message);
+
+    res.status(500).json({
+      erro: erro.message || "Erro ao calcular entrega"
+    });
   }
 });
 module.exports = router;
