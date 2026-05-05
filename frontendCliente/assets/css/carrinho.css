@@ -443,3 +443,7 @@ body {
 .item-carrinho-compacto .preco-item {
   font-size: 18px;
 }
+
+input, select, textarea {
+  font-size: 16px;
+}
