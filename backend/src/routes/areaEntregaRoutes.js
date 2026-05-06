@@ -211,4 +211,68 @@ router.post("/area-entrega/calcular", async (req, res) => {
     });
   }
 });
+
+router.get("/area-entrega/bairros", (req, res) => {
+  db.query(
+    "SELECT * FROM taxas_bairro ORDER BY bairro ASC",
+    (erro, bairros) => {
+      if (erro) return res.status(500).json({ erro: "Erro ao buscar bairros" });
+      res.json(bairros);
+    }
+  );
+});
+
+router.post("/area-entrega/bairros", (req, res) => {
+  const { bairro, valor } = req.body;
+
+  if (!bairro || !valor) {
+    return res.status(400).json({ erro: "Preencha bairro e valor" });
+  }
+
+  db.query(
+    "INSERT INTO taxas_bairro (bairro, valor) VALUES (?, ?)",
+    [bairro.trim(), valor],
+    (erro) => {
+      if (erro) return res.status(500).json({ erro: "Erro ao salvar bairro" });
+      res.json({ sucesso: true });
+    }
+  );
+});
+
+router.delete("/area-entrega/bairros/:id", (req, res) => {
+  db.query(
+    "DELETE FROM taxas_bairro WHERE id = ?",
+    [req.params.id],
+    (erro) => {
+      if (erro) return res.status(500).json({ erro: "Erro ao excluir bairro" });
+      res.json({ sucesso: true });
+    }
+  );
+});
+
+router.post("/area-entrega/calcular", (req, res) => {
+  const { bairro } = req.body;
+
+  const sql = `
+    SELECT valor
+    FROM taxas_bairro
+    WHERE LOWER(bairro) = LOWER(?)
+    AND ativo = 1
+    LIMIT 1
+  `;
+
+  db.query(sql, [bairro], (erro, resultado) => {
+    if (erro) return res.status(500).json({ erro: "Erro ao calcular entrega" });
+
+    if (!resultado.length) {
+      return res.status(400).json({
+        erro: "Não entregamos nesse bairro."
+      });
+    }
+
+    res.json({
+      taxa_entrega: Number(resultado[0].valor)
+    });
+  });
+});
 module.exports = router;

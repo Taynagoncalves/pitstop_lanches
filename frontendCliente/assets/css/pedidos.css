@@ -261,3 +261,17 @@ input, select, textarea {
 .acoes-pedido button {
   font-size: 12px;
 }
+
+button {
+  color: inherit;
+}
+
+.btn-whatsapp,
+.btn-localizacao {
+  color: #333 !important;
+}
+
+.btn-voltar {
+  color: #000 !important;
+  text-decoration: none;
+}

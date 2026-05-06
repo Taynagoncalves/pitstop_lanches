@@ -62,37 +62,37 @@
       </label>
     </div>
 
-    <div class="titulo-pagina">Area de Entrega</div>
+<div class="titulo-pagina">Área de Entrega</div>
 
-    <section class="box">
-      <h3>Adicionar nova faixa de entrega</h3>
+<section class="box">
+  <h3>Adicionar bairro de entrega</h3>
 
-      <div class="form-faixa">
-        <div>
-          <label>Distancia em KM</label>
-          <input id="distanciaKm" type="number" step="0.1">
-        </div>
+  <div class="form-faixa">
+    <div>
+      <label>Bairro</label>
+      <input id="bairroEntrega" type="text" placeholder="Ex: Floresta">
+    </div>
 
-        <div>
-          <label>Valor</label>
-          <input id="valorFaixa" type="number" step="0.01">
-        </div>
+    <div>
+      <label>Valor da entrega</label>
+      <input id="valorBairro" type="number" step="0.01" placeholder="Ex: 5.00">
+    </div>
 
-        <button id="btnAdicionarFaixa">ADICIONAR FAIXA</button>
-      </div>
-    </section>
+    <button id="btnAdicionarBairro">ADICIONAR BAIRRO</button>
+  </div>
+</section>
 
-    <section class="box">
-      <h3>Faixas de entregas</h3>
+<section class="box">
+  <h3>Bairros atendidos</h3>
 
-      <div class="cabecalho-tabela">
-        <strong>Distancia em KM</strong>
-        <strong>Valor</strong>
-        <strong></strong>
-      </div>
+  <div class="cabecalho-tabela">
+    <strong>Bairro</strong>
+    <strong>Valor</strong>
+    <strong></strong>
+  </div>
 
-      <div id="listaFaixas"></div>
-    </section>
+  <div id="listaBairros"></div>
+</section>
 
   </main>
 </div>

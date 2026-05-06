@@ -1,8 +1,9 @@
 const somenteRetirada = document.getElementById("somenteRetirada");
-const distanciaKm = document.getElementById("distanciaKm");
-const valorFaixa = document.getElementById("valorFaixa");
-const btnAdicionarFaixa = document.getElementById("btnAdicionarFaixa");
-const listaFaixas = document.getElementById("listaFaixas");
+
+const bairroEntrega = document.getElementById("bairroEntrega");
+const valorBairro = document.getElementById("valorBairro");
+const btnAdicionarBairro = document.getElementById("btnAdicionarBairro");
+const listaBairros = document.getElementById("listaBairros");
 
 async function carregarConfig() {
   const resposta = await fetch("/area-entrega/config");
@@ -23,28 +24,28 @@ async function salvarConfig() {
   });
 }
 
-async function carregarFaixas() {
-  const resposta = await fetch("/area-entrega/faixas");
-  const faixas = await resposta.json();
+async function carregarBairros() {
+  const resposta = await fetch("/area-entrega/bairros");
+  const bairros = await resposta.json();
 
-  listaFaixas.innerHTML = "";
+  listaBairros.innerHTML = "";
 
-  if (!faixas.length) {
-    listaFaixas.innerHTML = `
+  if (!bairros.length) {
+    listaBairros.innerHTML = `
       <div class="faixa-item">
-        Nenhuma faixa cadastrada.
+        Nenhum bairro cadastrado.
       </div>
     `;
     return;
   }
 
-  faixas.forEach((faixa) => {
-    listaFaixas.innerHTML += `
+  bairros.forEach((item) => {
+    listaBairros.innerHTML += `
       <div class="faixa-item">
-        <span>Até ${Number(faixa.distancia_km).toString().replace(".", ",")} km</span>
-        <strong>R$ ${Number(faixa.valor).toFixed(2).replace(".", ",")}</strong>
+        <span>${item.bairro}</span>
+        <strong>R$ ${Number(item.valor).toFixed(2).replace(".", ",")}</strong>
 
-        <button class="btn-excluir" onclick="excluirFaixa(${faixa.id})">
+        <button class="btn-excluir" onclick="excluirBairro(${item.id})">
           🗑
         </button>
       </div>
@@ -52,42 +53,42 @@ async function carregarFaixas() {
   });
 }
 
-btnAdicionarFaixa.addEventListener("click", async () => {
-  if (!distanciaKm.value || !valorFaixa.value) {
-    alert("Preencha distância e valor.");
+btnAdicionarBairro.addEventListener("click", async () => {
+  if (!bairroEntrega.value.trim() || !valorBairro.value) {
+    alert("Preencha bairro e valor.");
     return;
   }
 
-  await fetch("/area-entrega/faixas", {
+  await fetch("/area-entrega/bairros", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      distancia_km: distanciaKm.value,
-      valor: valorFaixa.value
+      bairro: bairroEntrega.value.trim(),
+      valor: valorBairro.value
     })
   });
 
-  distanciaKm.value = "";
-  valorFaixa.value = "";
+  bairroEntrega.value = "";
+  valorBairro.value = "";
 
-  carregarFaixas();
+  carregarBairros();
 });
 
-async function excluirFaixa(id) {
-  const confirmar = confirm("Excluir esta faixa?");
+async function excluirBairro(id) {
+  const confirmar = confirm("Excluir este bairro?");
 
   if (!confirmar) return;
 
-  await fetch(`/area-entrega/faixas/${id}`, {
+  await fetch(`/area-entrega/bairros/${id}`, {
     method: "DELETE"
   });
 
-  carregarFaixas();
+  carregarBairros();
 }
 
 somenteRetirada.addEventListener("change", salvarConfig);
 
 carregarConfig();
-carregarFaixas();
+carregarBairros();

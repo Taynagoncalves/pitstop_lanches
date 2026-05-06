@@ -234,3 +234,10 @@ CREATE TABLE faixas_entrega (
 
 ALTER TABLE pedidos
 ADD taxa_entrega DECIMAL(10,2) DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS taxas_bairro (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bairro VARCHAR(100) NOT NULL,
+  valor DECIMAL(10,2) NOT NULL,
+  ativo TINYINT(1) DEFAULT 1
+);
