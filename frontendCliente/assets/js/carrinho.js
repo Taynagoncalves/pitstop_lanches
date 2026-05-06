@@ -301,7 +301,8 @@ function renderizarTotalCarrinho() {
 }
 
 function editarItemCarrinho(itemId, produtoId) {
-  window.location.href = `/produto?id=${produtoId}&itemId=${itemId}&modo=editar`;
+  salvarEstadoCarrinho();
+  window.location.href = `/produto?id=${produtoId}&itemId=${itemId}&modo=editar&voltar=carrinho`;
 }
 
 cepCliente.addEventListener("input", async () => {
@@ -637,6 +638,45 @@ function formatarMoeda(valor) {
     currency: "BRL"
   });
 }
+function salvarEstadoCarrinho() {
+  const estado = {
+    tipoEntrega,
+    cep: cepCliente.value,
+    rua: ruaCliente.value,
+    bairro: bairroCliente.value,
+    numero: document.getElementById("numeroCliente")?.value || "",
+    complemento: document.getElementById("complementoCliente")?.value || "",
+    taxaEntrega
+  };
+
+  localStorage.setItem("estadoCarrinho", JSON.stringify(estado));
+}
+
+function restaurarEstadoCarrinho() {
+  const estadoSalvo = localStorage.getItem("estadoCarrinho");
+
+  if (!estadoSalvo) {
+    selecionarRetirada();
+    return;
+  }
+
+  const estado = JSON.parse(estadoSalvo);
+
+  if (estado.tipoEntrega === "entrega") {
+    selecionarEntrega();
+
+    cepCliente.value = estado.cep || "";
+    ruaCliente.value = estado.rua || "";
+    bairroCliente.value = estado.bairro || "";
+    document.getElementById("numeroCliente").value = estado.numero || "";
+    document.getElementById("complementoCliente").value = estado.complemento || "";
+
+    taxaEntrega = Number(estado.taxaEntrega || 0);
+    renderizarTotalCarrinho();
+  } else {
+    selecionarRetirada();
+  }
+}
 
 async function iniciarCarrinho() {
   await carregarConfigEntrega();
@@ -647,7 +687,7 @@ async function iniciarCarrinho() {
     preencherUsuario();
   }, 100);
 
-  selecionarRetirada();
+  restaurarEstadoCarrinho();
 }
 
 iniciarCarrinho();
