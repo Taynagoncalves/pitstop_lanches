@@ -1,72 +1,137 @@
 const db = require("../../models/db");
 const bcrypt = require("bcrypt");
 
+// REGISTER
 exports.register = async (req, res) => {
-  const { nome, email, telefone, senha, termos } = req.body;
+  const {
+    nome,
+    email,
+    telefone,
+    senha,
+    termos
+  } = req.body;
 
   if (!nome || !email || !telefone || !senha) {
-    return res.status(400).json({ erro: "Preencha todos os campos" });
+    return res.status(400).json({
+      erro: "Preencha todos os campos"
+    });
   }
 
-  // 🔥 validação obrigatória
+  // valida termos
   if (!termos) {
-    return res.status(400).json({ erro: "Você precisa aceitar os termos" });
+    return res.status(400).json({
+      erro: "Você precisa aceitar os termos"
+    });
   }
 
   try {
+
     const senhaHash = await bcrypt.hash(senha, 10);
 
     const sql = `
-      INSERT INTO usuarios (nome, email, telefone, senha, termos_aceitos)
+      INSERT INTO usuarios
+      (nome, email, telefone, senha, termos_aceitos)
       VALUES (?, ?, ?, ?, ?)
     `;
 
-    db.query(sql, [nome, email, telefone, senhaHash, termos], (err, result) => {
-      if (err) {
-        if (err.code === "ER_DUP_ENTRY") {
-          return res.status(400).json({ erro: "Email já cadastrado" });
-        }
-        return res.status(500).json(err);
-      }
+    db.query(
+      sql,
+      [nome, email, telefone, senhaHash, termos],
+      (err, result) => {
 
-      res.json({ mensagem: "Usuário cadastrado com sucesso" });
-    });
+        if (err) {
+
+          if (err.code === "ER_DUP_ENTRY") {
+            return res.status(400).json({
+              erro: "Email já cadastrado"
+            });
+          }
+
+          console.log(err);
+
+          return res.status(500).json({
+            erro: "Erro ao cadastrar usuário"
+          });
+        }
+
+        // LOGIN AUTOMÁTICO
+        res.json({
+          sucesso: true,
+
+          usuario: {
+            id: result.insertId,
+            nome,
+            email,
+            telefone
+          }
+        });
+
+      }
+    );
 
   } catch (error) {
-    res.status(500).json(error);
+
+    console.log(error);
+
+    res.status(500).json({
+      erro: "Erro interno do servidor"
+    });
+
   }
 };
 
+// LOGIN
 exports.login = (req, res) => {
   const { email, senha } = req.body;
 
   if (!email || !senha) {
-    return res.status(400).json({ erro: "Preencha todos os campos" });
+    return res.status(400).json({
+      erro: "Preencha todos os campos"
+    });
   }
 
   const sql = "SELECT * FROM usuarios WHERE email = ?";
 
   db.query(sql, [email], async (err, result) => {
-    if (err) return res.status(500).json(err);
+
+    if (err) {
+      console.log(err);
+
+      return res.status(500).json({
+        erro: "Erro interno do servidor"
+      });
+    }
 
     if (result.length === 0) {
-      return res.status(400).json({ erro: "Usuário não encontrado" });
+      return res.status(400).json({
+        erro: "Usuário não encontrado"
+      });
     }
 
     const usuario = result[0];
 
-    const senhaValida = await bcrypt.compare(senha, usuario.senha);
+    const senhaValida = await bcrypt.compare(
+      senha,
+      usuario.senha
+    );
 
     if (!senhaValida) {
-      return res.status(400).json({ erro: "Senha incorreta" });
+      return res.status(400).json({
+        erro: "Senha incorreta"
+      });
     }
 
+    // LOGIN COMPLETO
     res.json({
-      mensagem: "Login realizado com sucesso",
+      sucesso: true,
+
       usuario: {
         id: usuario.id,
-        nome: usuario.nome
+        nome: usuario.nome,
+        email: usuario.email,
+        telefone: usuario.telefone
       }
     });
+
   });
 };

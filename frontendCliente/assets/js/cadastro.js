@@ -28,49 +28,81 @@ function validarCampo(index, condicao, msgErro) {
   }
 }
 
-// 🔥 tempo real
-
+// NOME
 inputs[0].addEventListener("input", () => {
-  validarCampo(0, inputs[0].value.trim().length > 2, "Nome muito curto");
+  validarCampo(
+    0,
+    inputs[0].value.trim().length > 2,
+    "Nome muito curto"
+  );
 });
 
+// EMAIL
 inputs[1].addEventListener("input", () => {
-  const valido = inputs[1].value.includes("@") && inputs[1].value.includes(".");
+  const valido =
+    inputs[1].value.includes("@") &&
+    inputs[1].value.includes(".");
+
   validarCampo(1, valido, "Email inválido");
 });
 
+// TELEFONE
 inputs[2].addEventListener("input", () => {
   let v = inputs[2].value.replace(/\D/g, "");
 
-  if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 11) {
+    v = v.slice(0, 11);
+  }
 
   if (v.length > 6) {
-    v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+    v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
   } else if (v.length > 2) {
-    v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+    v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
   }
 
   inputs[2].value = v;
 
-  validarCampo(2, v.length >= 14, "Telefone incompleto");
+  const numeros = v.replace(/\D/g, "");
+
+  const telefoneValido =
+    numeros.length >= 10 &&
+    numeros.length <= 11 &&
+    !/^(\d)\1+$/.test(numeros);
+
+  validarCampo(
+    2,
+    telefoneValido,
+    "Telefone inválido"
+  );
 });
 
+// SENHA
 inputs[3].addEventListener("input", () => {
-  validarCampo(3, inputs[3].value.length >= 6, "Mínimo 6 caracteres");
+  validarCampo(
+    3,
+    inputs[3].value.length >= 6,
+    "Mínimo 6 caracteres"
+  );
 });
 
+// CONFIRMAR SENHA
 inputs[4].addEventListener("input", () => {
   const igual = inputs[4].value === inputs[3].value;
-  validarCampo(4, igual, "Senhas não coincidem");
+
+  validarCampo(
+    4,
+    igual,
+    "Senhas não coincidem"
+  );
 });
 
-// 🔥 checkbox termos
+// TERMOS
 termosCheck.addEventListener("change", () => {
   botao.disabled = !termosCheck.checked;
   erroTermos.style.display = "none";
 });
 
-// 🔥 MODAL
+// MODAL
 window.abrirTermos = function () {
   document.getElementById("modalTermos").style.display = "block";
 };
@@ -81,6 +113,7 @@ window.fecharModal = function () {
 
 window.onclick = function (event) {
   const modal = document.getElementById("modalTermos");
+
   if (event.target === modal) {
     modal.style.display = "none";
   }
@@ -92,18 +125,62 @@ window.aceitarTermos = function () {
   fecharModal();
 };
 
-// 🔥 ENVIO FINAL
-botao.addEventListener("click", async () => {
+// ENVIO FINAL
+botao.addEventListener("click", async (e) => {
+
+  e.preventDefault();
 
   let valido = true;
 
-  if (!validarCampo(0, inputs[0].value.trim().length > 2, "Nome muito curto")) valido = false;
-  if (!validarCampo(1, inputs[1].value.includes("@"), "Email inválido")) valido = false;
-  if (!validarCampo(2, inputs[2].value.length >= 14, "Telefone incompleto")) valido = false;
-  if (!validarCampo(3, inputs[3].value.length >= 6, "Senha muito curta")) valido = false;
-  if (!validarCampo(4, inputs[4].value === inputs[3].value, "Senhas não coincidem")) valido = false;
+  if (
+    !validarCampo(
+      0,
+      inputs[0].value.trim().length > 2,
+      "Nome muito curto"
+    )
+  ) valido = false;
 
-  // 🔥 valida termos
+  if (
+    !validarCampo(
+      1,
+      inputs[1].value.includes("@") &&
+      inputs[1].value.includes("."),
+      "Email inválido"
+    )
+  ) valido = false;
+
+  const numerosTelefone =
+    inputs[2].value.replace(/\D/g, "");
+
+  const telefoneValido =
+    numerosTelefone.length >= 10 &&
+    numerosTelefone.length <= 11 &&
+    !/^(\d)\1+$/.test(numerosTelefone);
+
+  if (
+    !validarCampo(
+      2,
+      telefoneValido,
+      "Telefone inválido"
+    )
+  ) valido = false;
+
+  if (
+    !validarCampo(
+      3,
+      inputs[3].value.length >= 6,
+      "Senha muito curta"
+    )
+  ) valido = false;
+
+  if (
+    !validarCampo(
+      4,
+      inputs[4].value === inputs[3].value,
+      "Senhas não coincidem"
+    )
+  ) valido = false;
+
   if (!termosCheck.checked) {
     erroTermos.style.display = "block";
     return;
@@ -112,15 +189,19 @@ botao.addEventListener("click", async () => {
   if (!valido) return;
 
   try {
+
+    botao.disabled = true;
+    botao.innerText = "Cadastrando...";
+
     const resposta = await fetch("/register", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        nome: inputs[0].value,
-        email: inputs[1].value,
-        telefone: inputs[2].value,
+        nome: inputs[0].value.trim(),
+        email: inputs[1].value.trim(),
+        telefone: inputs[2].value.trim(),
         senha: inputs[3].value,
         termos: termosCheck.checked
       })
@@ -128,14 +209,51 @@ botao.addEventListener("click", async () => {
 
     const data = await resposta.json();
 
-    if (resposta.ok) {
-      window.location.href = "/";
-    } else {
-      alert(data.erro);
+    if (!resposta.ok) {
+
+      botao.disabled = false;
+      botao.innerText = "CRIAR CONTA";
+
+      Swal.fire({
+        icon: "error",
+        title: "Erro",
+        text: data.erro || "Erro ao cadastrar"
+      });
+
+      return;
     }
 
-  } catch {
-    alert("Erro ao conectar");
+    // SALVA LOGIN AUTOMÁTICO
+    localStorage.setItem(
+      "usuario",
+      JSON.stringify(data.usuario)
+    );
+
+    Swal.fire({
+      icon: "success",
+      title: "Cadastro realizado!",
+      text: "Bem-vindo(a)!",
+      timer: 1200,
+      showConfirmButton: false
+    });
+
+    setTimeout(() => {
+      window.location.replace("/home");
+    }, 1200);
+
+  } catch (erro) {
+
+    console.log(erro);
+
+    botao.disabled = false;
+    botao.innerText = "CRIAR CONTA";
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao conectar com o servidor"
+    });
+
   }
 
 });

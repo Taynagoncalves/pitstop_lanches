@@ -83,22 +83,30 @@ function encontrarTelefoneUsuario(obj) {
 }
 
 function preencherUsuario() {
-  document.getElementById("nomeCliente").value =
-    usuario?.nome ||
-    usuario?.name ||
-    usuario?.nome_cliente ||
-    "";
 
-  const telefoneSalvo =
-    encontrarTelefoneUsuario(usuario) ||
-    localStorage.getItem("telefone") ||
-    localStorage.getItem("telefoneCliente") ||
-    localStorage.getItem("celular") ||
-    "";
+  const nomeInput = document.getElementById("nomeCliente");
+  const telefoneInput = document.getElementById("telefoneCliente");
 
-  telefoneCliente.value = aplicarMascaraTelefone(telefoneSalvo);
+  if (nomeInput) {
+    nomeInput.value =
+      usuario?.nome ||
+      usuario?.name ||
+      "";
+  }
+
+  if (telefoneInput) {
+
+    const telefone =
+      usuario?.telefone ||
+      usuario?.celular ||
+      usuario?.whatsapp ||
+      "";
+
+    telefoneInput.value = aplicarMascaraTelefone(telefone);
+
+    console.log("TELEFONE PREENCHIDO:", telefone);
+  }
 }
-
 function aplicarMascaraTelefone(valor) {
   let numeros = String(valor || "").replace(/\D/g, "");
   numeros = numeros.slice(0, 11);
@@ -633,8 +641,12 @@ function formatarMoeda(valor) {
 async function iniciarCarrinho() {
   await carregarConfigEntrega();
 
-  preencherUsuario();
   await carregarCarrinho();
+
+  setTimeout(() => {
+    preencherUsuario();
+  }, 100);
+
   selecionarRetirada();
 }
 
