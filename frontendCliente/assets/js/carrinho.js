@@ -9,13 +9,13 @@ const areaEntrega = document.getElementById("areaEntrega");
 const cepCliente = document.getElementById("cepCliente");
 const ruaCliente = document.getElementById("ruaCliente");
 const bairroCliente = document.getElementById("bairroCliente");
+const telefoneCliente = document.getElementById("telefoneCliente");
 const campoExtraEntrega = document.querySelector(".campo-extra-entrega");
 
 const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
 const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
 const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
 const btnEnviarPedido = document.getElementById("btnEnviarPedido");
-const telefoneCliente = document.getElementById("telefoneCliente");
 
 let totalCarrinho = 0;
 let taxaEntrega = 0;
@@ -44,18 +44,94 @@ async function carregarConfigEntrega() {
   somenteRetirada = config.somente_retirada === 1;
 }
 
+function encontrarTelefoneUsuario(obj) {
+  if (!obj || typeof obj !== "object") return "";
+
+  const possiveisCampos = [
+    "telefone",
+    "celular",
+    "whatsapp",
+    "phone",
+    "fone",
+    "contato",
+    "numero",
+    "telefone_cliente",
+    "telefoneCliente",
+    "tel"
+  ];
+
+  for (const campo of possiveisCampos) {
+    if (obj[campo]) return obj[campo];
+  }
+
+  for (const chave in obj) {
+    const valor = obj[chave];
+
+    if (
+      typeof valor === "string" ||
+      typeof valor === "number"
+    ) {
+      const numeros = String(valor).replace(/\D/g, "");
+
+      if (numeros.length >= 10 && numeros.length <= 11) {
+        return valor;
+      }
+    }
+  }
+
+  return "";
+}
+
 function preencherUsuario() {
-  document.getElementById("nomeCliente").value = usuario?.nome || "";
+  document.getElementById("nomeCliente").value =
+    usuario?.nome ||
+    usuario?.name ||
+    usuario?.nome_cliente ||
+    "";
 
   const telefoneSalvo =
-    usuario?.telefone ||
-    usuario?.celular ||
-    usuario?.telefone_cliente ||
-    usuario?.phone ||
+    encontrarTelefoneUsuario(usuario) ||
+    localStorage.getItem("telefone") ||
+    localStorage.getItem("telefoneCliente") ||
+    localStorage.getItem("celular") ||
     "";
 
   telefoneCliente.value = aplicarMascaraTelefone(telefoneSalvo);
 }
+
+function aplicarMascaraTelefone(valor) {
+  let numeros = String(valor || "").replace(/\D/g, "");
+  numeros = numeros.slice(0, 11);
+
+  if (numeros.length <= 2) {
+    return numeros;
+  }
+
+  if (numeros.length <= 6) {
+    return numeros.replace(/^(\d{2})(\d{0,4})/, "($1) $2");
+  }
+
+  if (numeros.length <= 10) {
+    return numeros.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+  }
+
+  return numeros.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
+}
+
+function telefoneValido(telefone) {
+  const numeros = telefone.replace(/\D/g, "");
+
+  if (numeros.length < 10 || numeros.length > 11) return false;
+  if (/^(\d)\1+$/.test(numeros)) return false;
+  if (numeros.startsWith("00")) return false;
+
+  return true;
+}
+
+telefoneCliente.addEventListener("input", () => {
+  telefoneCliente.value = aplicarMascaraTelefone(telefoneCliente.value);
+});
+
 function limparPagamentoSelecionado() {
   pagamentoSelecionado = null;
   detalhePagamentoSelecionado = null;
@@ -68,38 +144,6 @@ function limparPagamentoSelecionado() {
 
   btnEnviarPedido.classList.add("hidden");
 }
-
-function aplicarMascaraTelefone(valor) {
-  valor = String(valor || "").replace(/\D/g, "");
-
-  if (valor.length > 11) {
-    valor = valor.slice(0, 11);
-  }
-
-  if (valor.length <= 10) {
-    return valor.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
-  }
-
-  return valor.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3");
-}
-
-function telefoneValido(telefone) {
-  const numeros = telefone.replace(/\D/g, "");
-
-  if (numeros.length < 10 || numeros.length > 11) return false;
-
-  // bloqueia números repetidos tipo 11111111111
-  if (/^(\d)\1+$/.test(numeros)) return false;
-
-  // bloqueia DDD 00
-  if (numeros.startsWith("00")) return false;
-
-  return true;
-}
-telefoneCliente.addEventListener("input", () => {
-  telefoneCliente.value = aplicarMascaraTelefone(telefoneCliente.value);
-});
-
 
 function atualizarPagamentos() {
   if (tipoEntrega === "retirar") {
@@ -496,21 +540,22 @@ btnEnviarPedido.addEventListener("click", () => {
 async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
   const nome = document.getElementById("nomeCliente").value.trim();
   const telefone = telefoneCliente.value.trim();
-  
 
   if (!nome || !telefone) {
     Swal.fire("Atenção", "Preencha nome e telefone.", "warning");
     return;
   }
-   if (!telefoneValido(telefone)) {
-  Swal.fire({
-    icon: "warning",
-    title: "Telefone inválido",
-    text: "Digite um telefone válido com DDD.",
-    confirmButtonColor: "#ff5b00"
-  });
-  return;
-}
+
+  if (!telefoneValido(telefone)) {
+    Swal.fire({
+      icon: "warning",
+      title: "Telefone inválido",
+      text: "Digite um telefone válido com DDD.",
+      confirmButtonColor: "#ff5b00"
+    });
+    return;
+  }
+
   if (tipoEntrega === "entrega") {
     if (
       !cepCliente.value ||
