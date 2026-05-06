@@ -47,9 +47,14 @@ async function carregarConfigEntrega() {
 function preencherUsuario() {
   document.getElementById("nomeCliente").value = usuario?.nome || "";
 
-  if (usuario?.telefone) {
-    telefoneCliente.value = aplicarMascaraTelefone(usuario.telefone);
-  }
+  const telefoneSalvo =
+    usuario?.telefone ||
+    usuario?.celular ||
+    usuario?.telefone_cliente ||
+    usuario?.phone ||
+    "";
+
+  telefoneCliente.value = aplicarMascaraTelefone(telefoneSalvo);
 }
 function limparPagamentoSelecionado() {
   pagamentoSelecionado = null;
