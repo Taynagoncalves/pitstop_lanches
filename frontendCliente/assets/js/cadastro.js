@@ -126,7 +126,9 @@ window.aceitarTermos = function () {
 };
 
 // ENVIO FINAL
-botao.addEventListener("click", async (e) => {
+const form = document.querySelector("form");
+
+form.addEventListener("submit", async (e) => {
 
   e.preventDefault();
 
