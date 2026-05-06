@@ -126,7 +126,7 @@ window.aceitarTermos = function () {
 };
 
 // ENVIO FINAL
-const form = document.querySelector("form");
+const form = document.getElementById("formCadastro");
 
 form.addEventListener("submit", async (e) => {
 
