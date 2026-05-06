@@ -83,34 +83,38 @@ function renderizarProdutos() {
     return produto.ativo === 1 && produto.categoria_id == categoriaAtual;
   });
 
-  produtosFiltrados.forEach((produto) => {
-    const imagem = produto.imagem || "/assets/img/sem-imagem.png";
+produtosFiltrados.forEach((produto) => {
+  const imagem = produto.imagem || "/assets/img/sem-imagem.png";
 
-    listaProdutos.innerHTML += `
-      <div class="card-produto">
-        <img src="${imagem}" alt="${produto.nome}">
+  listaProdutos.innerHTML += `
+    <div class="card-produto">
+      <img 
+        src="${imagem}" 
+        alt="${produto.nome}"
+        onerror="this.src='/assets/img/sem-imagem.png'"
+      >
 
-        <div class="info-produto">
-          <h3>${produto.nome}</h3>
-          <p>${produto.descricao || ""}</p>
-        </div>
+      <div class="info-produto">
+        <h3>${produto.nome}</h3>
+        <p>${produto.descricao || ""}</p>
+      </div>
 
-        <div class="rodape-produto">
-          <span class="preco">
-            R$ ${Number(produto.preco).toFixed(2).replace(".", ",")}
-          </span>
+      <div class="rodape-produto">
+        <span class="preco">
+          R$ ${Number(produto.preco).toFixed(2).replace(".", ",")}
+        </span>
 
-          <button 
+        <button 
           class="btn-quero ${lojaAberta ? "" : "fechado"}"
           ${!lojaAberta ? "disabled" : ""}
           onclick="abrirProduto(${produto.id})"
-          >
+        >
           ${lojaAberta ? "Quero" : "Fechado"}
         </button>
-        </div>
       </div>
-    `;
-  });
+    </div>
+  `;
+});
 }
 
 // MENU INFERIOR ATIVO
