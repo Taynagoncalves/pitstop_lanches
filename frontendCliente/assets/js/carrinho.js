@@ -271,33 +271,23 @@ cepCliente.addEventListener("input", async () => {
 });
 
 async function calcularEntregaCliente() {
-  const rua = ruaCliente.value.trim();
   const bairro = bairroCliente.value.trim();
-  const numero = document.getElementById("numeroCliente").value.trim();
+  ruaCliente.value = dados.logradouro || "";
+  bairroCliente.value = dados.bairro || "";
 
-  if (!rua || !bairro || !numero) return;
+calcularEntregaCliente();
+
+  if (!bairro) return;
 
   const resposta = await fetch("/area-entrega/calcular", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      rua,
-      bairro,
-      numero
-    })
+    body: JSON.stringify({ bairro })
   });
 
-  const texto = await resposta.text();
-
-let dados;
-
-try {
-  dados = JSON.parse(texto);
-} catch {
-  dados = { erro: "Erro ao calcular entrega. Tente novamente." };
-}
+  const dados = await resposta.json();
 
   if (!resposta.ok) {
     taxaEntrega = 0;
@@ -306,7 +296,7 @@ try {
     Swal.fire({
       icon: "warning",
       title: "Fora da área de entrega",
-      text: dados.erro || "Não entregamos nesse endereço.",
+      text: dados.erro || "Não entregamos nesse bairro.",
       confirmButtonColor: "#ff5b00"
     });
 
