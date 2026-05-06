@@ -76,7 +76,8 @@ async function carregarPedidos() {
         pedido.forma_pagamento_detalhe || pedido.tipo_pagamento || "Pagamento";
 
        const mostrarBotao =
-       pedido.status !== "concluido";
+       pedido.status === "preparo" ||
+       pedido.status === "pronto";
 
     let aviso = "";
 
