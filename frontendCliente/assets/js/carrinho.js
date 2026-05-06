@@ -289,7 +289,15 @@ async function calcularEntregaCliente() {
     })
   });
 
-  const dados = await resposta.json();
+  const texto = await resposta.text();
+
+let dados;
+
+try {
+  dados = JSON.parse(texto);
+} catch {
+  dados = { erro: "Erro ao calcular entrega. Tente novamente." };
+}
 
   if (!resposta.ok) {
     taxaEntrega = 0;

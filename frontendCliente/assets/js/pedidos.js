@@ -168,23 +168,35 @@ if (pedido.status === "pronto") {
   <strong>Total: ${formatarMoeda(pedido.total)}</strong>
 </div>
 
-          ${
-            mostrarBotao
-              ? `
-                <div class="acoes-pedido">
-                  <button class="btn-whatsapp" onclick="falarComLoja()">
-                    Falar com a Loja
-                  </button>
+         ${
+  mostrarBotao
+    ? `
+      <div class="acoes-pedido">
 
-                  <button class="btn-concluir" onclick="concluirPedidoCliente(${pedido.id})">
-                    Concluir pedido
-                  </button>
-                </div>
-              `
-              : ""
-          }
+        <button class="btn-whatsapp" onclick="falarComLoja()">
+          Falar com a Loja
+        </button>
 
-          ${aviso}
+        ${
+          pedido.tipo_entrega === "retirar"
+            ? `
+              <button class="btn-localizacao" onclick="abrirLocalizacaoLoja()">
+                Localização
+              </button>
+            `
+            : ""
+        }
+
+        <button class="btn-concluir" onclick="concluirPedidoCliente(${pedido.id})">
+          Concluir pedido
+        </button>
+
+      </div>
+    `
+    : ""
+}
+
+${aviso}
         </div>
       `;
     });
@@ -247,7 +259,12 @@ function formatarPagamento(valor) {
 
   return mapa[valor] || valor;
 }
-
+function abrirLocalizacaoLoja() {
+  window.open(
+    "https://www.google.com/maps/search/?api=1&query=Avenida+Papagaios+2191+Floresta+Cascavel+PR",
+    "_blank"
+  );
+}
 carregarPedidos();
 
 setInterval(carregarPedidos, 5000);

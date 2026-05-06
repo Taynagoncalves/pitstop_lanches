@@ -18,15 +18,30 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
 }
 
 async function geocodificarEndereco(endereco) {
-  const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(endereco)}`;
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=${encodeURIComponent(endereco)}`;
 
   const resposta = await fetch(url, {
     headers: {
-      "User-Agent": "AvenidaoContainer/1.0"
+      "User-Agent": "AvenidaoContainer/1.0 avenidaocontainer@gmail.com",
+      "Accept": "application/json"
     }
   });
 
-  const dados = await resposta.json();
+  const texto = await resposta.text();
+
+  if (!resposta.ok) {
+    console.log("ERRO MAPA:", texto);
+    throw new Error("Serviço de mapa indisponível no momento.");
+  }
+
+  let dados;
+
+  try {
+    dados = JSON.parse(texto);
+  } catch {
+    console.log("RESPOSTA NÃO JSON DO MAPA:", texto);
+    throw new Error("Não foi possível calcular a entrega agora.");
+  }
 
   if (!dados.length) return null;
 
