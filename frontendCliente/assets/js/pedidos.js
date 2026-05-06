@@ -181,7 +181,7 @@ if (pedido.status === "pronto") {
           pedido.tipo_entrega === "retirar"
             ? `
               <button class="btn-localizacao" onclick="abrirLocalizacaoLoja()">
-                Localização
+                Localização do Avenidão
               </button>
             `
             : ""

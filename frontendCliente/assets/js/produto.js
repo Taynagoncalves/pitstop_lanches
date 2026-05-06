@@ -214,8 +214,9 @@ document.querySelector(".btn-add").addEventListener("click", async () => {
     });
 
     setTimeout(() => {
-      window.location.href = "/carrinho";
-    }, 1200);
+  window.location.href = modoEdicao ? "/carrinho" : "/home";
+}, 1200);
+
 
   } catch (erro) {
     Swal.fire({
