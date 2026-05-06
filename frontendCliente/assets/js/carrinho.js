@@ -15,6 +15,7 @@ const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
 const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
 const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
 const btnEnviarPedido = document.getElementById("btnEnviarPedido");
+const telefoneCliente = document.getElementById("telefoneCliente");
 
 let totalCarrinho = 0;
 let taxaEntrega = 0;
@@ -45,9 +46,11 @@ async function carregarConfigEntrega() {
 
 function preencherUsuario() {
   document.getElementById("nomeCliente").value = usuario?.nome || "";
-  document.getElementById("telefoneCliente").value = usuario?.telefone || "";
-}
 
+  if (usuario?.telefone) {
+    telefoneCliente.value = aplicarMascaraTelefone(usuario.telefone);
+  }
+}
 function limparPagamentoSelecionado() {
   pagamentoSelecionado = null;
   detalhePagamentoSelecionado = null;
@@ -60,6 +63,38 @@ function limparPagamentoSelecionado() {
 
   btnEnviarPedido.classList.add("hidden");
 }
+
+function aplicarMascaraTelefone(valor) {
+  valor = String(valor || "").replace(/\D/g, "");
+
+  if (valor.length > 11) {
+    valor = valor.slice(0, 11);
+  }
+
+  if (valor.length <= 10) {
+    return valor.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, "($1) $2-$3");
+  }
+
+  return valor.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, "($1) $2-$3");
+}
+
+function telefoneValido(telefone) {
+  const numeros = telefone.replace(/\D/g, "");
+
+  if (numeros.length < 10 || numeros.length > 11) return false;
+
+  // bloqueia números repetidos tipo 11111111111
+  if (/^(\d)\1+$/.test(numeros)) return false;
+
+  // bloqueia DDD 00
+  if (numeros.startsWith("00")) return false;
+
+  return true;
+}
+telefoneCliente.addEventListener("input", () => {
+  telefoneCliente.value = aplicarMascaraTelefone(telefoneCliente.value);
+});
+
 
 function atualizarPagamentos() {
   if (tipoEntrega === "retirar") {
@@ -455,13 +490,22 @@ btnEnviarPedido.addEventListener("click", () => {
 
 async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
   const nome = document.getElementById("nomeCliente").value.trim();
-  const telefone = document.getElementById("telefoneCliente").value.trim();
+  const telefone = telefoneCliente.value.trim();
+  
 
   if (!nome || !telefone) {
     Swal.fire("Atenção", "Preencha nome e telefone.", "warning");
     return;
   }
-
+   if (!telefoneValido(telefone)) {
+  Swal.fire({
+    icon: "warning",
+    title: "Telefone inválido",
+    text: "Digite um telefone válido com DDD.",
+    confirmButtonColor: "#ff5b00"
+  });
+  return;
+}
   if (tipoEntrega === "entrega") {
     if (
       !cepCliente.value ||
