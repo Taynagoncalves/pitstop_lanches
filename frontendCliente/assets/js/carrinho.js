@@ -40,7 +40,6 @@ if (!usuario) {
 async function carregarConfigEntrega() {
   const resposta = await fetch("/area-entrega/config");
   const config = await resposta.json();
-
   somenteRetirada = config.somente_retirada === 1;
 }
 
@@ -59,9 +58,7 @@ function limparPagamentoSelecionado() {
     btn.classList.remove("selecionado");
   });
 
-  if (btnEnviarPedido) {
-    btnEnviarPedido.classList.add("hidden");
-  }
+  btnEnviarPedido.classList.add("hidden");
 }
 
 function atualizarPagamentos() {
@@ -142,46 +139,45 @@ async function carregarCarrinho() {
     const subtotal = (precoProduto + totalAdicionais) * quantidade;
     totalCarrinho += subtotal;
 
-   listaCarrinho.innerHTML += `
-  <div class="item-carrinho item-carrinho-compacto">
+    listaCarrinho.innerHTML += `
+      <div class="item-carrinho item-carrinho-compacto">
+        <div class="info-item">
+          <h4>${item.nome}</h4>
 
-    <div class="info-item">
-      <h4>${item.nome}</h4>
+          ${
+            item.adicionais_nomes
+              ? `<small><b>Adicionais:</b> ${item.adicionais_nomes}</small>`
+              : ""
+          }
 
-      ${
-        item.adicionais_nomes
-          ? `<small><b>Adicionais:</b> ${item.adicionais_nomes}</small>`
-          : ""
-      }
+          ${
+            item.observacao
+              ? `<small><b>Obs:</b> ${item.observacao}</small>`
+              : ""
+          }
 
-      ${
-        item.observacao
-          ? `<small><b>Obs:</b> ${item.observacao}</small>`
-          : ""
-      }
+          <div class="controle-qtd">
+            <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
+            <span>${quantidade}</span>
+            <button onclick="alterarQuantidade(${item.id}, ${quantidade + 1})">+</button>
+          </div>
+        </div>
 
-      <div class="controle-qtd">
-        <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
-        <span>${quantidade}</span>
-        <button onclick="alterarQuantidade(${item.id}, ${quantidade + 1})">+</button>
+        <div class="acoes-item">
+          <button class="editar" onclick="editarItemCarrinho(${item.id}, ${item.produto_id})">
+            Editar
+          </button>
+
+          <button class="btn-lixeira" onclick="removerItem(${item.id})">
+            🗑
+          </button>
+
+          <strong class="preco-item">
+            R$ ${subtotal.toFixed(2).replace(".", ",")}
+          </strong>
+        </div>
       </div>
-    </div>
-
-    <div class="acoes-item">
-      <button class="editar" onclick="editarItemCarrinho(${item.id}, ${item.produto_id})">
-        Editar
-      </button>
-
-      <button class="btn-lixeira" onclick="removerItem(${item.id})">
-        🗑
-      </button>
-
-      <strong class="preco-item">
-        R$ ${subtotal.toFixed(2).replace(".", ",")}
-      </strong>
-    </div>
-  </div>
-`;
+    `;
   });
 
   renderizarTotalCarrinho();
@@ -189,7 +185,6 @@ async function carregarCarrinho() {
 
 function renderizarTotalCarrinho() {
   const areaTotal = document.getElementById("areaTotalCarrinho");
-
   if (!areaTotal) return;
 
   const totalFinal = totalCarrinho + (taxaEntrega || 0);
@@ -260,6 +255,9 @@ cepCliente.addEventListener("input", async () => {
 
     ruaCliente.value = dados.logradouro || "";
     bairroCliente.value = dados.bairro || "";
+
+    await calcularEntregaCliente();
+
   } catch (erro) {
     Swal.fire({
       icon: "error",
@@ -272,12 +270,11 @@ cepCliente.addEventListener("input", async () => {
 
 async function calcularEntregaCliente() {
   const bairro = bairroCliente.value.trim();
-  ruaCliente.value = dados.logradouro || "";
-  bairroCliente.value = dados.bairro || "";
-
-calcularEntregaCliente();
 
   if (!bairro) return;
+
+  btnEnviarPedido.disabled = true;
+  btnEnviarPedido.textContent = "Calculando entrega...";
 
   const resposta = await fetch("/area-entrega/calcular", {
     method: "POST",
@@ -293,6 +290,9 @@ calcularEntregaCliente();
     taxaEntrega = 0;
     renderizarTotalCarrinho();
 
+    btnEnviarPedido.disabled = false;
+    btnEnviarPedido.textContent = "Enviar pedido";
+
     Swal.fire({
       icon: "warning",
       title: "Fora da área de entrega",
@@ -305,6 +305,9 @@ calcularEntregaCliente();
 
   taxaEntrega = Number(dados.taxa_entrega || 0);
   renderizarTotalCarrinho();
+
+  btnEnviarPedido.disabled = false;
+  btnEnviarPedido.textContent = "Enviar pedido";
 }
 
 async function alterarQuantidade(id, quantidade) {
@@ -322,10 +325,6 @@ async function alterarQuantidade(id, quantidade) {
   });
 
   await carregarCarrinho();
-
-  if (tipoEntrega === "entrega") {
-    await calcularEntregaCliente();
-  }
 }
 
 async function removerItem(id) {
@@ -334,10 +333,6 @@ async function removerItem(id) {
   });
 
   await carregarCarrinho();
-
-  if (tipoEntrega === "entrega") {
-    await calcularEntregaCliente();
-  }
 }
 
 function marcarPagamento(botao) {
@@ -505,10 +500,11 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
       numero: document.getElementById("numeroCliente")?.value || null,
       complemento: document.getElementById("complementoCliente")?.value || null,
       precisa_troco: precisaTroco,
-      troco_para: trocoPara
+      troco_para: trocoPara,
+      taxa_entrega: taxaEntrega || 0
     })
   });
-  taxa_entrega: taxaEntrega || 0
+
   const dados = await resposta.json();
 
   btnEnviarPedido.disabled = false;
@@ -539,10 +535,6 @@ function formatarMoeda(valor) {
     currency: "BRL"
   });
 }
-
-document.getElementById("numeroCliente").addEventListener("input", () => {
-  calcularEntregaCliente();
-});
 
 async function iniciarCarrinho() {
   await carregarConfigEntrega();
