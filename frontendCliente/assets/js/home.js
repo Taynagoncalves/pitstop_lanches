@@ -88,7 +88,10 @@ function renderizarProdutos() {
 
     listaProdutos.innerHTML += `
       <div class="card-produto">
-        <img src="${imagem}" alt="${produto.nome}">
+        <img 
+  src="${produto.imagem || '/assets/img/sem-imagem.png'}"
+  onerror="this.src='/assets/img/sem-imagem.png'"
+> alt="${produto.nome}">
 
         <div class="info-produto">
           <h3>${produto.nome}</h3>
