@@ -147,7 +147,7 @@ async function carregarPedidos() {
             pedido.itens && pedido.itens.length > 0
               ? pedido.itens.map((item) => `
                   <div class="item-pedido">
-                    <p>${item.quantidade}x ${item.nome}</p>
+                    <p>${item.quantidade} ${item.nome}</p>
 
                     ${
                       item.adicionais

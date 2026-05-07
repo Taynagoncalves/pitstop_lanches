@@ -240,7 +240,7 @@ async function verDetalhesPedido(id) {
 
     const itensHtml = pedido.itens.map((item) => `
       <div style="margin-bottom:12px;">
-        <strong>${item.quantidade}x ${item.nome}</strong>
+        <strong>${item.quantidade} ${item.nome}</strong>
 
         ${
           item.adicionais

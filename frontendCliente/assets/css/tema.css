@@ -811,3 +811,144 @@ body.dark .terms-box span {
   background: transparent !important;
   color: #ff5b00 !important;
 }
+
+/* BOTÃO ADICIONAIS */
+body.dark .grupo-adicional button,
+body.dark .btn-adicionais,
+body.dark .toggle-adicionais {
+  background: #ff5b00 !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+/* CARD ADICIONAIS */
+body.dark .item-adicional,
+body.dark .adicional-item {
+  background: #151518 !important;
+  border: 1px solid #2a2a2a !important;
+  color: #fff !important;
+}
+
+/* TEXTO ADICIONAL */
+body.dark .item-adicional p,
+body.dark .adicional-item p,
+body.dark .item-adicional span,
+body.dark .adicional-item span {
+  color: #fff !important;
+}
+
+/* PREÇO */
+body.dark .preco-adicional {
+  color: #fff !important;
+}
+
+/* CONTADOR */
+body.dark .controle-adicional {
+  background: transparent !important;
+  border: 1px solid #333 !important;
+}
+
+body.dark .controle-adicional button {
+  background: transparent !important;
+  color: #ff5b00 !important;
+  border: none !important;
+}
+
+body.dark .controle-adicional span {
+  color: #fff !important;
+}
+
+/* FECHAR ADICIONAIS */
+body.dark .btn-fechar-adicionais {
+  color: #ff5b00 !important;
+}
+
+/* TEXTAREA */
+body.dark textarea {
+  background: #151518 !important;
+  color: #fff !important;
+  border: 1px solid #333 !important;
+}
+
+/* LINHA DOS ADICIONAIS */
+body.dark .linha-adicional {
+  background: #151518 !important;
+  color: #fff !important;
+  border: 1px solid #2a2a2a !important;
+}
+
+body.dark .linha-adicional strong,
+body.dark .linha-adicional span {
+  color: #fff !important;
+}
+
+/* CONTROLE + E - */
+body.dark .linha-adicional .controle-qtd {
+  background: transparent !important;
+  border: 1px solid #333 !important;
+}
+
+body.dark .linha-adicional .controle-qtd button {
+  background: transparent !important;
+  color: #ff5b00 !important;
+  border: none !important;
+}
+
+body.dark .linha-adicional .controle-qtd span {
+  color: #fff !important;
+}
+
+
+/* SWEETALERT - DARK MODE */
+body.dark .swal2-popup {
+  background: #151518 !important;
+  color: #fff !important;
+  border: 1px solid #2a2a2a !important;
+}
+
+body.dark .swal2-title {
+  color: #fff !important;
+}
+
+body.dark .swal2-html-container {
+  color: #dcdcdc !important;
+}
+
+body.dark .swal2-input,
+body.dark .swal2-select,
+body.dark .swal2-textarea {
+  background: #1d1d1f !important;
+  color: #fff !important;
+  border: 1px solid #333 !important;
+}
+
+body.dark .swal2-input::placeholder,
+body.dark .swal2-textarea::placeholder {
+  color: #999 !important;
+}
+
+body.dark .swal2-confirm {
+  background: #ff5b00 !important;
+  color: #fff !important;
+}
+
+body.dark .swal2-cancel,
+body.dark .swal2-deny {
+  background: #333 !important;
+  color: #fff !important;
+}
+
+body.dark .swal2-icon.swal2-success {
+  border-color: #00c853 !important;
+  color: #00c853 !important;
+}
+
+body.dark .swal2-icon.swal2-question {
+  border-color: #ff5b00 !important;
+  color: #ff5b00 !important;
+}
+
+body.dark .swal2-icon.swal2-warning {
+  border-color: #ffb300 !important;
+  color: #ffb300 !important;
+}
