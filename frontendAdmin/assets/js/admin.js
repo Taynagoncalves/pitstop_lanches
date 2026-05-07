@@ -228,6 +228,240 @@ function renderizarPedidos(lista) {
   });
 }
 
+async function imprimirPedido(id, janelaExistente = null) {
+  try {
+    const resposta = await fetch(`/admin/pedidos/${id}/detalhes`);
+    const pedido = await resposta.json();
+
+    if (!resposta.ok) {
+      Swal.fire("Erro", pedido.erro || "Erro ao buscar pedido", "error");
+      return;
+    }
+
+    const data = new Date(pedido.criado_em || new Date()).toLocaleString("pt-BR");
+
+    const itensHtml = pedido.itens.map((item) => {
+      const precoProduto = Number(item.preco || 0);
+      const subtotalProduto = precoProduto * Number(item.quantidade || 1);
+
+      let adicionaisHtml = "";
+
+      if (item.adicionais) {
+        adicionaisHtml = item.adicionais.split(";;").map((adc) => {
+          const [nome, valor, qtd] = adc.split("|");
+          const totalAdicional = Number(valor || 0) * Number(qtd || 1);
+
+          return `
+            <div class="linha-item detalhe">
+              <span>+ ${nome} ${Number(qtd) > 1 ? `x${qtd}` : ""}</span>
+              <span>R$ ${totalAdicional.toFixed(2).replace(".", ",")}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      return `
+        <div class="item">
+          <div class="linha-item">
+            <span>${item.quantidade} ${item.nome}</span>
+            <span>R$ ${subtotalProduto.toFixed(2).replace(".", ",")}</span>
+          </div>
+
+          ${adicionaisHtml}
+
+          ${item.observacao ? `<div class="obs">Obs: ${item.observacao}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const mostrarTaxaEntrega = pedido.tipo_entrega === "entrega";
+
+    const janela = janelaExistente || window.open("", "_blank", "width=400,height=700");
+
+    janela.document.write(`
+      <html>
+      <head>
+        <title>Pedido #${pedido.id}</title>
+
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            width: 280px;
+            padding: 10px;
+            color: #000;
+          }
+
+          h1 {
+            text-align: center;
+            font-size: 20px;
+            margin: 4px 0;
+          }
+
+          h2 {
+            text-align: center;
+            font-size: 16px;
+            margin: 4px 0;
+          }
+
+          .centro {
+            text-align: center;
+            margin: 4px 0;
+          }
+
+          p {
+            margin: 4px 0;
+            font-size: 13px;
+          }
+
+          .linha {
+            border-top: 1px dashed #000;
+            margin: 10px 0;
+          }
+
+          .linha-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            margin: 3px 0;
+          }
+
+          .linha-item span:first-child {
+            max-width: 180px;
+          }
+
+          .detalhe {
+            font-size: 12px;
+            margin-left: 10px;
+          }
+
+          .obs {
+            font-size: 12px;
+            margin-left: 10px;
+            margin-top: 2px;
+          }
+
+          .total {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 6px;
+          }
+
+          .nao-cobrar {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+          @media print {
+            button {
+              display: none;
+            }
+          }
+        </style>
+      </head>
+
+      <body>
+        <h1>AVENIDÃO CONTAINER</h1>
+        <h2>Pedido #${pedido.id}</h2>
+        <p class="centro">${data}</p>
+
+        <div class="linha"></div>
+
+        <p><b>Cliente:</b> ${pedido.nome_cliente}</p>
+        <p><b>Telefone:</b> ${pedido.telefone_cliente || "Não informado"}</p>
+        <p><b>Tipo:</b> ${mostrarTaxaEntrega ? "Entrega" : "Retirada"}</p>
+
+        ${
+          mostrarTaxaEntrega
+            ? `
+              <p><b>Endereço:</b> ${pedido.rua}, ${pedido.numero}</p>
+              <p><b>Bairro:</b> ${pedido.bairro}</p>
+              <p><b>Complemento:</b> ${pedido.complemento || "Não informado"}</p>
+            `
+            : ""
+        }
+
+        <div class="linha"></div>
+
+        <h2>Itens</h2>
+        ${itensHtml}
+
+        <div class="linha"></div>
+
+        ${
+          mostrarTaxaEntrega
+            ? `
+              <div class="linha-item">
+                <span>Taxa de entrega</span>
+                <span>R$ ${Number(pedido.taxa_entrega || 0).toFixed(2).replace(".", ",")}</span>
+              </div>
+            `
+            : ""
+        }
+
+        <div class="linha-item total">
+          <span>Total</span>
+          <span>R$ ${Number(pedido.total).toFixed(2).replace(".", ",")}</span>
+        </div>
+
+        <div class="linha"></div>
+
+        <h2>Pagamento</h2>
+
+        <p>
+          <b>Forma:</b>
+          ${
+            pedido.tipo_pagamento === "online"
+              ? `Pago online - ${pedido.forma_pagamento_detalhe || ""}`
+              : pedido.forma_pagamento_detalhe || pedido.tipo_pagamento
+          }
+        </p>
+
+        ${
+          (pedido.forma_pagamento_detalhe || "").toLowerCase().includes("dinheiro")
+            ? `
+              <p><b>Troco:</b> ${pedido.precisa_troco == 1 ? "Sim" : "Não"}</p>
+
+              ${
+                pedido.precisa_troco == 1
+                  ? `<p><b>Troco para:</b> R$ ${Number(pedido.troco_para || 0).toFixed(2).replace(".", ",")}</p>`
+                  : ""
+              }
+            `
+            : ""
+        }
+
+        ${
+          pedido.tipo_pagamento === "online"
+            ? `<p class="nao-cobrar">
+  <b>NÃO COBRAR DO CLIENTE</b>
+</p>`
+            : ""
+        }
+
+        <div class="linha"></div>
+
+        <p class="centro">Obrigado pela preferência!</p>
+
+        <script>
+          window.onload = function() {
+            window.print();
+          }
+        </script>
+      </body>
+      </html>
+    `);
+
+    janela.document.close();
+
+  } catch (erro) {
+    console.log(erro);
+    Swal.fire("Erro", "Erro ao imprimir pedido", "error");
+  }
+}
+
+window.imprimirPedido = imprimirPedido;
+
 async function verDetalhesPedido(id) {
   try {
     const resposta = await fetch(`/admin/pedidos/${id}/detalhes`);
@@ -345,10 +579,14 @@ async function alterarStatusPedido(id, status) {
 }
 
 async function aceitarPedido(id) {
+  const janelaImpressao = window.open("", "_blank", "width=400,height=700");
+
   await alterarStatusPedido(id, "preparo");
+
+  await imprimirPedido(id, janelaImpressao);
+
   pararSomPedidoNovo();
 }
-
 async function carregarResumoDashboard() {
   const resposta = await fetch("/dashboard/resumo");
 

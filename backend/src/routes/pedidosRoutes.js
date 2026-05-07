@@ -40,35 +40,30 @@ router.get("/admin/pedidos/:id/detalhes", async (req, res) => {
     const pedido = pedidos[0];
 
     const [itens] = await db.promise().query(
-      `
-      SELECT 
-        pi.id,
-        pi.quantidade,
-        pi.observacao,
-        p.nome,
-        p.preco,
+  `
+  SELECT 
+    pi.id,
+    pi.quantidade,
+    pi.observacao,
+    p.nome,
+    p.preco,
 
-        (
-          SELECT GROUP_CONCAT(
-            CONCAT(' + ', pia.quantidade,  a.nome)
-            SEPARATOR ', '
-          )
-          FROM pedido_item_adicionais pia
-          INNER JOIN adicionais a
-            ON a.id = pia.adicional_id
-          WHERE pia.pedido_item_id = pi.id
-        ) AS adicionais
+    (
+      SELECT GROUP_CONCAT(
+        CONCAT(a.nome, '|', a.valor, '|', pia.quantidade)
+        SEPARATOR ';;'
+      )
+      FROM pedido_item_adicionais pia
+      INNER JOIN adicionais a ON a.id = pia.adicional_id
+      WHERE pia.pedido_item_id = pi.id
+    ) AS adicionais
 
-      FROM pedido_itens pi
-
-      INNER JOIN produtos p
-        ON p.id = pi.produto_id
-
-      WHERE pi.pedido_id = ?
-      `,
-      [id]
-    );
-
+  FROM pedido_itens pi
+  INNER JOIN produtos p ON p.id = pi.produto_id
+  WHERE pi.pedido_id = ?
+  `,
+  [id]
+);
     pedido.itens = itens;
 
     res.json(pedido);

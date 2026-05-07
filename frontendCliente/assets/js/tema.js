@@ -2,6 +2,13 @@ const btnTema = document.getElementById("btnTema");
 const iconeTema = document.getElementById("iconeTema");
 const iconeInstagram = document.getElementById("iconeInstagram");
 const iconeCarrinho = document.getElementById("iconeCarrinho");
+const darkInicial = localStorage.getItem("tema") === "dark";
+
+document.documentElement.classList.toggle("dark", darkInicial);
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.toggle("dark", darkInicial);
+});
 
 function aplicarTema() {
   const dark = localStorage.getItem("tema") === "dark";

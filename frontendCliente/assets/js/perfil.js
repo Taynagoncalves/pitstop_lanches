@@ -1,21 +1,28 @@
-const usuario = JSON.parse(localStorage.getItem("usuario"));
+document.addEventListener("DOMContentLoaded", () => {
+  const usuario = JSON.parse(localStorage.getItem("usuario"));
 
-if (!usuario) {
-  window.location.href = "/";
-}
+  if (!usuario) {
+    window.location.href = "/";
+    return;
+  }
 
-document.getElementById("nomeUsuario").textContent =
-  usuario.nome || "Usuário";
+  const nomeUsuario = document.getElementById("nomeUsuario");
+  const telefoneUsuario = document.getElementById("telefoneUsuario");
+  const btnSair = document.querySelector(".btn-sair");
 
-document.getElementById("telefoneUsuario").textContent =
-  usuario.telefone || "";
+  if (nomeUsuario) {
+    nomeUsuario.textContent = usuario.nome || "Usuário";
+  }
 
-document.getElementById("emailUsuario").textContent =
-  usuario.email || "";
+  if (telefoneUsuario) {
+    telefoneUsuario.textContent = usuario.telefone || "";
+  }
 
-document.querySelector(".btn-sair").addEventListener("click", () => {
-
-  localStorage.removeItem("usuario");
-
-  window.location.href = "/login";
+  if (btnSair) {
+    btnSair.addEventListener("click", () => {
+      localStorage.removeItem("usuario");
+      localStorage.removeItem("estadoCarrinho");
+      window.location.href = "/";
+    });
+  }
 });
