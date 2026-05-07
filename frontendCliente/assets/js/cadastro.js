@@ -48,32 +48,32 @@ inputs[1].addEventListener("input", () => {
 
 // TELEFONE
 inputs[2].addEventListener("input", () => {
-  let v = inputs[2].value.replace(/\D/g, "");
+  let numeros = inputs[2].value.replace(/\D/g, "");
 
-  if (v.length > 11) {
-    v = v.slice(0, 11);
+  if (numeros.length > 11) {
+    numeros = numeros.slice(0, 11);
   }
 
-  if (v.length > 6) {
-    v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
-  } else if (v.length > 2) {
-    v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+  let formatado = numeros;
+
+  if (numeros.length > 10) {
+    formatado = numeros.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
+  } else if (numeros.length > 6) {
+    formatado = numeros.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+  } else if (numeros.length > 2) {
+    formatado = numeros.replace(/^(\d{2})(\d{0,5})/, "($1) $2");
+  } else if (numeros.length > 0) {
+    formatado = `(${numeros}`;
   }
 
-  inputs[2].value = v;
-
-  const numeros = v.replace(/\D/g, "");
+  inputs[2].value = formatado;
 
   const telefoneValido =
     numeros.length >= 10 &&
     numeros.length <= 11 &&
     !/^(\d)\1+$/.test(numeros);
 
-  validarCampo(
-    2,
-    telefoneValido,
-    "Telefone inválido"
-  );
+  validarCampo(2, telefoneValido, "Telefone inválido");
 });
 
 // SENHA

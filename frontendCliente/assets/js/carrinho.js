@@ -618,14 +618,15 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
     return;
   }
 
-  Swal.fire({
-    icon: "success",
-    title: "Pedido enviado!",
-    text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
-    confirmButtonColor: "#ff5b00"
-  }).then(() => {
-    window.location.href = "/pedidos";
-  });
+Swal.fire({
+  icon: "success",
+  title: "Pedido enviado!",
+  text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
+  confirmButtonText: "Acompanhar",
+  confirmButtonColor: "#ff5b00"
+}).then(() => {
+  window.location.href = "/pedidos";
+});
 }
 
 function voltar() {
