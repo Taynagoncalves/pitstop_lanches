@@ -1,0 +1,111 @@
+body {
+  background: #f5f5f5;
+}
+
+.perfil-container {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 10px 16px 100px;
+}
+
+.logo-perfil {
+  width: 300px;
+  display: block;
+  margin: 15px auto 10px;
+}
+
+.card-perfil {
+  background: #fff;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+.topo-perfil {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.foto-perfil {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: #f1f1f1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  color: #666;
+}
+
+.info-perfil {
+  flex: 1;
+}
+
+.info-perfil h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.info-perfil p {
+  margin: 5px 0;
+  color: #444;
+}
+
+.info-perfil span {
+  font-size: 13px;
+  color: #888;
+}
+
+.btn-editar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: #fff3ed;
+  color: #ff5b00;
+  font-size: 15px;
+}
+
+.acoes-perfil {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-perfil {
+  background: #fff;
+  border: none;
+  border-radius: 18px;
+  height: 62px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 5px 16px rgba(0,0,0,0.06);
+  font-size: 15px;
+}
+
+.item-perfil span {
+  flex: 1;
+  text-align: left;
+}
+
+.item-perfil i:first-child {
+  color: #ff5b00;
+  font-size: 18px;
+}
+
+.btn-sair {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 18px;
+  background: #c40000;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  margin-top: 28px;
+}

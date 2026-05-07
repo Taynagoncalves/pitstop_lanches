@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+  />
+
+  <title>Perfil</title>
+
+  <link rel="stylesheet" href="/assets/css/perfil.css">
+  <link rel="stylesheet" href="/assets/css/home.css">
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  >
+</head>
+
+<body>
+
+  <div class="perfil-container">
+
+    <img
+      src="/assets/img/logoavenidao.png"
+      class="logo-perfil"
+    >
+
+    <div class="card-perfil">
+
+      <div class="topo-perfil">
+
+        <div class="foto-perfil">
+          <i class="fa-solid fa-user"></i>
+        </div>
+
+        <div class="info-perfil">
+          <h2 id="nomeUsuario"></h2>
+          <p id="telefoneUsuario"></p>
+        </div>
+
+        <button class="btn-editar">
+          <i class="fa-solid fa-pen"></i>
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="acoes-perfil">
+
+      <button class="item-perfil" onclick="window.location.href='/pedidos'">
+        <i class="fa-solid fa-bag-shopping"></i>
+
+        <span>Meus pedidos</span>
+
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+  
+
+    </div>
+
+    <button class="btn-sair">
+      Sair da conta
+    </button>
+
+  </div>
+
+<footer class="menu-bottom">
+
+  <a href="/home" class="menu-item">
+    <img src="/assets/icons/home.png" data-tipo="home" class="icon" alt="Início">
+    <span>Início</span>
+  </a>
+
+  <a href="/pedidos" class="menu-item">
+    <div class="pedido-icon">
+      <img src="/assets/icons/pedidos.png" data-tipo="pedidos" class="icon" alt="Pedidos">
+      <span id="badgePedidos" class="badge-menu">0</span>
+    </div>
+    <span>Pedidos</span>
+  </a>
+
+  <a href="/perfil" class="menu-item active">
+    <img src="/assets/icons/perfil-vermelho.png" data-tipo="perfil" class="icon" alt="Perfil">
+    <span>Perfil</span>
+  </a>
+
+</footer>
+<script src="/assets/js/home.js"></script>
+  <script src="/assets/js/perfil.js"></script>
+
+</body>
+</html>
