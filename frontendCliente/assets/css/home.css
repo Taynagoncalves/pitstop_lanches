@@ -87,6 +87,20 @@ body {
   display: block;
 }
 
+.status-loja {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.status-loja .bolinha {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #0ecb3b;
+  flex-shrink: 0;
+}
 .status.aberto span {
   background: #009c2f;
 }
