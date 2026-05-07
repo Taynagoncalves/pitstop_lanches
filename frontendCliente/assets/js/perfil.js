@@ -17,5 +17,5 @@ document.querySelector(".btn-sair").addEventListener("click", () => {
 
   localStorage.removeItem("usuario");
 
-  window.location.href = "/";
+  window.location.href = "/login";
 });
