@@ -240,7 +240,7 @@ body {
 .opcao-pagamento {
   width: 100%;
   min-height: 58px;
-  background: #fff;
+  background: transparent;
   border: none;
   border-bottom: 1px solid #eee;
   padding: 10px 14px;

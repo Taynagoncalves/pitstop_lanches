@@ -373,7 +373,11 @@ body {
   gap: 16px;
   padding: 16px;
 }
-
+.pedido-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .pedido-cliente p {
   margin: 3px 0;
   font-size: 13px;
@@ -470,4 +474,35 @@ body {
 .pedido-card.concluido .badge-novo {
   background: #2563eb;
   color: #fff;
+}
+
+.btn-ver {
+  border: none;
+  background: #ff5b00;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-imprimir {
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: #ffdede;
+  color: #6d4aa2;
+  font-size: 18px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+.btn-imprimir:hover {
+  transform: scale(1.05);
 }

@@ -195,4 +195,6 @@ router.delete("/adicionais/:id", (req, res) => {
     res.json({ mensagem: "Adicional excluído com sucesso" });
   });
 });
+
+
 module.exports = router;

@@ -8,7 +8,11 @@ body {
   font-family: Arial, sans-serif;
   color: #111;
 }
-
+.btn-voltar {
+  position: relative;
+  z-index: 9999;
+  pointer-events: auto;
+}
 .app {
   max-width: 430px;
   min-height: 100vh;

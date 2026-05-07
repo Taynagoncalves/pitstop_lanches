@@ -275,3 +275,32 @@ button {
   color: #000 !important;
   text-decoration: none;
 }
+
+.detalhes-itens {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+}
+
+.item-pedido {
+  margin-top: 8px;
+}
+
+.item-pedido p {
+  margin: 0;
+  font-weight: bold;
+}
+
+.item-pedido small {
+  display: block;
+  color: #666;
+  font-size: 12px;
+}
+
+body.dark .detalhes-itens {
+  border-color: #2a2a2a;
+}
+
+body.dark .item-pedido small {
+  color: #aaa;
+}

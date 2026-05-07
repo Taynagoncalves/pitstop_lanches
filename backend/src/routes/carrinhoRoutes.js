@@ -466,24 +466,51 @@ router.put("/admin/pedido/:id/status", (req, res) => {
 });
 
 // PEDIDOS DO CLIENTE
-router.get("/cliente/pedidos/:usuario_id", (req, res) => {
+router.get("/cliente/pedidos/:usuario_id", async (req, res) => {
   const { usuario_id } = req.params;
 
-  const sql = `
-    SELECT *
-    FROM pedidos
-    WHERE usuario_id = ?
-    ORDER BY id DESC
-  `;
+  try {
+    const [pedidos] = await db.promise().query(
+      `
+      SELECT *
+      FROM pedidos
+      WHERE usuario_id = ?
+      ORDER BY id DESC
+      `,
+      [usuario_id]
+    );
 
-  db.query(sql, [usuario_id], (erro, pedidos) => {
-    if (erro) {
-      console.log("ERRO PEDIDOS CLIENTE:", erro);
-      return res.status(500).json({ erro: "Erro ao buscar pedidos" });
+    for (const pedido of pedidos) {
+      const [itens] = await db.promise().query(
+        `
+        SELECT 
+          pi.id,
+          pi.quantidade,
+          pi.observacao,
+          p.nome,
+          p.preco,
+          (
+            SELECT GROUP_CONCAT(CONCAT(a.nome, ' +', pia.quantidade) SEPARATOR ', ')
+            FROM pedido_item_adicionais pia
+            INNER JOIN adicionais a ON a.id = pia.adicional_id
+            WHERE pia.pedido_item_id = pi.id
+          ) AS adicionais
+        FROM pedido_itens pi
+        INNER JOIN produtos p ON p.id = pi.produto_id
+        WHERE pi.pedido_id = ?
+        `,
+        [pedido.id]
+      );
+
+      pedido.itens = itens;
     }
 
     res.json(pedidos);
-  });
+
+  } catch (erro) {
+    console.log("ERRO PEDIDOS CLIENTE:", erro);
+    res.status(500).json({ erro: "Erro ao buscar pedidos" });
+  }
 });
 
 // CLIENTE CONCLUIR PEDIDO

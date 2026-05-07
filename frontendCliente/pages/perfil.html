@@ -11,6 +11,7 @@
 
   <link rel="stylesheet" href="/assets/css/perfil.css">
   <link rel="stylesheet" href="/assets/css/home.css">
+  <link rel="stylesheet" href="/assets/css/tema.css">
 
   <link
     rel="stylesheet"
@@ -62,35 +63,36 @@
 
     </div>
 
-    <button class="btn-sair">
+    <button class="btn-sair"onclick="window.location.href='/login'">
       Sair da conta
     </button>
 
   </div>
 
-<footer class="menu-bottom">
+    <footer class="menu-bottom">
 
-  <a href="/home" class="menu-item">
-    <img src="/assets/icons/home.png" data-tipo="home" class="icon" alt="Início">
-    <span>Início</span>
-  </a>
+      <a href="/home" class="menu-item" data-menu="home">
+        <img class="icon" alt="Início">
+        <span>Início</span>
+      </a>
 
-  <a href="/pedidos" class="menu-item">
-    <div class="pedido-icon">
-      <img src="/assets/icons/pedidos.png" data-tipo="pedidos" class="icon" alt="Pedidos">
-      <span id="badgePedidos" class="badge-menu">0</span>
-    </div>
-    <span>Pedidos</span>
-  </a>
+      <a href="/pedidos" class="menu-item" data-menu="pedidos">
+        <div class="pedido-icon">
+          <img class="icon" alt="Pedidos">
+          <span id="badgePedidos" class="badge-menu">0</span>
+        </div>
+        <span>Pedidos</span>
+      </a>
 
-  <a href="/perfil" class="menu-item active">
-    <img src="/assets/icons/perfil-vermelho.png" data-tipo="perfil" class="icon" alt="Perfil">
-    <span>Perfil</span>
-  </a>
+      <a href="/perfil" class="menu-item active" data-menu="perfil">
+        <img class="icon" alt="Perfil">
+        <span>Perfil</span>
+      </a>
 
-</footer>
+    </footer>
 <script src="/assets/js/home.js"></script>
   <script src="/assets/js/perfil.js"></script>
+  <script src="../assets/js/tema.js"></script>
 
 </body>
 </html>

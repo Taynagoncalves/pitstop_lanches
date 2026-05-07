@@ -2,33 +2,79 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta 
+    name="viewport" 
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+  >
+
   <title>Avenidão Container</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
   <link rel="stylesheet" href="/assets/css/home.css">
+  <link rel="stylesheet" href="/assets/css/tema.css">
 </head>
+
 <body>
 
   <div class="app">
 
     <header class="topo">
-  <div class="top-icons">
-    
-    <a href="https://instagram.com/avenidaocontainer" target="_blank">
-      <img src="/assets/icons/instagram.png" class="icon-topo" alt="Instagram">
-    </a>
-        <div class="carrinho-area">
-          <img src="/assets/icons/carrinho.png" class="icon-topo" alt="Carrinho">
-          <span id="badgeCarrinho" class="badge">0</span>
+
+      <div class="top-icons">
+
+        <div class="top-esquerda">
+
+          <a 
+            href="https://instagram.com/avenidaocontainer" 
+            target="_blank" 
+            class="btn-instagram"
+          >
+            <img 
+              id="iconeInstagram" 
+              src="/assets/icons/instagram.png" 
+              class="icon-topo" 
+              alt="Instagram"
+            >
+          </a>
+
+          <button id="btnTema" class="btn-tema">
+            <img 
+              id="iconeTema" 
+              src="/assets/icons/modo-noturno.png" 
+              alt="Tema"
+            >
+          </button>
+
         </div>
+
+        <div class="top-direita">
+
+          <div class="carrinho-area" onclick="abrirModalCarrinho()">
+            <img 
+              id="iconeCarrinho" 
+              src="/assets/icons/carrinho.png" 
+              class="icon-topo" 
+              alt="Carrinho"
+            >
+
+            <span id="badgeCarrinho" class="badge">0</span>
+          </div>
+
+        </div>
+
       </div>
 
-      <img src="/assets/img/logoavenidao.png" class="logo" alt="Avenidão Container">
+      <img 
+        src="/assets/img/logoavenidao.png" 
+        class="logo" 
+        alt="Avenidão Container"
+      >
 
       <div id="statusLoja" class="status aberto">
         <span></span>
         <p>ABERTO</p>
       </div>
+
     </header>
 
     <nav id="categorias" class="categorias">
@@ -39,51 +85,56 @@
       <!-- produtos do banco -->
     </main>
 
-<footer class="menu-bottom">
+    <footer class="menu-bottom">
 
-  <a href="#" class="menu-item active">
-    <img src="/assets/icons/home-vermelho.png" data-tipo="home" class="icon" alt="Início">
-    <span>Início</span>
-  </a>
+      <a href="/home" class="menu-item active" data-menu="home">
+        <img class="icon" alt="Início">
+        <span>Início</span>
+      </a>
 
-  <a href="/pedidos" class="menu-item">
-    <div class="pedido-icon">
-      <img src="/assets/icons/pedidos.png" data-tipo="pedidos" class="icon" alt="Pedidos">
-      <span id="badgePedidos" class="badge-menu">0</span>
-    </div>
-    <span>Pedidos</span>
-  </a>
+      <a href="/pedidos" class="menu-item" data-menu="pedidos">
+        <div class="pedido-icon">
+          <img class="icon" alt="Pedidos">
+          <span id="badgePedidos" class="badge-menu">0</span>
+        </div>
+        <span>Pedidos</span>
+      </a>
 
-  <a href="/perfil" class="menu-item">
-    <img src="/assets/icons/perfil.png" data-tipo="perfil" class="icon" alt="Perfil">
-    <span>Perfil</span>
-  </a>
+      <a href="/perfil" class="menu-item" data-menu="perfil">
+        <img class="icon" alt="Perfil">
+        <span>Perfil</span>
+      </a>
 
-</footer>
+    </footer>
 
   </div>
+
   <div id="modalCarrinho" class="modal-carrinho">
-  <div class="modal-conteudo">
-    <div class="modal-topo">
-      <h3>Meu Carrinho</h3>
-      <button id="fecharCarrinho">×</button>
-    </div>
+    <div class="modal-conteudo">
 
-    <div id="itensCarrinhoModal" class="itens-carrinho-modal">
-      <!-- itens do banco -->
-    </div>
+      <div class="modal-topo">
+        <h3>Meu Carrinho</h3>
+        <button id="fecharCarrinho">×</button>
+      </div>
 
-    <div class="modal-total">
-      <span>Total:</span>
-      <strong id="totalCarrinhoModal">R$ 0,00</strong>
-    </div>
+      <div id="itensCarrinhoModal" class="itens-carrinho-modal">
+        <!-- itens do banco -->
+      </div>
 
-    <button id="btnFinalizarCarrinho" class="btn-finalizar-carrinho">
-      Finalizar Carrinho
-    </button>
+      <div class="modal-total">
+        <span>Total:</span>
+        <strong id="totalCarrinhoModal">R$ 0,00</strong>
+      </div>
+
+      <button id="btnFinalizarCarrinho" class="btn-finalizar-carrinho">
+        Finalizar Carrinho
+      </button>
+
+    </div>
   </div>
-</div>
 
   <script src="/assets/js/home.js"></script>
+  <script src="/assets/js/tema.js"></script>
+
 </body>
 </html>

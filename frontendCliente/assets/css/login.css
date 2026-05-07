@@ -322,3 +322,15 @@ body {
 input, select, textarea {
   font-size: 16px;
 }
+
+.btn-olho {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #888;
+  font-size: 16px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

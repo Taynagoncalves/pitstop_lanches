@@ -211,16 +211,121 @@ function renderizarPedidos(lista) {
             ${formatarMoeda(pedido.total)}
           </div>
 
-          ${botaoAcao}
+         <div class="pedido-acoes">
 
-          <button class="btn-imprimir">
-            🖨️
-          </button>
-        </div>
-      </div>
+  ${botaoAcao}
+
+  <button class="btn-ver" onclick="verDetalhesPedido(${pedido.id})">
+    Ver
+  </button>
+
+  <button class="btn-imprimir" onclick="imprimirPedido(${pedido.id})">
+    🖨️
+  </button>
+
+</div>
     `;
   });
 }
+
+async function verDetalhesPedido(id) {
+  try {
+    const resposta = await fetch(`/admin/pedidos/${id}/detalhes`);
+    const pedido = await resposta.json();
+
+    if (!resposta.ok) {
+      Swal.fire("Erro", pedido.erro || "Erro ao buscar pedido", "error");
+      return;
+    }
+
+    const itensHtml = pedido.itens.map((item) => `
+      <div style="margin-bottom:12px;">
+        <strong>${item.quantidade}x ${item.nome}</strong>
+
+        ${
+          item.adicionais
+            ? `<br><small><b>Adicionais:</b> ${item.adicionais}</small>`
+            : ""
+        }
+
+        ${
+          item.observacao
+            ? `<br><small><b>Obs:</b> ${item.observacao}</small>`
+            : ""
+        }
+      </div>
+    `).join("");
+
+    Swal.fire({
+      title: `Pedido #${pedido.id}`,
+      width: 600,
+      html: `
+        <div style="text-align:left;">
+          <p><b>Cliente:</b> ${pedido.nome_cliente}</p>
+          <p><b>Telefone:</b> ${pedido.telefone_cliente || "Não informado"}</p>
+          <p><b>Tipo:</b> ${pedido.tipo_entrega === "entrega" ? "Entrega" : "Retirada"}</p>
+
+          ${
+            pedido.tipo_entrega === "entrega"
+              ? `
+                <p><b>Endereço:</b> ${pedido.rua}, ${pedido.numero}</p>
+                <p><b>Bairro:</b> ${pedido.bairro}</p>
+                <p><b>Complemento:</b> ${pedido.complemento || "Não informado"}</p>
+                <p><b>Taxa entrega:</b> R$ ${Number(pedido.taxa_entrega || 0).toFixed(2).replace(".", ",")}</p>
+              `
+              : ""
+          }
+
+          <hr>
+
+          <p>
+  <b>Pagamento:</b>
+  ${pedido.forma_pagamento_detalhe || pedido.tipo_pagamento}
+</p>
+
+${
+  pedido.precisa_troco == 1
+    ? `
+      <p>
+        <b>Precisa de troco:</b> Sim
+      </p>
+
+      <p>
+        <b>Troco para:</b>
+        R$ ${Number(pedido.troco_para || 0)
+          .toFixed(2)
+          .replace(".", ",")}
+      </p>
+    `
+    : `
+      <p>
+        <b>Precisa de troco:</b> Não
+      </p>
+    `
+}
+
+<p>
+  <b>Total:</b>
+  R$ ${Number(pedido.total)
+    .toFixed(2)
+    .replace(".", ",")}
+</p>
+          <hr>
+
+          <h3>Itens do pedido</h3>
+          ${itensHtml}
+        </div>
+      `,
+      confirmButtonText: "Fechar",
+      confirmButtonColor: "#ff5b00"
+    });
+
+  } catch (erro) {
+    console.log(erro);
+    Swal.fire("Erro", "Erro de conexão", "error");
+  }
+}
+
 async function alterarStatusPedido(id, status) {
   const resposta = await fetch(`/admin/pedido/${id}/status`, {
     method: "PUT",
@@ -258,6 +363,9 @@ async function carregarResumoDashboard() {
   totalPagoHoje.textContent = formatarMoeda(dados.totalPagoHoje || 0);
   totalClientes.textContent = dados.totalClientes || 0;
 }
+
+
+window.verDetalhesPedido = verDetalhesPedido;
 
 async function iniciarTela() {
   await carregarStatusLoja();

@@ -7,6 +7,7 @@
   <title>Pedidos</title>
   <link rel="stylesheet" href="/assets/css/home.css">
   <link rel="stylesheet" href="/assets/css/pedidos.css">
+  <link rel="stylesheet" href="/assets/css/tema.css">
 </head>
 <body>
 
@@ -24,33 +25,33 @@
 
   <main id="listaPedidos"></main>
 
-  <!-- MENU IGUAL HOME -->
-  <footer class="menu-bottom">
 
-    <a href="/home" class="menu-item">
-      <img src="/assets/icons/home.png" class="icon">
-      <span>Início</span>
-    </a>
+    <footer class="menu-bottom">
 
-    
-    <a href="/pedidos" class="menu-item active">
-      <div class="pedido-icon">
-        <img src="/assets/icons/pedidos-vermelho.png" data-tipo="pedidos" class="icon" alt="Pedidos">
-        <span id="badgePedidos" class="badge-menu">0</span>
-      </div>
-      <span>Pedidos</span>
-    </a>
+      <a href="/home" class="menu-item" data-menu="home">
+        <img class="icon" alt="Início">
+        <span>Início</span>
+      </a>
 
-    <a href="/perfil" class="menu-item">
-      <img src="/assets/icons/perfil.png" class="icon">
-      <span>Perfil</span>
-    </a>
+      <a href="/pedidos" class="menu-item active" data-menu="pedidos">
+        <div class="pedido-icon">
+          <img class="icon" alt="Pedidos">
+          <span id="badgePedidos" class="badge-menu">0</span>
+        </div>
+        <span>Pedidos</span>
+      </a>
 
-  </footer>
+      <a href="/perfil" class="menu-item" data-menu="perfil">
+        <img class="icon" alt="Perfil">
+        <span>Perfil</span>
+      </a>
+
+    </footer>
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="/assets/js/pedidos.js"></script>
 <script src="/assets/js/home.js"></script>
+<script src="../assets/js/tema.js"></script>
 </body>
 </html>

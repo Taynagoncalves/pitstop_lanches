@@ -72,134 +72,171 @@ async function carregarPedidos() {
         : ["Recebido", "Em preparo", "Pronto"];
 
       const textoTipo = ehEntrega ? "Entrega" : "Retirada";
+
       const formaPagamento =
         pedido.forma_pagamento_detalhe || pedido.tipo_pagamento || "Pagamento";
 
-       const mostrarBotao =
-       pedido.status === "preparo" ||
-       pedido.status === "pronto";
+      const mostrarBotao =
+        pedido.status === "preparo" ||
+        pedido.status === "pronto";
 
-    let aviso = "";
+      let aviso = "";
 
-if (pedido.status === "novo") {
-  aviso = `
-    <div class="aviso-status">
-      <strong>!</strong>
-      <p>
-        Esperando a confirmação do Avenidão...
-      </p>
-    </div>
-  `;
-}
+      if (pedido.status === "novo") {
+        aviso = `
+          <div class="aviso-status">
+            <strong>!</strong>
+            <p>
+              Esperando a confirmação do Avenidão...
+            </p>
+          </div>
+        `;
+      }
 
-if (pedido.status === "preparo") {
-  if (pedido.tipo_entrega === "entrega") {
-    aviso = `
-      <div class="aviso-status">
-        <strong>!</strong>
-        <p>
-          Nem sempre conseguimos atualizar o status do pedido para <b>"SAIU PARA ENTREGA"</b>.<br>
-          Por favor, aguarde o tempo estimado para entrega.
-        </p>
-      </div>
-    `;
-  } else {
-    aviso = `
-      <div class="aviso-status">
-        <strong>!</strong>
-        <p>
-          Nem sempre conseguimos atualizar o status do pedido para <b>"PRONTO"</b>.<br>
-          Por favor, aguarde o tempo estimado e dirija-se até a loja.
-        </p>
-      </div>
-    `;
-  }
-}
+      if (pedido.status === "preparo") {
+        if (pedido.tipo_entrega === "entrega") {
+          aviso = `
+            <div class="aviso-status">
+              <strong>!</strong>
+              <p>
+                Nem sempre conseguimos atualizar o status do pedido para <b>"SAIU PARA ENTREGA"</b>.<br>
+                Por favor, aguarde o tempo estimado para entrega.
+              </p>
+            </div>
+          `;
+        } else {
+          aviso = `
+            <div class="aviso-status">
+              <strong>!</strong>
+              <p>
+                Nem sempre conseguimos atualizar o status do pedido para <b>"PRONTO"</b>.<br>
+                Por favor, aguarde o tempo estimado e dirija-se até a loja.
+              </p>
+            </div>
+          `;
+        }
+      }
 
-if (pedido.status === "entrega") {
-  aviso = `
-    <div class="aviso-status">
-      <strong>!</strong>
-      <p>
-        Seu pedido saiu para entrega!
-      </p>
-    </div>
-  `;
-}
+      if (pedido.status === "entrega") {
+        aviso = `
+          <div class="aviso-status">
+            <strong>!</strong>
+            <p>
+              Seu pedido saiu para entrega!
+            </p>
+          </div>
+        `;
+      }
 
-if (pedido.status === "pronto") {
-  aviso = `
-    <div class="aviso-status">
-      <strong>!</strong>
-      <p>
-        Seu pedido está pronto para retirada!
-      </p>
-    </div>
-  `;
-}
+      if (pedido.status === "pronto") {
+        aviso = `
+          <div class="aviso-status">
+            <strong>!</strong>
+            <p>
+              Seu pedido está pronto para retirada!
+            </p>
+          </div>
+        `;
+      }
+
+      const itensPedido = `
+        <div class="detalhes-itens">
+          <strong class="titulo-itens">Itens do pedido:</strong>
+
+          ${
+            pedido.itens && pedido.itens.length > 0
+              ? pedido.itens.map((item) => `
+                  <div class="item-pedido">
+                    <p>${item.quantidade}x ${item.nome}</p>
+
+                    ${
+                      item.adicionais
+                        ? `<small>Adicionais: ${item.adicionais}</small>`
+                        : ""
+                    }
+
+                    ${
+                      item.observacao
+                        ? `<small>Obs: ${item.observacao}</small>`
+                        : ""
+                    }
+                  </div>
+                `).join("")
+              : `<small>Itens não encontrados.</small>`
+          }
+        </div>
+      `;
 
       listaPedidos.innerHTML += `
         <div class="card-pedido">
           <h3>Pedido #${pedido.id}</h3>
 
           <p class="tipo-pedido">${textoTipo}</p>
-
-          <div class="status-bar">
-            <div class="${etapa >= 1 ? "ativo" : ""}"></div>
-            <div class="${etapa >= 2 ? "ativo" : ""}"></div>
-            <div class="${etapa >= 3 ? "ativo" : ""}"></div>
-          </div>
-
-          <div class="status-texto">
-            <span>${textoEtapas[0]}</span>
-            <span>${textoEtapas[1]}</span>
-            <span>${textoEtapas[2]}</span>
-          </div>
-
-          <div class="info-pagamento">
-  <span>Forma de pagamento: ${formatarPagamento(formaPagamento)}</span>
-
-  ${
-    Number(pedido.taxa_entrega || 0) > 0
-      ? `<small>Taxa de entrega: ${formatarMoeda(pedido.taxa_entrega)}</small>`
-      : ""
-  }
-
-  <strong>Total: ${formatarMoeda(pedido.total)}</strong>
-</div>
-
-         ${
-  mostrarBotao
+${
+  modo === "ativos"
     ? `
-      <div class="acoes-pedido">
+      <div class="status-bar">
+        <div class="${etapa >= 1 ? "ativo" : ""}"></div>
+        <div class="${etapa >= 2 ? "ativo" : ""}"></div>
+        <div class="${etapa >= 3 ? "ativo" : ""}"></div>
+      </div>
 
-        <button class="btn-whatsapp" onclick="falarComLoja()">
-          Falar com a Loja
-        </button>
-
-        ${
-          pedido.tipo_entrega === "retirar"
-            ? `
-              <button class="btn-localizacao" onclick="abrirLocalizacaoLoja()">
-                Localização
-              </button>
-            `
-            : ""
-        }
-
-        <button class="btn-concluir" onclick="concluirPedidoCliente(${pedido.id})">
-          Concluir pedido
-        </button>
-
+      <div class="status-texto">
+        <span>${textoEtapas[0]}</span>
+        <span>${textoEtapas[1]}</span>
+        <span>${textoEtapas[2]}</span>
       </div>
     `
     : ""
 }
 
-${aviso}
+          <div class="info-pagamento">
+            <span>Forma de pagamento: ${formatarPagamento(formaPagamento)}</span>
+
+            ${
+              Number(pedido.taxa_entrega || 0) > 0
+                ? `<small>Taxa de entrega: ${formatarMoeda(pedido.taxa_entrega)}</small>`
+                : ""
+            }
+
+            <strong>Total: ${formatarMoeda(pedido.total)}</strong>
+
+            ${itensPedido}
+          </div>
+
+          ${
+            mostrarBotao
+              ? `
+                <div class="acoes-pedido">
+
+                  <button class="btn-whatsapp" onclick="falarComLoja()">
+                    Falar com a Loja
+                  </button>
+
+                  ${
+                    pedido.tipo_entrega === "retirar"
+                      ? `
+                        <button class="btn-localizacao" onclick="abrirLocalizacaoLoja()">
+                          Localização
+                        </button>
+                      `
+                      : ""
+                  }
+
+                  <button class="btn-concluir" onclick="concluirPedidoCliente(${pedido.id})">
+                    Concluir pedido
+                  </button>
+
+                </div>
+              `
+              : ""
+          }
+
+          ${aviso}
         </div>
       `;
     });
+
   } catch (erro) {
     console.error(erro);
     listaPedidos.innerHTML = `<p class="msg-vazia">Erro de conexão.</p>`;

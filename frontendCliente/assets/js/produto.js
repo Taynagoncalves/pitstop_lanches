@@ -245,6 +245,8 @@ async function atualizarBadgeCarrinho() {
 function voltar() {
   window.location.href = "/home";
 }
+
+window.voltar = voltar;
 // 🔥 INICIAR
 carregarProduto();
 atualizarBadgeCarrinho();

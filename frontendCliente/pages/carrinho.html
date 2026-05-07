@@ -6,6 +6,7 @@
   <title>Carrinho</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <link rel="stylesheet" href="/assets/css/carrinho.css">
+  <link rel="stylesheet" href="/assets/css/tema.css">
 </head>
 <body>
 
@@ -107,31 +108,32 @@
 
   </main>
 
-  <footer class="menu-bottom">
+    <footer class="menu-bottom">
 
-    <a href="/home" class="menu-item active">
-      <img src="/assets/icons/home-vermelho.png" data-tipo="home" class="icon" alt="Início">
-      <span>Início</span>
-    </a>
+      <a href="/home" class="menu-item active" data-menu="home">
+        <img class="icon" alt="Início">
+        <span>Início</span>
+      </a>
 
-    <a href="/pedidos" class="menu-item">
-      <div class="pedido-icon">
-        <img src="/assets/icons/pedidos.png" data-tipo="pedidos" class="icon" alt="Pedidos">
-        <span id="badgePedidos" class="badge-menu">0</span>
-      </div>
-      <span>Pedidos</span>
-    </a>
+      <a href="/pedidos" class="menu-item" data-menu="pedidos">
+        <div class="pedido-icon">
+          <img class="icon" alt="Pedidos">
+          <span id="badgePedidos" class="badge-menu">0</span>
+        </div>
+        <span>Pedidos</span>
+      </a>
 
-    <a href="/perfil" class="menu-item">
-      <img src="/assets/icons/perfil.png" data-tipo="perfil" class="icon" alt="Perfil">
-      <span>Perfil</span>
-    </a>
+      <a href="/perfil" class="menu-item" data-menu="perfil">
+        <img class="icon" alt="Perfil">
+        <span>Perfil</span>
+      </a>
 
-  </footer>
+    </footer>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="/assets/js/carrinho.js"></script>
+<script src="/assets/js/tema.js"></script>
 </body>
 </html>

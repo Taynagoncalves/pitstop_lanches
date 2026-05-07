@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>Cadastro</title>
   <link rel="stylesheet" href="../assets/css/login.css">
+  <link rel="stylesheet" href="../assets/css/tema.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
@@ -39,18 +40,51 @@
       </div>
       <p class="erro-msg">Telefone Obrigatório</p>
 
-      <div class="input-group">
-        <i class="fa-solid fa-lock"></i>
-        <input type="password" placeholder="Senha">
-        <i class="fa-solid fa-eye toggle-password"></i>
-      </div>
-      <p class="erro-msg">Senha Obrigatória</p>
+ <div class="input-group">
 
-      <div class="input-group">
-        <i class="fa-solid fa-lock"></i>
-        <input type="password" placeholder="Confirmar Senha">
-      </div>
-      <p class="erro-msg">Confirmação de senha obrigatória</p>
+  <i class="fa-solid fa-lock"></i>
+
+  <input
+    type="password"
+    id="senha"
+    placeholder="Senha"
+  >
+
+  <button
+    type="button"
+    class="btn-olho"
+    onclick="toggleSenha('senha', this)"
+  >
+    <i class="fa-solid fa-eye"></i>
+  </button>
+
+</div>
+
+<p class="erro-msg">Senha Obrigatória</p>
+
+<div class="input-group">
+
+  <i class="fa-solid fa-lock"></i>
+
+  <input
+    type="password"
+    id="confirmarSenha"
+    placeholder="Confirmar Senha"
+  >
+
+  <button
+    type="button"
+    class="btn-olho"
+    onclick="toggleSenha('confirmarSenha', this)"
+  >
+    <i class="fa-solid fa-eye"></i>
+  </button>
+
+</div>
+
+<p class="erro-msg">
+  Confirmação de senha obrigatória
+</p>
 
       <!-- TERMOS -->
       <div class="terms-box">
@@ -119,5 +153,6 @@
 </div>
  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="../assets/js/cadastro.js"></script>
+<script src="../assets/js/tema.js"></script>
 </body>
 </html>

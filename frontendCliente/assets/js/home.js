@@ -251,7 +251,16 @@ async function atualizarBadgePedidos() {
 
   badgePedidos.textContent = dados.total || 0;
 }
+const modalCarrinho =
+  document.getElementById("modalCarrinho");
 
+modalCarrinho.addEventListener("click", (e) => {
+
+  if (e.target === modalCarrinho) {
+    modalCarrinho.classList.remove("aberto");
+  }
+
+});
 // INICIAR TELA
 async function iniciar() {
   configurarMenuInferior();
