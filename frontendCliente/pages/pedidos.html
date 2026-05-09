@@ -1,12 +1,31 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <script>
-  if (localStorage.getItem("tema") === "dark") {
-    document.documentElement.classList.add("dark");
-  }
+
+
+<script>
+  (function () {
+    const tema = localStorage.getItem("tema") === "dark" ? "dark" : "light";
+
+    document.documentElement.className = tema + " theme-loading";
+    document.documentElement.style.backgroundColor = tema === "dark" ? "#000" : "#fff";
+
+    document.write(`
+      <style>
+        html, body {
+          margin: 0;
+          padding: 0;
+          background: ${tema === "dark" ? "#000" : "#fff"} !important;
+        }
+
+        html.theme-loading body {
+          visibility: hidden !important;
+        }
+      </style>
+    `);
+  })();
 </script>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Pedidos</title>

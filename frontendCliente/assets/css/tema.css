@@ -1,9 +1,23 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 html.dark,
 html.dark body,
 body.dark {
-  background: #000 !important;
-  color: #fff !important;
+  background-color: #000 !important;
+  color: #fff;
 }
+
+html.light,
+html.light body,
+body.light {
+  background-color: #fff;
+  color: #111;
+}
+
 .top-icons {
   display: flex;
   justify-content: space-between;
@@ -957,4 +971,20 @@ body.dark .swal2-icon.swal2-question {
 body.dark .swal2-icon.swal2-warning {
   border-color: #ffb300 !important;
   color: #ffb300 !important;
+}
+
+
+html.dark,
+html.dark body,
+body.dark {
+  background-color: #000 !important;
+}
+
+html.dark .app,
+body.dark .app {
+  background-color: #000 !important;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
 }

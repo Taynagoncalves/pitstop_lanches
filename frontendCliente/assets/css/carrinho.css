@@ -1,10 +1,11 @@
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #fff;
+  background-color: #fff;
   font-family: Arial, sans-serif;
   color: #111;
 }
@@ -13,7 +14,7 @@ body {
   max-width: 390px;
   min-height: 100vh;
   margin: 0 auto;
-  background: #fff;
+  background-color: #fff;
   padding-bottom: 68px;
   position: relative;
 }
@@ -50,7 +51,7 @@ body {
 }
 
 .card-dados {
-  background: #fff;
+  background-color: #fff;
   border-radius: 8px;
   padding: 14px 16px 18px;
   box-shadow: 4px 4px 7px rgba(0,0,0,0.35);
@@ -67,7 +68,7 @@ body {
 .tipo-entrega button {
   width: 88px;
   height: 30px;
-  background: #fff;
+  background-color: #fff;
   border: 1px solid #aaa;
   font-size: 14px;
   cursor: pointer;
@@ -97,7 +98,7 @@ body {
   align-items: center;
   padding: 0 7px;
   margin-bottom: 8px;
-  background: #fff;
+  background-color: #fff;
 }
 
 .campo span {
@@ -144,7 +145,7 @@ body {
 
 .item-carrinho {
   min-height: 90px;
-  background: #fff;
+  background-color: #fff;
   border-radius: 7px;
   box-shadow: 2px 3px 7px rgba(0,0,0,0.23);
   display: grid;
@@ -171,7 +172,7 @@ body {
 .controle-qtd {
   width: 66px;
   height: 30px;
-  background: #fff;
+  background-color: #fff;
   border-radius: 8px;
   box-shadow: 2px 4px 6px rgba(0,0,0,0.25);
   display: flex;
@@ -222,7 +223,7 @@ body {
 
 .pagamento {
   margin-top: 18px;
-  background: #fff;
+  background-color: #fff;
   border-radius: 12px;
   box-shadow: 2px 3px 8px rgba(0,0,0,0.22);
   overflow: hidden;
@@ -290,7 +291,7 @@ body {
   max-width: 390px;
   width: 100%;
   height: 58px;
-  background: #fff;
+  background-color: #fff;
   border-top: 1px solid #ddd;
   display: flex;
   justify-content: space-around;
@@ -380,7 +381,7 @@ body {
 }
 
 .resumo-entrega {
-  background: #fff;
+  background-color: #fff;
   margin-top: 14px;
   padding: 12px;
   border-radius: 10px;
@@ -398,7 +399,7 @@ body {
   color: #3b2600;
 }
 .resumo-total {
-  background: #fff;
+  background-color: #fff;
   padding: 15px;
   border-radius: 12px;
   margin-top: 15px;

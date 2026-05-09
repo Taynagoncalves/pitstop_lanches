@@ -2,19 +2,21 @@ const btnTema = document.getElementById("btnTema");
 const iconeTema = document.getElementById("iconeTema");
 const iconeInstagram = document.getElementById("iconeInstagram");
 const iconeCarrinho = document.getElementById("iconeCarrinho");
-const darkInicial = localStorage.getItem("tema") === "dark";
 
-document.documentElement.classList.toggle("dark", darkInicial);
-
-document.addEventListener("DOMContentLoaded", () => {
-  document.body.classList.toggle("dark", darkInicial);
-});
+function temaEstaDark() {
+  return localStorage.getItem("tema") === "dark";
+}
 
 function aplicarTema() {
-  const dark = localStorage.getItem("tema") === "dark";
+  const dark = temaEstaDark();
 
-  document.body.classList.toggle("dark", dark);
   document.documentElement.classList.toggle("dark", dark);
+  document.documentElement.classList.toggle("light", !dark);
+
+  if (document.body) {
+    document.body.classList.toggle("dark", dark);
+    document.body.classList.toggle("light", !dark);
+  }
 
   if (iconeTema) {
     iconeTema.src = dark
@@ -38,7 +40,7 @@ function aplicarTema() {
 }
 
 function atualizarIconesMenu() {
-  const dark = localStorage.getItem("tema") === "dark";
+  const dark = temaEstaDark();
 
   document.querySelectorAll(".menu-item").forEach((item) => {
     const tipo = item.dataset.menu;
@@ -59,10 +61,30 @@ function atualizarIconesMenu() {
   });
 }
 
+window.navegarComTema = function (url) {
+  window.location.href = url;
+};
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("a");
+
+  if (!link) return;
+
+  const href = link.getAttribute("href");
+
+  if (!href || href.startsWith("#") || href.startsWith("http")) return;
+
+  e.preventDefault();
+  window.navegarComTema(href);
+});
+
 btnTema?.addEventListener("click", () => {
-  const darkAtual = localStorage.getItem("tema") === "dark";
-  localStorage.setItem("tema", darkAtual ? "light" : "dark");
+  localStorage.setItem("tema", temaEstaDark() ? "light" : "dark");
   aplicarTema();
 });
 
+
+
 aplicarTema();
+
+document.documentElement.classList.remove("theme-loading");

@@ -1,7 +1,7 @@
 const express = require("express");
 const path = require("path");
 const app = express();
-
+const session = require("express-session");
 const authRoutes = require("./backend/src/routes/authRoutes");
 const categoriasRoutes = require("./backend/src/routes/categoriasRoutes");
 const produtosRoutes = require("./backend/src/routes/produtosRoutes");
@@ -14,6 +14,16 @@ const pedidosRoutes = require("./backend/src/routes/pedidosRoutes");
 // MIDDLEWARES
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+app.use(session({
+  secret: "avenidao_admin_seguro_2026",
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    maxAge: 1000 * 60 * 60 * 8
+  }
+}));
 
 // UPLOADS
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -54,6 +64,13 @@ app.get("/perfil", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendCliente/pages/perfil.html"));
 });
 
+function protegerAdmin(req, res, next) {
+  if (req.session && req.session.adminLogado) {
+    return next();
+  }
+
+  return res.redirect("/admin");
+}
 // FRONTEND ADMIN
 app.use(
   "/admin/assets",
@@ -64,32 +81,37 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/login.html"));
 });
 
-app.get("/admin/index", (req, res) => {
+app.get("/admin/index", protegerAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/index.html"));
 });
 
-app.get("/admin/cardapio", (req, res) => {
+app.get("/admin/cardapio", protegerAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/cardapio.html"));
 });
 
-app.get("/admin/novo-produto", (req, res) => {
+app.get("/admin/novo-produto", protegerAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/novo-produto.html"));
 });
 
-app.get("/admin/editar-produto", (req, res) => {
+app.get("/admin/editar-produto", protegerAdmin,  (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/editar-produto.html"));
 });
 
-app.get("/admin/categorias", (req, res) => {
+app.get("/admin/categorias", protegerAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/categorias.html"));
 });
 
-app.get("/admin/adicionais", (req, res) => {
+app.get("/admin/adicionais", protegerAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/adicionais.html"));
 });
 
-app.get("/admin/area-entrega", (req, res) => {
+app.get("/admin/area-entrega", protegerAdmin,  (req, res) => {
   res.sendFile(path.join(__dirname, "frontendAdmin/pages/area-entrega.html"));
+});
+app.get("/admin/logout", (req, res) => {
+  req.session.destroy(() => {
+    res.redirect("/admin");
+  });
 });
 
 // SERVIDOR

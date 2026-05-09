@@ -148,7 +148,7 @@ function configurarMenuInferior() {
   });
 }
 function abrirProduto(id) {
-  window.location.href = `/produto?id=${id}`;
+  window.navegarComTema(`/produto?id=${id}`);
 }
 
 async function abrirModalCarrinho() {
@@ -261,6 +261,8 @@ modalCarrinho.addEventListener("click", (e) => {
   }
 
 });
+
+
 // INICIAR TELA
 async function iniciar() {
   configurarMenuInferior();
