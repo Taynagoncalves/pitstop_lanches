@@ -988,3 +988,67 @@ body.dark .app {
 * {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* FORÇA O TEMA CLARO A LIMPAR O DARK */
+html.light,
+html.light body,
+body.light {
+  background: #fff !important;
+  color: #111 !important;
+}
+
+html.light .app,
+body.light .app,
+html.light .topo,
+body.light .topo,
+html.light .categorias,
+body.light .categorias,
+html.light #statusLoja,
+body.light #statusLoja,
+html.light .lista-produtos,
+body.light .lista-produtos,
+html.light .menu-bottom,
+body.light .menu-bottom {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: #ddd !important;
+}
+
+html.light .menu-item span,
+body.light .menu-item span {
+  color: #111 !important;
+}
+
+html.light .menu-item.active span,
+body.light .menu-item.active span {
+  color: #d00000 !important;
+}
+
+html.light .btn-instagram,
+html.light .btn-tema,
+html.light .carrinho-area,
+body.light .btn-instagram,
+body.light .btn-tema,
+body.light .carrinho-area {
+  background: #fff !important;
+}
+
+html.light .card-produto,
+body.light .card-produto {
+  background: #fff !important;
+  color: #111 !important;
+  border-color: transparent !important;
+}
+
+/* AVISO STATUS - DARK */
+body.dark .aviso-status {
+  background: linear-gradient(
+    180deg,
+    #1d1d1f,
+    #121214
+  ) !important;
+
+  border: 1px solid #ff5b00 !important;
+  color: #c29f88 !important;
+  box-shadow: 0 0 10px rgba(255, 91, 0, 0.15);
+}

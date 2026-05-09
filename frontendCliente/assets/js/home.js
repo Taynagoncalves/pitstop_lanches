@@ -265,7 +265,7 @@ modalCarrinho.addEventListener("click", (e) => {
 
 // INICIAR TELA
 async function iniciar() {
-  configurarMenuInferior();
+
 
   await carregarCategorias();
   await carregarProdutos();

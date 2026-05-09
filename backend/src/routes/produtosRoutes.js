@@ -104,43 +104,110 @@ router.get("/produtos/:id", (req, res) => {
   });
 });
 // EDITAR PRODUTO
-router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
-  const { id } = req.params;
-  const { nome, descricao, preco, categoria_id } = req.body;
+router.put(
+  "/produtos/:id",
+  upload.single("imagem"),
+  (req, res) => {
 
-  let sql;
-  let valores;
+    const {
+      nome,
+      descricao,
+      preco,
+      categoria_id
+    } = req.body;
 
-  if (req.file) {
-    const imagem = `/uploads/${req.file.filename}`;
+    const id = req.params.id;
 
-    sql = `
-      UPDATE produtos 
-      SET nome = ?, descricao = ?, preco = ?, categoria_id = ?, imagem = ?
-      WHERE id = ?
-    `;
+    // PEGA NOVA IMAGEM
+    let imagem = null;
 
-    valores = [nome, descricao, preco, categoria_id, imagem, id];
-  } else {
-    sql = `
-      UPDATE produtos 
-      SET nome = ?, descricao = ?, preco = ?, categoria_id = ?
-      WHERE id = ?
-    `;
-
-    valores = [nome, descricao, preco, categoria_id, id];
-  }
-
-  db.query(sql, valores, (erro) => {
-    if (erro) {
-      console.log(erro);
-      return res.status(500).json({ erro: "Erro ao editar produto" });
+    if (req.file) {
+      imagem =
+        "/uploads/" + req.file.filename;
     }
 
-    res.json({ mensagem: "Produto editado com sucesso" });
-  });
-});
+    // SE TROCOU IMAGEM
+    if (imagem) {
 
+      const sql = `
+        UPDATE produtos
+        SET
+          nome = ?,
+          descricao = ?,
+          preco = ?,
+          categoria_id = ?,
+          imagem = ?
+        WHERE id = ?
+      `;
+
+      db.query(
+        sql,
+        [
+          nome,
+          descricao,
+          preco,
+          categoria_id,
+          imagem,
+          id
+        ],
+        (err) => {
+
+          if (err) {
+            console.log(err);
+
+            return res.status(500).json({
+              erro:
+                "Erro ao atualizar produto"
+            });
+          }
+
+          res.json({
+            sucesso: true
+          });
+        }
+      );
+
+    } else {
+
+      // SEM TROCAR IMAGEM
+      const sql = `
+        UPDATE produtos
+        SET
+          nome = ?,
+          descricao = ?,
+          preco = ?,
+          categoria_id = ?
+        WHERE id = ?
+      `;
+
+      db.query(
+        sql,
+        [
+          nome,
+          descricao,
+          preco,
+          categoria_id,
+          id
+        ],
+        (err) => {
+
+          if (err) {
+            console.log(err);
+
+            return res.status(500).json({
+              erro:
+                "Erro ao atualizar produto"
+            });
+          }
+
+          res.json({
+            sucesso: true
+          });
+        }
+      );
+    }
+  }
+);
 // ATIVAR / DESATIVAR PRODUTO
 router.put("/produtos/:id/status", (req, res) => {
   const { id } = req.params;

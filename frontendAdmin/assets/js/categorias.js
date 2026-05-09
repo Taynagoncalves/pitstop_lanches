@@ -10,7 +10,8 @@ async function carregarGruposAdicionais() {
   const resposta = await fetch("/grupos-adicionais");
   const grupos = await resposta.json();
 
-  selectGrupoAdicional.innerHTML = '<option value="">Selecione o grupo</option>';
+  selectGrupoAdicional.innerHTML =
+    '<option value="">Selecione o grupo</option>';
 
   grupos.forEach((grupo) => {
     const option = document.createElement("option");
@@ -29,23 +30,49 @@ async function carregarCategorias() {
 
   categorias.forEach((cat) => {
     lista.innerHTML += `
-      <div class="item-categoria ${cat.ativo === 0 ? "categoria-inativa" : ""}">
+      <div class="item-categoria ${
+        cat.ativo === 0 ? "categoria-inativa" : ""
+      }">
+
         <span>${cat.nome}</span>
-        <span>${cat.contem_adicionais ? "Sim" : "Não"}</span>
+
+        <span>
+          ${
+            cat.contem_adicionais
+              ? '<span class="badge badge-sim">Sim</span>'
+              : '<span class="badge badge-nao">Não</span>'
+          }
+        </span>
+
         <span>${cat.grupo_nome || "-"}</span>
 
         <div class="acoes">
-          <button class="btn-visibilidade ${cat.ativo ? "visivel" : "oculto"}" onclick="alterarStatusCategoria(${cat.id}, ${cat.ativo})">
-            ${cat.ativo ? "👁" : "🚫"}
+
+          <button
+            class="btn-acao btn-status ${
+              cat.ativo ? "ativo" : "inativo"
+            }"
+            onclick="alterarStatusCategoria(${cat.id}, ${cat.ativo})"
+          >
+            <i class="fa-solid ${
+              cat.ativo ? "fa-eye" : "fa-eye-slash"
+            }"></i>
           </button>
 
-          <button class="btn-editar" onclick="editarCategoria(${cat.id})">
-            ✏️
+          <button
+            class="btn-acao btn-editar"
+            onclick="editarCategoria(${cat.id})"
+          >
+            <i class="fa-solid fa-pen"></i>
           </button>
 
-          <button class="btn-excluir" onclick="excluirCategoria(${cat.id})">
-            🗑
+          <button
+            class="btn-acao btn-excluir"
+            onclick="excluirCategoria(${cat.id})"
+          >
+            <i class="fa-solid fa-trash"></i>
           </button>
+
         </div>
       </div>
     `;
@@ -55,16 +82,32 @@ async function carregarCategorias() {
 // CRIAR CATEGORIA
 btn.addEventListener("click", async () => {
   const nome = document.getElementById("nomeCategoria").value.trim();
-  const contemAdicionais = selectTemAdicional.value === "sim";
-  const grupoAdicionalId = selectGrupoAdicional.value;
+
+  const contemAdicionais =
+    selectTemAdicional.value === "sim";
+
+  const grupoAdicionalId =
+    selectGrupoAdicional.value;
 
   if (!nome) {
-    alert("Digite o nome da categoria");
+    Swal.fire({
+      icon: "warning",
+      title: "Campo obrigatório",
+      text: "Digite o nome da categoria.",
+      confirmButtonColor: "#ff6a00"
+    });
+
     return;
   }
 
   if (contemAdicionais && !grupoAdicionalId) {
-    alert("Selecione um grupo de adicionais");
+    Swal.fire({
+      icon: "warning",
+      title: "Grupo obrigatório",
+      text: "Selecione um grupo de adicionais.",
+      confirmButtonColor: "#ff6a00"
+    });
+
     return;
   }
 
@@ -73,121 +116,323 @@ btn.addEventListener("click", async () => {
     headers: {
       "Content-Type": "application/json"
     },
+
     body: JSON.stringify({
       nome,
       contem_adicionais: contemAdicionais ? 1 : 0,
-      grupo_adicional_id: contemAdicionais ? grupoAdicionalId : null
+      grupo_adicional_id:
+        contemAdicionais
+          ? grupoAdicionalId
+          : null
     })
   });
 
   if (resposta.ok) {
     document.getElementById("nomeCategoria").value = "";
+
     selectTemAdicional.value = "nao";
+
     selectGrupoAdicional.value = "";
 
     await carregarCategorias();
+
+    Swal.fire({
+      icon: "success",
+      title: "Categoria criada!",
+      showConfirmButton: false,
+      timer: 1400
+    });
+
   } else {
     const erro = await resposta.json();
-    alert(erro.erro || "Erro ao criar categoria");
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: erro.erro || "Erro ao criar categoria.",
+      confirmButtonColor: "#ff6a00"
+    });
   }
 });
 
-// EDITAR CATEGORIA
+// EDITAR
 async function editarCategoria(id) {
-  const categoria = categorias.find((cat) => cat.id === id);
+  const categoria = categorias.find(
+    (cat) => cat.id === id
+  );
 
   if (!categoria) return;
 
-  const novoNome = prompt("Editar nome da categoria:", categoria.nome);
+  const gruposHTML = Array.from(
+    selectGrupoAdicional.options
+  )
+    .filter((option) => option.value)
+    .map(
+      (option) => `
+        <option
+          value="${option.value}"
 
-  if (!novoNome || !novoNome.trim()) {
-    return;
-  }
+          ${
+            Number(option.value) ===
+            Number(categoria.grupo_adicional_id)
+              ? "selected"
+              : ""
+          }
+        >
+          ${option.textContent}
+        </option>
+      `
+    )
+    .join("");
 
-  const contemAdicionais = confirm("Essa categoria contém adicionais?");
+  const { value: dados } = await Swal.fire({
+    title: "Editar categoria",
 
-  let grupoAdicionalId = null;
+    html: `
+      <input
+        id="swalNome"
+        class="swal2-input"
+        placeholder="Nome da categoria"
+        value="${categoria.nome}"
+      >
 
-  if (contemAdicionais) {
-    grupoAdicionalId = prompt(
-      "Digite o ID do grupo de adicionais:",
-      categoria.grupo_adicional_id || ""
-    );
+      <select
+        id="swalTemAdicional"
+        class="swal2-select"
+      >
+        <option
+          value="nao"
+          ${
+            !categoria.contem_adicionais
+              ? "selected"
+              : ""
+          }
+        >
+          Não contém adicionais
+        </option>
 
-    if (!grupoAdicionalId) {
-      alert("Informe o ID do grupo");
-      return;
+        <option
+          value="sim"
+          ${
+            categoria.contem_adicionais
+              ? "selected"
+              : ""
+          }
+        >
+          Contém adicionais
+        </option>
+      </select>
+
+      <select
+        id="swalGrupo"
+        class="swal2-select"
+      >
+        <option value="">
+          Selecione o grupo
+        </option>
+
+        ${gruposHTML}
+      </select>
+    `,
+
+    showCancelButton: true,
+    confirmButtonText: "Salvar",
+    cancelButtonText: "Cancelar",
+
+    confirmButtonColor: "#ff6a00",
+    cancelButtonColor: "#6c757d",
+
+    preConfirm: () => {
+      const nome =
+        document
+          .getElementById("swalNome")
+          .value.trim();
+
+      const contem =
+        document.getElementById(
+          "swalTemAdicional"
+        ).value === "sim";
+
+      const grupo =
+        document.getElementById(
+          "swalGrupo"
+        ).value;
+
+      if (!nome) {
+        Swal.showValidationMessage(
+          "Digite o nome da categoria"
+        );
+
+        return false;
+      }
+
+      if (contem && !grupo) {
+        Swal.showValidationMessage(
+          "Selecione um grupo"
+        );
+
+        return false;
+      }
+
+      return {
+        nome,
+        contem_adicionais: contem ? 1 : 0,
+        grupo_adicional_id:
+          contem ? grupo : null
+      };
     }
-  }
-
-  const resposta = await fetch(`/categorias/${id}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      nome: novoNome.trim(),
-      contem_adicionais: contemAdicionais ? 1 : 0,
-      grupo_adicional_id: contemAdicionais ? grupoAdicionalId : null
-    })
   });
+
+  if (!dados) return;
+
+  const resposta = await fetch(
+    `/categorias/${id}`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify(dados)
+    }
+  );
 
   if (resposta.ok) {
     await carregarCategorias();
+
+    Swal.fire({
+      icon: "success",
+      title: "Categoria atualizada!",
+      showConfirmButton: false,
+      timer: 1400
+    });
+
   } else {
-    alert("Erro ao editar categoria");
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Não foi possível editar.",
+      confirmButtonColor: "#ff6a00"
+    });
   }
 }
 
-// ATIVAR / DESATIVAR
-async function alterarStatusCategoria(id, ativoAtual) {
+// ALTERAR STATUS
+async function alterarStatusCategoria(
+  id,
+  ativoAtual
+) {
   const novoStatus = ativoAtual ? 0 : 1;
 
-  const resposta = await fetch(`/categorias/${id}/status`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      ativo: novoStatus
-    })
-  });
+  const resposta = await fetch(
+    `/categorias/${id}/status`,
+    {
+      method: "PUT",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        ativo: novoStatus
+      })
+    }
+  );
 
   if (resposta.ok) {
     await carregarCategorias();
+
+    Swal.fire({
+      icon: "success",
+
+      title:
+        novoStatus === 1
+          ? "Categoria ativada!"
+          : "Categoria desativada!",
+
+      showConfirmButton: false,
+      timer: 1200
+    });
+
   } else {
-    alert("Erro ao alterar status da categoria");
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao alterar status.",
+      confirmButtonColor: "#ff6a00"
+    });
   }
 }
 
 // EXCLUIR
 async function excluirCategoria(id) {
-  const confirmar = confirm(
-    "Tem certeza que deseja excluir essa categoria? Os produtos dessa categoria também podem ser excluídos."
-  );
+  const resultado = await Swal.fire({
+    title: "Excluir categoria?",
 
-  if (!confirmar) return;
+    text:
+      "Os produtos dessa categoria também podem ser afetados.",
 
-  const resposta = await fetch(`/categorias/${id}`, {
-    method: "DELETE"
+    icon: "warning",
+
+    showCancelButton: true,
+
+    confirmButtonText: "Excluir",
+    cancelButtonText: "Cancelar",
+
+    confirmButtonColor: "#e53935",
+    cancelButtonColor: "#6c757d",
+
+    reverseButtons: true
   });
+
+  if (!resultado.isConfirmed) return;
+
+  const resposta = await fetch(
+    `/categorias/${id}`,
+    {
+      method: "DELETE"
+    }
+  );
 
   if (resposta.ok) {
     await carregarCategorias();
+
+    Swal.fire({
+      icon: "success",
+      title: "Categoria excluída!",
+      showConfirmButton: false,
+      timer: 1400
+    });
+
   } else {
-    alert("Erro ao excluir categoria");
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao excluir categoria.",
+      confirmButtonColor: "#ff6a00"
+    });
   }
 }
 
-selectTemAdicional.addEventListener("change", () => {
-  if (selectTemAdicional.value === "nao") {
-    selectGrupoAdicional.value = "";
+selectTemAdicional.addEventListener(
+  "change",
+  () => {
+    if (
+      selectTemAdicional.value === "nao"
+    ) {
+      selectGrupoAdicional.value = "";
+    }
   }
-});
+);
 
 window.editarCategoria = editarCategoria;
-window.alterarStatusCategoria = alterarStatusCategoria;
-window.excluirCategoria = excluirCategoria;
+
+window.alterarStatusCategoria =
+  alterarStatusCategoria;
+
+window.excluirCategoria =
+  excluirCategoria;
 
 carregarGruposAdicionais();
 carregarCategorias();

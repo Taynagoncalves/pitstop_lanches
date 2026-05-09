@@ -10,8 +10,11 @@ function temaEstaDark() {
 function aplicarTema() {
   const dark = temaEstaDark();
 
-  document.documentElement.classList.toggle("dark", dark);
-  document.documentElement.classList.toggle("light", !dark);
+  document.documentElement.classList.remove("dark", "light");
+  document.body?.classList.remove("dark", "light");
+
+  document.documentElement.classList.add(dark ? "dark" : "light");
+  document.body?.classList.add(dark ? "dark" : "light");
 
   if (document.body) {
     document.body.classList.toggle("dark", dark);
@@ -37,6 +40,12 @@ function aplicarTema() {
   }
 
   atualizarIconesMenu();
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.remove("sem-transicao-tema");
+    });
+  });
 }
 
 function atualizarIconesMenu() {

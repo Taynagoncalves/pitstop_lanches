@@ -43,10 +43,13 @@ async function carregarBairros() {
     listaBairros.innerHTML += `
       <div class="faixa-item">
         <span>${item.bairro}</span>
-        <strong>R$ ${Number(item.valor).toFixed(2).replace(".", ",")}</strong>
+
+        <strong>
+          R$ ${Number(item.valor).toFixed(2).replace(".", ",")}
+        </strong>
 
         <button class="btn-excluir" onclick="excluirBairro(${item.id})">
-          🗑
+          <i class="fa-solid fa-trash"></i>
         </button>
       </div>
     `;
@@ -55,11 +58,17 @@ async function carregarBairros() {
 
 btnAdicionarBairro.addEventListener("click", async () => {
   if (!bairroEntrega.value.trim() || !valorBairro.value) {
-    alert("Preencha bairro e valor.");
+    Swal.fire({
+      icon: "warning",
+      title: "Campos obrigatórios",
+      text: "Preencha bairro e valor.",
+      confirmButtonColor: "#ff5b00"
+    });
+
     return;
   }
 
-  await fetch("/area-entrega/bairros", {
+  const resposta = await fetch("/area-entrega/bairros", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -70,25 +79,69 @@ btnAdicionarBairro.addEventListener("click", async () => {
     })
   });
 
-  bairroEntrega.value = "";
-  valorBairro.value = "";
+  if (resposta.ok) {
+    bairroEntrega.value = "";
+    valorBairro.value = "";
 
-  carregarBairros();
+    await carregarBairros();
+
+    Swal.fire({
+      icon: "success",
+      title: "Bairro adicionado!",
+      showConfirmButton: false,
+      timer: 1400
+    });
+  } else {
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Não foi possível adicionar o bairro.",
+      confirmButtonColor: "#ff5b00"
+    });
+  }
 });
 
 async function excluirBairro(id) {
-  const confirmar = confirm("Excluir este bairro?");
+  const resultado = await Swal.fire({
+    title: "Excluir bairro?",
+    text: "Tem certeza que deseja remover esse bairro da área de entrega?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Excluir",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#e53935",
+    cancelButtonColor: "#6c757d",
+    reverseButtons: true
+  });
 
-  if (!confirmar) return;
+  if (!resultado.isConfirmed) return;
 
-  await fetch(`/area-entrega/bairros/${id}`, {
+  const resposta = await fetch(`/area-entrega/bairros/${id}`, {
     method: "DELETE"
   });
 
-  carregarBairros();
+  if (resposta.ok) {
+    await carregarBairros();
+
+    Swal.fire({
+      icon: "success",
+      title: "Bairro excluído!",
+      showConfirmButton: false,
+      timer: 1400
+    });
+  } else {
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Não foi possível excluir o bairro.",
+      confirmButtonColor: "#ff5b00"
+    });
+  }
 }
 
 somenteRetirada.addEventListener("change", salvarConfig);
+
+window.excluirBairro = excluirBairro;
 
 carregarConfig();
 carregarBairros();

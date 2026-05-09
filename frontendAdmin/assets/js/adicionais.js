@@ -34,12 +34,15 @@ function renderizar() {
 
           <div class="acoes">
             <button onclick="alterarStatusGrupo(${grupo.id}, ${grupo.ativo})">
-              ${grupo.ativo ? "👁" : "🚫"}
+              <i class="fa-solid ${grupo.ativo ? "fa-eye" : "fa-eye-slash"}"></i>
             </button>
+<button class="btn-acao btn-editar" onclick="editarGrupo(${grupo.id})">
+  <i class="fa-solid fa-pen"></i>
+</button>
 
-            <button onclick="editarGrupo(${grupo.id})">✏️</button>
-
-            <button onclick="excluirGrupo(${grupo.id})">🗑</button>
+<button class="btn-acao btn-excluir" onclick="excluirGrupo(${grupo.id})">
+  <i class="fa-solid fa-trash"></i>
+</button>
           </div>
         </div>
 
@@ -55,12 +58,16 @@ function renderizar() {
 
                       <div class="acoes">
                         <button onclick="alterarStatusAdicional(${adicional.id}, ${adicional.ativo})">
-                          ${adicional.ativo ? "👁" : "🚫"}
+                          <i class="fa-solid ${adicional.ativo ? "fa-eye" : "fa-eye-slash"}"></i>
                         </button>
 
-                        <button onclick="editarAdicional(${adicional.id})">✏️</button>
+                        <button class="btn-acao btn-editar" onclick="editarAdicional(${adicional.id})">
+  <i class="fa-solid fa-pen"></i>
+</button>
 
-                        <button onclick="excluirAdicional(${adicional.id})">🗑</button>
+<button class="btn-acao btn-excluir" onclick="excluirAdicional(${adicional.id})">
+  <i class="fa-solid fa-trash"></i>
+</button>
                       </div>
                     </div>
                   `
@@ -130,21 +137,44 @@ document.getElementById("btnCriarAdicional").onclick = async () => {
 
 async function editarGrupo(id) {
   const grupo = grupos.find((g) => g.id === id);
-  const novoNome = prompt("Editar nome do grupo:", grupo.nome);
 
-  if (!novoNome || !novoNome.trim()) return;
+  const { value: novoNome } = await Swal.fire({
+    title: "Editar grupo",
+    input: "text",
+    inputValue: grupo.nome,
+    inputPlaceholder: "Digite o nome do grupo",
+    showCancelButton: true,
+    confirmButtonText: "Salvar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#ff6a00",
+    inputValidator: (value) => {
+      if (!value) {
+        return "Digite um nome";
+      }
+    }
+  });
+
+  if (!novoNome) return;
 
   await fetch(`/grupos-adicionais/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ nome: novoNome.trim() })
+    body: JSON.stringify({
+      nome: novoNome.trim()
+    })
+  });
+
+  Swal.fire({
+    icon: "success",
+    title: "Grupo atualizado!",
+    showConfirmButton: false,
+    timer: 1400
   });
 
   carregarTudo();
 }
-
 async function alterarStatusGrupo(id, ativoAtual) {
   const novoStatus = ativoAtual ? 0 : 1;
 
@@ -160,14 +190,29 @@ async function alterarStatusGrupo(id, ativoAtual) {
 }
 
 async function excluirGrupo(id) {
-  const confirmar = confirm(
-    "Tem certeza que deseja excluir este grupo? Os adicionais dele também serão excluídos."
-  );
+  const resultado = await Swal.fire({
+    title: "Excluir grupo?",
+    text: "Todos os adicionais deste grupo também serão removidos.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#e53935",
+    cancelButtonColor: "#6c757d",
+    confirmButtonText: "Excluir",
+    cancelButtonText: "Cancelar",
+    reverseButtons: true
+  });
 
-  if (!confirmar) return;
+  if (!resultado.isConfirmed) return;
 
   await fetch(`/grupos-adicionais/${id}`, {
     method: "DELETE"
+  });
+
+  Swal.fire({
+    icon: "success",
+    title: "Grupo excluído!",
+    showConfirmButton: false,
+    timer: 1500
   });
 
   carregarTudo();
@@ -176,11 +221,27 @@ async function excluirGrupo(id) {
 async function editarAdicional(id) {
   const adicional = adicionais.find((a) => a.id === id);
 
-  const novoNome = prompt("Editar nome do adicional:", adicional.nome);
-  if (!novoNome || !novoNome.trim()) return;
+  const { value: formValues } = await Swal.fire({
+    title: "Editar adicional",
+    html: `
+      <input id="swalNome" class="swal2-input" placeholder="Nome" value="${adicional.nome}">
+      <input id="swalValor" class="swal2-input" type="number" placeholder="Valor" value="${adicional.valor}">
+    `,
+    focusConfirm: false,
+    showCancelButton: true,
+    confirmButtonText: "Salvar",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#ff6a00",
 
-  const novoValor = prompt("Editar valor:", adicional.valor);
-  if (!novoValor) return;
+    preConfirm: () => {
+      return {
+        nome: document.getElementById("swalNome").value,
+        valor: document.getElementById("swalValor").value
+      };
+    }
+  });
+
+  if (!formValues) return;
 
   await fetch(`/adicionais/${id}`, {
     method: "PUT",
@@ -188,10 +249,17 @@ async function editarAdicional(id) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      nome: novoNome.trim(),
-      valor: novoValor,
+      nome: formValues.nome,
+      valor: formValues.valor,
       grupo_id: adicional.grupo_id
     })
+  });
+
+  Swal.fire({
+    icon: "success",
+    title: "Adicional atualizado!",
+    showConfirmButton: false,
+    timer: 1400
   });
 
   carregarTudo();
@@ -212,15 +280,41 @@ async function alterarStatusAdicional(id, ativoAtual) {
 }
 
 async function excluirAdicional(id) {
-  const confirmar = confirm("Tem certeza que deseja excluir este adicional?");
+  const resultado = await Swal.fire({
+    title: "Excluir adicional?",
+    text: "Tem certeza que deseja excluir este adicional?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Excluir",
+    cancelButtonText: "Cancelar",
+    confirmButtonColor: "#e53935",
+    cancelButtonColor: "#6c757d",
+    reverseButtons: true
+  });
 
-  if (!confirmar) return;
+  if (!resultado.isConfirmed) return;
 
-  await fetch(`/adicionais/${id}`, {
+  const resposta = await fetch(`/adicionais/${id}`, {
     method: "DELETE"
   });
 
-  carregarTudo();
+  if (resposta.ok) {
+    await carregarTudo();
+
+    Swal.fire({
+      icon: "success",
+      title: "Adicional excluído!",
+      showConfirmButton: false,
+      timer: 1400
+    });
+  } else {
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Não foi possível excluir o adicional.",
+      confirmButtonColor: "#ff6a00"
+    });
+  }
 }
 
 window.editarGrupo = editarGrupo;
