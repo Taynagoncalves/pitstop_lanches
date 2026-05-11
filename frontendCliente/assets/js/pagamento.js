@@ -49,7 +49,7 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
         Acompanhar pedido
       </button>
     `;
-         
+
     iniciarVerificacaoPix(pedidoId);
   } catch (erro) {
     console.error("ERRO AO ABRIR PIX:", erro);
@@ -85,11 +85,13 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
   `;
 
   try {
+    // Verifica se o SDK foi carregado
     if (typeof MercadoPago === "undefined") {
       throw new Error("SDK do MercadoPago não carregado. Verifique o <script> no HTML.");
     }
 
     const respostaKey = await fetch("/pagamentos/public-key");
+
     if (!respostaKey.ok) {
       Swal.fire("Erro", "Pagamento com cartão indisponível no momento.", "error");
       areaPagamento.classList.add("hidden");
@@ -113,17 +115,26 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
       },
 
       customization: {
+        visual: {
+          style: {
+            customVariables: {
+              formPadding        : "8px",
+              formBackgroundColor: "#ffffff"
+            }
+          }
+        },
         paymentMethods: {
           creditCard : "all",
           debitCard  : "all"
-          // bankTransfer omitido = desabilitado automaticamente
+          // bankTransfer omitido = desabilitado por padrão
         },
         installments: {
-          maxInstallments: 12   // ✅ posição correta
+          maxInstallments: 12   // posição correta — fora de paymentMethods
         }
       },
 
       callbacks: {
+
         onReady: () => {
           console.log("Payment Brick carregado com sucesso");
         },
@@ -153,7 +164,9 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
                 title             : "Pagamento aprovado!",
                 confirmButtonText : "Acompanhar",
                 confirmButtonColor: "#ff5b00"
-              }).then(() => { window.location.href = "/pedidos"; });
+              }).then(() => {
+                window.location.href = "/pedidos";
+              });
               return;
             }
 
@@ -164,10 +177,13 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
                 text              : "Acompanhe o status do seu pedido.",
                 confirmButtonText : "Acompanhar",
                 confirmButtonColor: "#ff5b00"
-              }).then(() => { window.location.href = "/pedidos"; });
+              }).then(() => {
+                window.location.href = "/pedidos";
+              });
               return;
             }
 
+            // rejected / outro status
             Swal.fire({
               icon              : "warning",
               title             : "Pagamento não aprovado",
@@ -206,20 +222,22 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
   }
 }
 
+// ─── Verificação de status Pix (polling) ─────────────────────────────────────
+
 function iniciarVerificacaoPix(pedidoId) {
   const intervalo = setInterval(async () => {
     try {
       const resposta = await fetch(`/pagamentos/status/${pedidoId}`);
-      const pedido = await resposta.json();
+      const pedido   = await resposta.json();
 
       if (pedido.status_pagamento === "approved" || pedido.status === "confirmado") {
         clearInterval(intervalo);
 
         Swal.fire({
-          icon: "success",
-          title: "Pagamento aprovado!",
-          text: "Seu pedido foi confirmado.",
-          confirmButtonText: "Acompanhar",
+          icon              : "success",
+          title             : "Pagamento aprovado!",
+          text              : "Seu pedido foi confirmado.",
+          confirmButtonText : "Acompanhar",
           confirmButtonColor: "#ff5b00"
         }).then(() => {
           window.location.href = "/pedidos";
@@ -233,9 +251,9 @@ function iniciarVerificacaoPix(pedidoId) {
         clearInterval(intervalo);
 
         Swal.fire({
-          icon: "error",
-          title: "Pagamento não aprovado",
-          text: "O pagamento foi recusado ou cancelado.",
+          icon              : "error",
+          title             : "Pagamento não aprovado",
+          text              : "O pagamento foi recusado ou cancelado.",
           confirmButtonColor: "#ff5b00"
         });
       }

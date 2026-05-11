@@ -487,3 +487,52 @@ body.dark .area-pagamento-online {
   font-size: 12px;
   margin: 10px 0;
 }
+
+/* ─── Payment Brick — correção mobile ───────────────────────────────────────── */
+
+/* Tira o padding lateral do conteúdo só na área de pagamento */
+.area-pagamento-online {
+  margin-left : -28px;   /* cancela o padding do .conteudo-carrinho */
+  margin-right: -28px;
+  border-radius: 0;
+  padding: 14px 8px;     /* padding mínimo dos lados */
+  box-shadow: none;
+  border-top   : 1px solid #eee;
+  border-bottom: 1px solid #eee;
+}
+
+/* Container do Brick ocupa tudo */
+#paymentBrick_container {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Força o iframe interno a não ter largura mínima fixa */
+#paymentBrick_container iframe {
+  width: 100% !important;
+  min-width: unset !important;
+}
+
+/* Título da área de pagamento com padding lateral adequado */
+.area-pagamento-online h3 {
+  padding: 0 8px;
+  margin-bottom: 10px;
+}
+
+/* Botões de ação Pix (copiar / acompanhar) centralizados */
+.area-pagamento-online .btn-enviar-pedido {
+  display : block;
+  width   : calc(100% - 16px);
+  margin  : 10px 8px 0;
+}
+
+/* QR Code e textarea Pix também respeitam a largura */
+.qr-code-pix {
+  width : min(220px, 70vw);
+  height: min(220px, 70vw);
+}
+
+#codigoPix {
+  width: calc(100% - 16px);
+  margin: 10px 8px;
+}
