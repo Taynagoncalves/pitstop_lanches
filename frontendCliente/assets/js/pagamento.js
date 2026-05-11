@@ -96,15 +96,7 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
 
     const { publicKey } = await respostaKey.json();
 
-    if (typeof MercadoPago === "undefined") {
-  console.error("SDK do Mercado Pago não carregou.");
-  Swal.fire("Erro", "SDK do Mercado Pago não carregou.", "error");
-  return;
-}
-
-const mp = new MercadoPago(publicKey, {
-  locale: "pt-BR"
-});
+    const mp            = new MercadoPago(publicKey, { locale: "pt-BR" });
     const bricksBuilder = mp.bricks();
 
     const settings = {
@@ -113,13 +105,14 @@ const mp = new MercadoPago(publicKey, {
         // payer.email é opcional aqui; o Brick pergunta ao usuário
       },
 
-  customization: {
-  paymentMethods: {
-    creditCard: "all",
-    debitCard: "all",
-    maxInstallments: 12
-  }
-},
+      customization: {
+        paymentMethods: {
+          creditCard   : "all",
+          debitCard    : "all",
+          bankTransfer : "none",   // PIX já é tratado separadamente
+          maxInstallments: 12
+        }
+      },
 
       callbacks: {
 
@@ -185,16 +178,15 @@ const mp = new MercadoPago(publicKey, {
           }
         },
 
-      onError: (erro) => {
-  console.error("ERRO BRICK COMPLETO:", erro);
-
-  Swal.fire({
-    icon: "error",
-    title: "Erro no pagamento",
-    text: erro?.message || "Não foi possível carregar o pagamento.",
-    confirmButtonColor: "#ff5b00"
-  });
-}
+        onError: (erro) => {
+          console.error("ERRO BRICK:", erro);
+          Swal.fire({
+            icon              : "error",
+            title             : "Erro no pagamento",
+            text              : "Não foi possível carregar o pagamento.",
+            confirmButtonColor: "#ff5b00"
+          });
+        }
       }
     };
 
