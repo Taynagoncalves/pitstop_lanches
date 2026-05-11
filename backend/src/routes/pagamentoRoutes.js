@@ -223,5 +223,25 @@ async function cancelarPedido(pedidoId) {
   );
   console.log(`❌ Pedido #${pedidoId} cancelado após pagamento recusado.`);
 }
+router.get("/pagamentos/status/:pedidoId", async (req, res) => {
+  try {
+    const { pedidoId } = req.params;
 
+    const [rows] = await db.promise().query(
+      `SELECT id, status, status_pagamento, mercado_pago_payment_id
+       FROM pedidos
+       WHERE id = ?`,
+      [pedidoId]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ erro: "Pedido não encontrado." });
+    }
+
+    res.json(rows[0]);
+  } catch (erro) {
+    console.error("ERRO AO CONSULTAR STATUS:", erro);
+    res.status(500).json({ erro: "Erro ao consultar status do pagamento." });
+  }
+});
 module.exports = router;

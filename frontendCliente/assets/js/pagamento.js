@@ -49,7 +49,8 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
         Acompanhar pedido
       </button>
     `;
-
+         
+    iniciarVerificacaoPix(pedidoId);
   } catch (erro) {
     console.error("ERRO AO ABRIR PIX:", erro);
     Swal.fire("Erro", "Erro ao gerar Pix.", "error");
@@ -206,4 +207,43 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
     Swal.fire("Erro", "Erro ao carregar pagamento com cartão.", "error");
     areaPagamento.classList.add("hidden");
   }
+}
+
+function iniciarVerificacaoPix(pedidoId) {
+  const intervalo = setInterval(async () => {
+    try {
+      const resposta = await fetch(`/pagamentos/status/${pedidoId}`);
+      const pedido = await resposta.json();
+
+      if (pedido.status_pagamento === "approved" || pedido.status === "confirmado") {
+        clearInterval(intervalo);
+
+        Swal.fire({
+          icon: "success",
+          title: "Pagamento aprovado!",
+          text: "Seu pedido foi confirmado.",
+          confirmButtonText: "Acompanhar",
+          confirmButtonColor: "#ff5b00"
+        }).then(() => {
+          window.location.href = "/pedidos";
+        });
+      }
+
+      if (
+        pedido.status_pagamento === "rejected" ||
+        pedido.status_pagamento === "cancelled"
+      ) {
+        clearInterval(intervalo);
+
+        Swal.fire({
+          icon: "error",
+          title: "Pagamento não aprovado",
+          text: "O pagamento foi recusado ou cancelado.",
+          confirmButtonColor: "#ff5b00"
+        });
+      }
+    } catch (erro) {
+      console.error("Erro ao verificar Pix:", erro);
+    }
+  }, 5000);
 }
