@@ -244,21 +244,30 @@ async function imprimirPedido(id, janelaExistente = null) {
       const precoProduto = Number(item.preco || 0);
       const subtotalProduto = precoProduto * Number(item.quantidade || 1);
 
-      let adicionaisHtml = "";
+ let adicionaisHtml = "";
 
-      if (item.adicionais) {
-        adicionaisHtml = item.adicionais.split(";;").map((adc) => {
-          const [nome, valor, qtd] = adc.split("|");
-          const totalAdicional = Number(valor || 0) * Number(qtd || 1);
+if (item.adicionais) {
 
-          return `
-            <div class="linha-item detalhe">
-              <span>+ ${Number(qtd) > 1 ? `${qtd} ` : ""}${nome}</span>
-              <span>R$ ${totalAdicional.toFixed(2).replace(".", ",")}</span>
-            </div>
-          `;
-        }).join("");
-      }
+  adicionaisHtml = `
+    <div class="titulo-adicionais">
+      Adicionais:
+    </div>
+  `;
+
+  adicionaisHtml += item.adicionais.split(";;").map((adc) => {
+    const [nome, valor, qtd] = adc.split("|");
+
+    const quantidade = Number(qtd || 1);
+    const totalAdicional = Number(valor || 0) * quantidade;
+
+    return `
+      <div class="linha-item detalhe">
+        <span>+ ${quantidade} ${nome}</span>
+        <span>R$ ${totalAdicional.toFixed(2).replace(".", ",")}</span>
+      </div>
+    `;
+  }).join("");
+}
 
       return `
         <div class="item">
@@ -394,7 +403,12 @@ async function imprimirPedido(id, janelaExistente = null) {
             font-size: 14px;
             margin-top: 12px;
           }
-
+          .titulo-adicionais {
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 4px;
+  margin-left: 10px;
+}
           @media print {
             body {
               width: 80mm;
