@@ -1,21 +1,21 @@
 const listaPedidos = document.getElementById("listaPedidos");
-const semPedidos = document.getElementById("semPedidos");
+const semPedidos   = document.getElementById("semPedidos");
 
-const totalPedidos = document.getElementById("totalPedidos");
+const totalPedidos  = document.getElementById("totalPedidos");
 const totalPagoHoje = document.getElementById("totalPagoHoje");
 const totalClientes = document.getElementById("totalClientes");
 
-const btnStatusLoja = document.getElementById("btnStatusLoja");
+const btnStatusLoja   = document.getElementById("btnStatusLoja");
 const textoStatusLoja = document.getElementById("textoStatusLoja");
 
-let lojaAberta = true;
-let pedidos = [];
-let somLiberado = false;
+let lojaAberta       = true;
+let pedidos          = [];
+let somLiberado      = false;
 let tocandoSomPedido = false;
 
 const audioNotificacao = new Audio("/admin/assets/audio/notificacao.mp3");
 audioNotificacao.volume = 0.7;
-audioNotificacao.loop = true;
+audioNotificacao.loop   = true;
 
 document.addEventListener(
   "click",
@@ -51,7 +51,7 @@ function pararSomPedidoNovo() {
 
 function formatarMoeda(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", {
-    style: "currency",
+    style   : "currency",
     currency: "BRL"
   });
 }
@@ -60,27 +60,25 @@ function formatarDataPedido(data) {
   const d = new Date(data);
 
   return (
-    d.toLocaleDateString("pt-BR", {
-      day: "2-digit",
-      month: "2-digit"
-    }) +
+    d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) +
     " às " +
-    d.toLocaleTimeString("pt-BR", {
-      hour: "2-digit",
-      minute: "2-digit"
-    })
+    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
   );
 }
 
+// ─── STATUS DA LOJA ───────────────────────────────────────────────────────────
+
 async function carregarStatusLoja() {
   const resposta = await fetch("/configuracoes/loja");
-  const dados = await resposta.json();
+  const dados    = await resposta.json();
 
   lojaAberta = dados.loja_aberta === 1;
   atualizarBotaoLoja();
 }
 
 function atualizarBotaoLoja() {
+  if (!btnStatusLoja || !textoStatusLoja) return; // ✅ guard
+
   if (lojaAberta) {
     btnStatusLoja.classList.remove("desligado");
     btnStatusLoja.classList.add("ligado");
@@ -92,21 +90,21 @@ function atualizarBotaoLoja() {
   }
 }
 
-btnStatusLoja.addEventListener("click", async () => {
-  lojaAberta = !lojaAberta;
+if (btnStatusLoja) { // ✅ guard
+  btnStatusLoja.addEventListener("click", async () => {
+    lojaAberta = !lojaAberta;
 
-  await fetch("/configuracoes/loja", {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      loja_aberta: lojaAberta ? 1 : 0
-    })
+    await fetch("/configuracoes/loja", {
+      method : "PUT",
+      headers: { "Content-Type": "application/json" },
+      body   : JSON.stringify({ loja_aberta: lojaAberta ? 1 : 0 })
+    });
+
+    atualizarBotaoLoja();
   });
+}
 
-  atualizarBotaoLoja();
-});
+// ─── PEDIDOS ──────────────────────────────────────────────────────────────────
 
 async function carregarPedidos() {
   const resposta = await fetch("/admin/pedidos");
@@ -131,28 +129,30 @@ async function carregarPedidos() {
 }
 
 function renderizarPedidos(lista) {
+  if (!listaPedidos) return; // ✅ guard
+
   listaPedidos.innerHTML = "";
 
   if (!lista.length) {
-    semPedidos.style.display = "block";
+    if (semPedidos) semPedidos.style.display = "block";
     return;
   }
 
-  semPedidos.style.display = "none";
+  if (semPedidos) semPedidos.style.display = "none";
 
   lista.forEach((pedido) => {
     const tipoEntrega =
       pedido.tipo_entrega === "entrega" ? "Entrega" : "Retirar";
 
     let textoPagamento = "Pagamento";
-    if (pedido.tipo_pagamento === "online") textoPagamento = "Pagou Online";
-    if (pedido.tipo_pagamento === "balcao") textoPagamento = "Pagar no Balcão";
+    if (pedido.tipo_pagamento === "online")  textoPagamento = "Pagou Online";
+    if (pedido.tipo_pagamento === "balcao")  textoPagamento = "Pagar no Balcão";
     if (pedido.tipo_pagamento === "entrega") textoPagamento = "Pagar na Entrega";
 
     let textoStatus = "Novo";
-    if (pedido.status === "preparo") textoStatus = "Em Preparo";
-    if (pedido.status === "entrega") textoStatus = "Saiu para Entrega";
-    if (pedido.status === "pronto") textoStatus = "Pronto";
+    if (pedido.status === "preparo")   textoStatus = "Em Preparo";
+    if (pedido.status === "entrega")   textoStatus = "Saiu para Entrega";
+    if (pedido.status === "pronto")    textoStatus = "Pronto";
     if (pedido.status === "concluido") textoStatus = "Concluído";
 
     let botaoAcao = "";
@@ -211,27 +211,29 @@ function renderizarPedidos(lista) {
             ${formatarMoeda(pedido.total)}
           </div>
 
-         <div class="pedido-acoes">
+          <div class="pedido-acoes">
+            ${botaoAcao}
 
-  ${botaoAcao}
+            <button class="btn-ver" onclick="verDetalhesPedido(${pedido.id})">
+              Ver
+            </button>
 
-  <button class="btn-ver" onclick="verDetalhesPedido(${pedido.id})">
-    Ver
-  </button>
-
-  <button class="btn-imprimir" onclick="imprimirPedido(${pedido.id})">
-    🖨️
-  </button>
-
-</div>
+            <button class="btn-imprimir" onclick="imprimirPedido(${pedido.id})">
+              🖨️
+            </button>
+          </div>
+        </div>
+      </div>
     `;
   });
 }
 
+// ─── IMPRIMIR PEDIDO ──────────────────────────────────────────────────────────
+
 async function imprimirPedido(id, janelaExistente = null) {
   try {
     const resposta = await fetch(`/admin/pedidos/${id}/detalhes`);
-    const pedido = await resposta.json();
+    const pedido   = await resposta.json();
 
     if (!resposta.ok) {
       Swal.fire("Erro", pedido.erro || "Erro ao buscar pedido", "error");
@@ -241,33 +243,27 @@ async function imprimirPedido(id, janelaExistente = null) {
     const data = new Date(pedido.criado_em || new Date()).toLocaleString("pt-BR");
 
     const itensHtml = pedido.itens.map((item) => {
-      const precoProduto = Number(item.preco || 0);
+      const precoProduto    = Number(item.preco || 0);
       const subtotalProduto = precoProduto * Number(item.quantidade || 1);
 
- let adicionaisHtml = "";
+      let adicionaisHtml = "";
 
-if (item.adicionais) {
+      if (item.adicionais) {
+        adicionaisHtml = `<div class="titulo-adicionais">Adicionais:</div>`;
 
-  adicionaisHtml = `
-    <div class="titulo-adicionais">
-      Adicionais:
-    </div>
-  `;
+        adicionaisHtml += item.adicionais.split(";;").map((adc) => {
+          const [nome, valor, qtd] = adc.split("|");
+          const quantidade         = Number(qtd || 1);
+          const totalAdicional     = Number(valor || 0) * quantidade;
 
-  adicionaisHtml += item.adicionais.split(";;").map((adc) => {
-    const [nome, valor, qtd] = adc.split("|");
-
-    const quantidade = Number(qtd || 1);
-    const totalAdicional = Number(valor || 0) * quantidade;
-
-    return `
-      <div class="linha-item detalhe">
-        <span>+ ${quantidade} ${nome}</span>
-        <span>R$ ${totalAdicional.toFixed(2).replace(".", ",")}</span>
-      </div>
-    `;
-  }).join("");
-}
+          return `
+            <div class="linha-item detalhe">
+              <span>+ ${quantidade} ${nome}</span>
+              <span>R$ ${totalAdicional.toFixed(2).replace(".", ",")}</span>
+            </div>
+          `;
+        }).join("");
+      }
 
       return `
         <div class="item">
@@ -290,17 +286,9 @@ if (item.adicionais) {
       <html>
       <head>
         <title>Pedido #${pedido.id}</title>
-
         <style>
-          @page {
-            size: 80mm auto;
-            margin: 0;
-          }
-
-          * {
-            box-sizing: border-box;
-          }
-
+          @page { size: 80mm auto; margin: 0; }
+          * { box-sizing: border-box; }
           body {
             font-family: Arial, sans-serif;
             width: 80mm;
@@ -310,118 +298,34 @@ if (item.adicionais) {
             font-size: 15px;
             font-weight: 500;
           }
-
-          h1 {
-            text-align: center;
-            font-size: 24px;
-            margin: 6px 0 2px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-          }
-
-          h2 {
-            text-align: center;
-            font-size: 18px;
-            margin: 6px 0;
-            font-weight: 800;
-          }
-
-          .centro {
-            text-align: center;
-            margin: 5px 0;
-            font-size: 14px;
-          }
-
-          p {
-            margin: 5px 0;
-            font-size: 15px;
-            line-height: 1.25;
-          }
-
-          .linha {
-            border-top: 1px dashed #000;
-            margin: 10px 0;
-          }
-
-          .item {
-            margin-bottom: 8px;
-          }
-
+          h1 { text-align: center; font-size: 18px; margin: 0 0 4px; }
+          h2 { font-size: 15px; margin: 8px 0 4px; }
+          p  { margin: 3px 0; font-size: 14px; }
+          .centro { text-align: center; }
+          .linha  { border-top: 1px dashed #000; margin: 8px 0; }
           .linha-item {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 15px;
-            margin: 5px 0;
-            line-height: 1.25;
+            margin: 4px 0;
           }
-
-          .linha-item span:first-child {
-            flex: 1;
-            max-width: 48mm;
-            word-break: break-word;
-          }
-
           .linha-item span:last-child {
             min-width: 20mm;
             text-align: right;
             white-space: nowrap;
           }
-
-          .detalhe {
-            font-size: 14px;
-            margin-left: 10px;
-          }
-
-          .obs {
-            font-size: 14px;
-            margin-left: 10px;
-            margin-top: 3px;
-            line-height: 1.25;
-          }
-
-          .total {
-            font-size: 20px;
-            font-weight: 900;
-            margin-top: 8px;
-          }
-
-          .pagamento {
-            font-size: 16px;
-          }
-
-          .nao-cobrar {
-            margin-top: 6px;
-            font-size: 17px;
-            font-weight: 900;
-            text-align: center;
-          }
-
-          .rodape {
-            text-align: center;
-            font-size: 14px;
-            margin-top: 12px;
-          }
-          .titulo-adicionais {
-  font-size: 14px;
-  font-weight: bold;
-  margin-top: 4px;
-  margin-left: 10px;
-}
+          .detalhe { font-size: 14px; margin-left: 10px; }
+          .obs     { font-size: 14px; margin-left: 10px; margin-top: 3px; line-height: 1.25; }
+          .total   { font-size: 20px; font-weight: 900; margin-top: 8px; }
+          .pagamento { font-size: 16px; }
+          .nao-cobrar { margin-top: 6px; font-size: 17px; font-weight: 900; text-align: center; }
+          .rodape { text-align: center; font-size: 14px; margin-top: 12px; }
+          .titulo-adicionais { font-size: 14px; font-weight: bold; margin-top: 4px; margin-left: 10px; }
           @media print {
-            body {
-              width: 80mm;
-              padding: 6mm 4mm;
-            }
-
-            button {
-              display: none;
-            }
+            body   { width: 80mm; padding: 6mm 4mm; }
+            button { display: none; }
           }
         </style>
       </head>
-
       <body>
         <h1>AVENIDÃO CONTAINER</h1>
         <h2>Pedido #${pedido.id}</h2>
@@ -433,15 +337,11 @@ if (item.adicionais) {
         <p><b>Telefone:</b> ${pedido.telefone_cliente || "Não informado"}</p>
         <p><b>Tipo:</b> ${mostrarTaxaEntrega ? "Entrega" : "Retirada"}</p>
 
-        ${
-          mostrarTaxaEntrega
-            ? `
-              <p><b>Endereço:</b> ${pedido.rua}, ${pedido.numero}</p>
-              <p><b>Bairro:</b> ${pedido.bairro}</p>
-              <p><b>Complemento:</b> ${pedido.complemento || "Não informado"}</p>
-            `
-            : ""
-        }
+        ${mostrarTaxaEntrega ? `
+          <p><b>Endereço:</b> ${pedido.rua}, ${pedido.numero}</p>
+          <p><b>Bairro:</b> ${pedido.bairro}</p>
+          <p><b>Complemento:</b> ${pedido.complemento || "Não informado"}</p>
+        ` : ""}
 
         <div class="linha"></div>
 
@@ -450,16 +350,12 @@ if (item.adicionais) {
 
         <div class="linha"></div>
 
-        ${
-          mostrarTaxaEntrega
-            ? `
-              <div class="linha-item">
-                <span>Taxa de entrega</span>
-                <span>R$ ${Number(pedido.taxa_entrega || 0).toFixed(2).replace(".", ",")}</span>
-              </div>
-            `
-            : ""
-        }
+        ${mostrarTaxaEntrega ? `
+          <div class="linha-item">
+            <span>Taxa de entrega</span>
+            <span>R$ ${Number(pedido.taxa_entrega || 0).toFixed(2).replace(".", ",")}</span>
+          </div>
+        ` : ""}
 
         <div class="linha-item total">
           <span>Total</span>
@@ -472,41 +368,28 @@ if (item.adicionais) {
 
         <p class="pagamento">
           <b>Forma:</b>
-          ${
-            pedido.tipo_pagamento === "online"
-              ? `Pago online - ${pedido.forma_pagamento_detalhe || ""}`
-              : pedido.forma_pagamento_detalhe || pedido.tipo_pagamento
-          }
+          ${pedido.tipo_pagamento === "online"
+            ? `Pago online - ${pedido.forma_pagamento_detalhe || ""}`
+            : pedido.forma_pagamento_detalhe || pedido.tipo_pagamento}
         </p>
 
-        ${
-          (pedido.forma_pagamento_detalhe || "").toLowerCase().includes("dinheiro")
-            ? `
-              <p><b>Troco:</b> ${pedido.precisa_troco == 1 ? "Sim" : "Não"}</p>
+        ${(pedido.forma_pagamento_detalhe || "").toLowerCase().includes("dinheiro") ? `
+          <p><b>Troco:</b> ${pedido.precisa_troco == 1 ? "Sim" : "Não"}</p>
+          ${pedido.precisa_troco == 1
+            ? `<p><b>Troco para:</b> R$ ${Number(pedido.troco_para || 0).toFixed(2).replace(".", ",")}</p>`
+            : ""}
+        ` : ""}
 
-              ${
-                pedido.precisa_troco == 1
-                  ? `<p><b>Troco para:</b> R$ ${Number(pedido.troco_para || 0).toFixed(2).replace(".", ",")}</p>`
-                  : ""
-              }
-            `
-            : ""
-        }
-
-        ${
-          pedido.tipo_pagamento === "online"
-            ? `<p class="nao-cobrar">NÃO COBRAR DO CLIENTE</p>`
-            : ""
-        }
+        ${pedido.tipo_pagamento === "online"
+          ? `<p class="nao-cobrar">NÃO COBRAR DO CLIENTE</p>`
+          : ""}
 
         <div class="linha"></div>
 
         <p class="rodape">Obrigado pela preferência!</p>
 
         <script>
-          window.onload = function() {
-            window.print();
-          }
+          window.onload = function() { window.print(); }
         </script>
       </body>
       </html>
@@ -515,17 +398,19 @@ if (item.adicionais) {
     janela.document.close();
 
   } catch (erro) {
-    console.log(erro);
+    console.error(erro);
     Swal.fire("Erro", "Erro ao imprimir pedido", "error");
   }
 }
 
 window.imprimirPedido = imprimirPedido;
 
+// ─── VER DETALHES ─────────────────────────────────────────────────────────────
+
 async function verDetalhesPedido(id) {
   try {
     const resposta = await fetch(`/admin/pedidos/${id}/detalhes`);
-    const pedido = await resposta.json();
+    const pedido   = await resposta.json();
 
     if (!resposta.ok) {
       Swal.fire("Erro", pedido.erro || "Erro ao buscar pedido", "error");
@@ -535,98 +420,63 @@ async function verDetalhesPedido(id) {
     const itensHtml = pedido.itens.map((item) => `
       <div style="margin-bottom:12px;">
         <strong>${item.quantidade} ${item.nome}</strong>
-
-        ${
-          item.adicionais
-            ? `<br><small><b>Adicionais:</b> ${item.adicionais}</small>`
-            : ""
-        }
-
-        ${
-          item.observacao
-            ? `<br><small><b>Obs:</b> ${item.observacao}</small>`
-            : ""
-        }
+        ${item.adicionais  ? `<br><small><b>Adicionais:</b> ${item.adicionais}</small>`  : ""}
+        ${item.observacao  ? `<br><small><b>Obs:</b> ${item.observacao}</small>`          : ""}
       </div>
     `).join("");
 
     Swal.fire({
       title: `Pedido #${pedido.id}`,
       width: 600,
-      html: `
+      html : `
         <div style="text-align:left;">
           <p><b>Cliente:</b> ${pedido.nome_cliente}</p>
           <p><b>Telefone:</b> ${pedido.telefone_cliente || "Não informado"}</p>
           <p><b>Tipo:</b> ${pedido.tipo_entrega === "entrega" ? "Entrega" : "Retirada"}</p>
 
-          ${
-            pedido.tipo_entrega === "entrega"
-              ? `
-                <p><b>Endereço:</b> ${pedido.rua}, ${pedido.numero}</p>
-                <p><b>Bairro:</b> ${pedido.bairro}</p>
-                <p><b>Complemento:</b> ${pedido.complemento || "Não informado"}</p>
-                <p><b>Taxa entrega:</b> R$ ${Number(pedido.taxa_entrega || 0).toFixed(2).replace(".", ",")}</p>
-              `
-              : ""
-          }
+          ${pedido.tipo_entrega === "entrega" ? `
+            <p><b>Endereço:</b> ${pedido.rua}, ${pedido.numero}</p>
+            <p><b>Bairro:</b> ${pedido.bairro}</p>
+            <p><b>Complemento:</b> ${pedido.complemento || "Não informado"}</p>
+            <p><b>Taxa entrega:</b> R$ ${Number(pedido.taxa_entrega || 0).toFixed(2).replace(".", ",")}</p>
+          ` : ""}
 
           <hr>
 
-          <p>
-  <b>Pagamento:</b>
-  ${pedido.forma_pagamento_detalhe || pedido.tipo_pagamento}
-</p>
+          <p><b>Pagamento:</b> ${pedido.forma_pagamento_detalhe || pedido.tipo_pagamento}</p>
 
-${
-  pedido.precisa_troco == 1
-    ? `
-      <p>
-        <b>Precisa de troco:</b> Sim
-      </p>
+          ${pedido.precisa_troco == 1 ? `
+            <p><b>Precisa de troco:</b> Sim</p>
+            <p><b>Troco para:</b> R$ ${Number(pedido.troco_para || 0).toFixed(2).replace(".", ",")}</p>
+          ` : `
+            <p><b>Precisa de troco:</b> Não</p>
+          `}
 
-      <p>
-        <b>Troco para:</b>
-        R$ ${Number(pedido.troco_para || 0)
-          .toFixed(2)
-          .replace(".", ",")}
-      </p>
-    `
-    : `
-      <p>
-        <b>Precisa de troco:</b> Não
-      </p>
-    `
-}
+          <p><b>Total:</b> R$ ${Number(pedido.total).toFixed(2).replace(".", ",")}</p>
 
-<p>
-  <b>Total:</b>
-  R$ ${Number(pedido.total)
-    .toFixed(2)
-    .replace(".", ",")}
-</p>
           <hr>
 
           <h3>Itens do pedido</h3>
           ${itensHtml}
         </div>
       `,
-      confirmButtonText: "Fechar",
+      confirmButtonText : "Fechar",
       confirmButtonColor: "#ff5b00"
     });
 
   } catch (erro) {
-    console.log(erro);
+    console.error(erro);
     Swal.fire("Erro", "Erro de conexão", "error");
   }
 }
 
+// ─── ALTERAR STATUS ───────────────────────────────────────────────────────────
+
 async function alterarStatusPedido(id, status) {
   const resposta = await fetch(`/admin/pedido/${id}/status`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ status })
+    method : "PUT",
+    headers: { "Content-Type": "application/json" },
+    body   : JSON.stringify({ status })
   });
 
   if (!resposta.ok) {
@@ -642,11 +492,13 @@ async function aceitarPedido(id) {
   const janelaImpressao = window.open("", "_blank", "width=400,height=700");
 
   await alterarStatusPedido(id, "preparo");
-
   await imprimirPedido(id, janelaImpressao);
 
   pararSomPedidoNovo();
 }
+
+// ─── RESUMO DASHBOARD ─────────────────────────────────────────────────────────
+
 async function carregarResumoDashboard() {
   const resposta = await fetch("/dashboard/resumo");
 
@@ -657,11 +509,13 @@ async function carregarResumoDashboard() {
 
   const dados = await resposta.json();
 
-  totalPedidos.textContent = dados.totalPedidos || 0;
-  totalPagoHoje.textContent = formatarMoeda(dados.totalPagoHoje || 0);
-  totalClientes.textContent = dados.totalClientes || 0;
+  // ✅ guards — evita erro quando elementos não existem na página atual
+  if (totalPedidos)  totalPedidos.textContent  = dados.totalPedidos || 0;
+  if (totalPagoHoje) totalPagoHoje.textContent = formatarMoeda(dados.totalPagoHoje || 0);
+  if (totalClientes) totalClientes.textContent = dados.totalClientes || 0;
 }
 
+// ─── INICIAR ──────────────────────────────────────────────────────────────────
 
 window.verDetalhesPedido = verDetalhesPedido;
 

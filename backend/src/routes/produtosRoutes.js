@@ -3,7 +3,7 @@ const router  = express.Router();
 const db      = require("../../models/db");
 const multer  = require("multer");
 
-const cloudinary         = require("cloudinary").v2;
+const cloudinary            = require("cloudinary").v2;
 const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
 // ─── Cloudinary config ────────────────────────────────────────────────────────
@@ -121,7 +121,6 @@ router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
   const imagem = req.file ? req.file.path : null;
 
   if (imagem) {
-    // Trocou a imagem
     const sql = `
       UPDATE produtos
       SET nome = ?, descricao = ?, preco = ?, categoria_id = ?, imagem = ?
@@ -138,7 +137,6 @@ router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
     });
 
   } else {
-    // Sem trocar imagem
     const sql = `
       UPDATE produtos
       SET nome = ?, descricao = ?, preco = ?, categoria_id = ?
