@@ -248,6 +248,7 @@ router.post("/pedido/finalizar", async (req, res) => {
     tipo_entrega,
     tipo_pagamento,
     forma_pagamento_detalhe,
+    status_pagamento,
     cep,
     rua,
     bairro,
@@ -272,7 +273,8 @@ router.post("/pedido/finalizar", async (req, res) => {
 
     const carrinhoId = carrinhos[0].id;
 
-    const [itens] = await conn.query(`
+    const [itens] = await conn.query(
+      `
       SELECT 
         ci.id AS carrinho_item_id,
         ci.produto_id,
@@ -286,7 +288,9 @@ router.post("/pedido/finalizar", async (req, res) => {
       LEFT JOIN adicionais a ON a.id = cia.adicional_id
       WHERE ci.carrinho_id = ?
       GROUP BY ci.id
-    `, [carrinhoId]);
+      `,
+      [carrinhoId]
+    );
 
     if (!itens.length) {
       return res.status(400).json({ erro: "Carrinho vazio" });
@@ -310,31 +314,54 @@ router.post("/pedido/finalizar", async (req, res) => {
 
     const total = subtotal + taxaEntrega;
 
-    const [pedidoResult] = await conn.query(`
+    const statusPagamentoFinal =
+      tipo_pagamento === "online"
+        ? "aguardando_pagamento"
+        : "presencial";
+
+    const [pedidoResult] = await conn.query(
+      `
       INSERT INTO pedidos
       (
-        usuario_id, total, taxa_entrega, status, tipo_pagamento, tipo_entrega,
-        nome_cliente, telefone_cliente, cep, rua, bairro, numero,
-        complemento, forma_pagamento_detalhe, precisa_troco, troco_para
+        usuario_id,
+        total,
+        taxa_entrega,
+        status,
+        tipo_pagamento,
+        tipo_entrega,
+        nome_cliente,
+        telefone_cliente,
+        cep,
+        rua,
+        bairro,
+        numero,
+        complemento,
+        forma_pagamento_detalhe,
+        precisa_troco,
+        troco_para,
+        status_pagamento
       )
-      VALUES (?, ?, ?, 'novo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      usuario_id,
-      total,
-      taxaEntrega,
-      tipo_pagamento,
-      tipo_entrega,
-      nome_cliente,
-      telefone_cliente,
-      cep || null,
-      rua || null,
-      bairro || null,
-      numero || null,
-      complemento || null,
-      forma_pagamento_detalhe,
-      precisa_troco ? 1 : 0,
-      troco_para || null
-    ]);
+      VALUES (?, ?, ?, 'novo', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `,
+      [
+        usuario_id,
+        total,
+        taxaEntrega,
+        tipo_pagamento,
+        tipo_entrega,
+        nome_cliente,
+        telefone_cliente,
+        cep || null,
+        rua || null,
+        bairro || null,
+        numero || null,
+        complemento || null,
+        forma_pagamento_detalhe,
+        precisa_troco ? 1 : 0,
+        troco_para || null,
+        statusPagamentoFinal
+      ]
+    );
 
     const pedidoId = pedidoResult.insertId;
 
@@ -426,6 +453,8 @@ router.get("/admin/pedidos", (req, res) => {
       telefone_cliente,
       total,
       status,
+      status_pagamento,
+      mercado_pago_payment_id,
       tipo_pagamento,
       tipo_entrega,
       forma_pagamento_detalhe,
@@ -435,6 +464,9 @@ router.get("/admin/pedidos", (req, res) => {
       complemento,
       criado_em
     FROM pedidos
+    WHERE 
+      tipo_pagamento != 'online'
+      OR status_pagamento = 'approved'
     ORDER BY id DESC
   `;
 

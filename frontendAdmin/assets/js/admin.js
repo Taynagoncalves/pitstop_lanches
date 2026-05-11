@@ -263,7 +263,7 @@ async function imprimirPedido(id, janelaExistente = null) {
       return `
         <div class="item">
           <div class="linha-item">
-            <span>${item.quantidade} ${item.nome}</span>
+            <span>${item.quantidade}x - ${item.nome}</span>
             <span>R$ ${subtotalProduto.toFixed(2).replace(".", ",")}</span>
           </div>
 
@@ -275,8 +275,7 @@ async function imprimirPedido(id, janelaExistente = null) {
     }).join("");
 
     const mostrarTaxaEntrega = pedido.tipo_entrega === "entrega";
-
-    const janela = janelaExistente || window.open("", "_blank", "width=400,height=700");
+    const janela = janelaExistente || window.open("", "_blank", "width=420,height=800");
 
     janela.document.write(`
       <html>
@@ -284,33 +283,50 @@ async function imprimirPedido(id, janelaExistente = null) {
         <title>Pedido #${pedido.id}</title>
 
         <style>
+          @page {
+            size: 80mm auto;
+            margin: 0;
+          }
+
+          * {
+            box-sizing: border-box;
+          }
+
           body {
             font-family: Arial, sans-serif;
-            width: 280px;
-            padding: 10px;
+            width: 80mm;
+            margin: 0 auto;
+            padding: 6mm 4mm;
             color: #000;
+            font-size: 15px;
+            font-weight: 500;
           }
 
           h1 {
             text-align: center;
-            font-size: 20px;
-            margin: 4px 0;
+            font-size: 24px;
+            margin: 6px 0 2px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
           }
 
           h2 {
             text-align: center;
-            font-size: 16px;
-            margin: 4px 0;
+            font-size: 18px;
+            margin: 6px 0;
+            font-weight: 800;
           }
 
           .centro {
             text-align: center;
-            margin: 4px 0;
+            margin: 5px 0;
+            font-size: 14px;
           }
 
           p {
-            margin: 4px 0;
-            font-size: 13px;
+            margin: 5px 0;
+            font-size: 15px;
+            line-height: 1.25;
           }
 
           .linha {
@@ -318,41 +334,73 @@ async function imprimirPedido(id, janelaExistente = null) {
             margin: 10px 0;
           }
 
+          .item {
+            margin-bottom: 8px;
+          }
+
           .linha-item {
             display: flex;
             justify-content: space-between;
-            gap: 8px;
-            font-size: 13px;
-            margin: 3px 0;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 15px;
+            margin: 5px 0;
+            line-height: 1.25;
           }
 
           .linha-item span:first-child {
-            max-width: 180px;
+            flex: 1;
+            max-width: 48mm;
+            word-break: break-word;
+          }
+
+          .linha-item span:last-child {
+            min-width: 20mm;
+            text-align: right;
+            white-space: nowrap;
           }
 
           .detalhe {
-            font-size: 12px;
+            font-size: 14px;
             margin-left: 10px;
           }
 
           .obs {
-            font-size: 12px;
+            font-size: 14px;
             margin-left: 10px;
-            margin-top: 2px;
+            margin-top: 3px;
+            line-height: 1.25;
           }
 
           .total {
+            font-size: 20px;
+            font-weight: 900;
+            margin-top: 8px;
+          }
+
+          .pagamento {
             font-size: 16px;
-            font-weight: bold;
-            margin-top: 6px;
           }
 
           .nao-cobrar {
-  margin-top: 4px;
-  font-size: 13px;
-}
+            margin-top: 6px;
+            font-size: 17px;
+            font-weight: 900;
+            text-align: center;
+          }
+
+          .rodape {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 12px;
+          }
 
           @media print {
+            body {
+              width: 80mm;
+              padding: 6mm 4mm;
+            }
+
             button {
               display: none;
             }
@@ -408,7 +456,7 @@ async function imprimirPedido(id, janelaExistente = null) {
 
         <h2>Pagamento</h2>
 
-        <p>
+        <p class="pagamento">
           <b>Forma:</b>
           ${
             pedido.tipo_pagamento === "online"
@@ -433,15 +481,13 @@ async function imprimirPedido(id, janelaExistente = null) {
 
         ${
           pedido.tipo_pagamento === "online"
-            ? `<p class="nao-cobrar">
-  <b>NÃO COBRAR DO CLIENTE</b>
-</p>`
+            ? `<p class="nao-cobrar">NÃO COBRAR DO CLIENTE</p>`
             : ""
         }
 
         <div class="linha"></div>
 
-        <p class="centro">Obrigado pela preferência!</p>
+        <p class="rodape">Obrigado pela preferência!</p>
 
         <script>
           window.onload = function() {

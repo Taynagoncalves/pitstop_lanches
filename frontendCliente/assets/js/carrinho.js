@@ -460,8 +460,7 @@ async function escolherPagamentoOnline() {
     input: "select",
     inputOptions: {
       pix: "Pix",
-      credito: "Cartão de crédito",
-      debito: "Cartão de débito"
+      credito: "Cartão de crédito"
     },
     inputPlaceholder: "Selecione",
     confirmButtonText: "Continuar",
@@ -597,6 +596,11 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
       tipo_entrega: tipoEntrega,
       tipo_pagamento: tipoPagamento,
       forma_pagamento_detalhe: formaDetalhe,
+
+      status_pagamento: tipoPagamento === "online"
+        ? "aguardando_pagamento"
+        : "presencial",
+
       cep: cepCliente.value || null,
       rua: ruaCliente.value || null,
       bairro: bairroCliente.value || null,
@@ -618,15 +622,35 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
     return;
   }
 
-Swal.fire({
-  icon: "success",
-  title: "Pedido enviado!",
-  text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
-  confirmButtonText: "Acompanhar",
-  confirmButtonColor: "#ff5b00"
-}).then(() => {
-  window.location.href = "/pedidos";
-});
+  const totalFinal = totalCarrinho + (taxaEntrega || 0);
+
+  if (tipoPagamento === "online") {
+    Swal.fire({
+      icon: "success",
+      title: "Pedido criado!",
+      text: `Agora finalize o pagamento do pedido #${dados.pedido_id}.`,
+      confirmButtonText: "Pagar agora",
+      confirmButtonColor: "#ff5b00"
+    }).then(async () => {
+      if (formaDetalhe === "pix") {
+        await abrirPagamentoPix(dados.pedido_id, totalFinal);
+      } else if (formaDetalhe === "credito") {
+        await abrirPagamentoCartao(dados.pedido_id, totalFinal);
+      }
+    });
+
+    return;
+  }
+
+  Swal.fire({
+    icon: "success",
+    title: "Pedido enviado!",
+    text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
+    confirmButtonText: "Acompanhar",
+    confirmButtonColor: "#ff5b00"
+  }).then(() => {
+    window.location.href = "/pedidos";
+  });
 }
 
 function voltar() {

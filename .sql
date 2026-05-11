@@ -241,3 +241,7 @@ CREATE TABLE IF NOT EXISTS taxas_bairro (
   valor DECIMAL(10,2) NOT NULL,
   ativo TINYINT(1) DEFAULT 1
 );
+
+ALTER TABLE pedidos
+ADD COLUMN status_pagamento VARCHAR(50) DEFAULT 'aguardando',
+ADD COLUMN mercado_pago_payment_id VARCHAR(100) NULL;

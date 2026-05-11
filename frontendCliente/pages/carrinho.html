@@ -99,7 +99,9 @@
     </section>
 
 <div id="areaTotalCarrinho"></div>
- <section class="pagamento">
+
+<section class="pagamento">
+
   <h3>Forma de pagamento</h3>
 
   <button id="btnPagamentoEntrega" class="opcao-pagamento">
@@ -125,7 +127,15 @@
       <small>Pague agora pelo aplicativo</small>
     </div>
   </button>
+
 </section>
+
+<div id="areaPagamentoOnline" class="area-pagamento-online hidden">
+  <h3>Pagamento online</h3>
+
+  <div id="paymentBrick_container"></div>
+</div>
+
 <button id="btnEnviarPedido" class="btn-enviar-pedido hidden">
   Enviar pedido
 </button>
@@ -157,6 +167,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script src="/assets/js/pagamento.js"></script>
 <script src="/assets/js/carrinho.js"></script>
 <script src="/assets/js/tema.js"></script>
 </body>

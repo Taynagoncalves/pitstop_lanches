@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const app = express();
@@ -11,6 +12,7 @@ const carrinhoRoutes = require("./backend/src/routes/carrinhoRoutes");
 const areaEntregaRoutes = require("./backend/src/routes/areaEntregaRoutes");
 const pedidosRoutes = require("./backend/src/routes/pedidosRoutes");
 const adminAuthRoutes = require("./backend/src/routes/adminAuthRoutes");
+const pagamentoRoutes = require("./backend/src/routes/pagamentoRoutes");
 
 // MIDDLEWARES
 app.use(express.json());
@@ -39,6 +41,7 @@ app.use("/", carrinhoRoutes);
 app.use("/", areaEntregaRoutes);
 app.use("/", pedidosRoutes);
 app.use("/", adminAuthRoutes);
+app.use("/", pagamentoRoutes);
 // FRONTEND CLIENTE
 app.use(express.static(path.join(__dirname, "frontendCliente")));
 
