@@ -253,7 +253,7 @@ async function imprimirPedido(id, janelaExistente = null) {
 
           return `
             <div class="linha-item detalhe">
-              <span>+ ${nome} ${Number(qtd) > 1 ? `x${qtd}` : ""}</span>
+              <span>+ ${Number(qtd) > 1 ? `${qtd} ` : ""}${nome}</span>
               <span>R$ ${totalAdicional.toFixed(2).replace(".", ",")}</span>
             </div>
           `;
@@ -263,7 +263,7 @@ async function imprimirPedido(id, janelaExistente = null) {
       return `
         <div class="item">
           <div class="linha-item">
-            <span>${item.quantidade}x - ${item.nome}</span>
+            <span>${item.quantidade} - ${item.nome}</span>
             <span>R$ ${subtotalProduto.toFixed(2).replace(".", ",")}</span>
           </div>
 
