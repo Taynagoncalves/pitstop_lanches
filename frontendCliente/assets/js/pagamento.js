@@ -113,14 +113,13 @@ const mp = new MercadoPago(publicKey, {
         // payer.email é opcional aqui; o Brick pergunta ao usuário
       },
 
-      customization: {
-        paymentMethods: {
-          creditCard   : "all",
-          debitCard    : "all",
-          bankTransfer : "none",   // PIX já é tratado separadamente
-          maxInstallments: 12
-        }
-      },
+  customization: {
+  paymentMethods: {
+    creditCard: "all",
+    debitCard: "all",
+    maxInstallments: 12
+  }
+},
 
       callbacks: {
 
