@@ -1,17 +1,18 @@
 const mysql = require("mysql2");
 
-const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "123456",
-  database: "avenidao_container"
+const db = mysql.createPool({
+  uri: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false
+  }
 });
 
-db.connect((err) => {
+db.getConnection((err, conn) => {
   if (err) {
-    console.error("Erro ao conectar:", err);
+    console.error("❌ ERRO AO CONECTAR:", err);
   } else {
-    console.log("Banco conectado ");
+    console.log("✅ CONECTADO AO BANCO!");
+    conn.release();
   }
 });
 
