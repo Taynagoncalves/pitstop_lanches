@@ -85,9 +85,11 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
   `;
 
   try {
-    // Busca a Public Key salva pelo admin no banco
-    const respostaKey = await fetch("/pagamentos/public-key");
+    if (typeof MercadoPago === "undefined") {
+      throw new Error("SDK do MercadoPago não carregado. Verifique o <script> no HTML.");
+    }
 
+    const respostaKey = await fetch("/pagamentos/public-key");
     if (!respostaKey.ok) {
       Swal.fire("Erro", "Pagamento com cartão indisponível no momento.", "error");
       areaPagamento.classList.add("hidden");
@@ -99,25 +101,31 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
     const mp            = new MercadoPago(publicKey, { locale: "pt-BR" });
     const bricksBuilder = mp.bricks();
 
+    // Desmonta o Brick anterior se existir
+    if (paymentBrickController) {
+      await paymentBrickController.unmount();
+      paymentBrickController = null;
+    }
+
     const settings = {
       initialization: {
         amount: Number(totalPedido)
-        // payer.email é opcional aqui; o Brick pergunta ao usuário
       },
 
       customization: {
         paymentMethods: {
-          creditCard   : "all",
-          debitCard    : "all",
-          bankTransfer : "none",   // PIX já é tratado separadamente
-          maxInstallments: 12
+          creditCard : "all",
+          debitCard  : "all"
+          // bankTransfer omitido = desabilitado automaticamente
+        },
+        installments: {
+          maxInstallments: 12   // ✅ posição correta
         }
       },
 
       callbacks: {
-
         onReady: () => {
-          console.log("Payment Brick carregado");
+          console.log("Payment Brick carregado com sucesso");
         },
 
         onSubmit: async ({ formData }) => {
@@ -145,9 +153,7 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
                 title             : "Pagamento aprovado!",
                 confirmButtonText : "Acompanhar",
                 confirmButtonColor: "#ff5b00"
-              }).then(() => {
-                window.location.href = "/pedidos";
-              });
+              }).then(() => { window.location.href = "/pedidos"; });
               return;
             }
 
@@ -158,13 +164,10 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
                 text              : "Acompanhe o status do seu pedido.",
                 confirmButtonText : "Acompanhar",
                 confirmButtonColor: "#ff5b00"
-              }).then(() => {
-                window.location.href = "/pedidos";
-              });
+              }).then(() => { window.location.href = "/pedidos"; });
               return;
             }
 
-            // rejected / outro status
             Swal.fire({
               icon              : "warning",
               title             : "Pagamento não aprovado",
@@ -179,22 +182,16 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
         },
 
         onError: (erro) => {
-          console.error("ERRO BRICK:", erro);
+          console.error("ERRO BRICK DETALHADO:", JSON.stringify(erro));
           Swal.fire({
             icon              : "error",
             title             : "Erro no pagamento",
-            text              : "Não foi possível carregar o pagamento.",
+            text              : erro?.message || "Não foi possível carregar o pagamento.",
             confirmButtonColor: "#ff5b00"
           });
         }
       }
     };
-
-    // Desmonta o Brick anterior se existir
-    if (paymentBrickController) {
-      paymentBrickController.unmount();
-      paymentBrickController = null;
-    }
 
     paymentBrickController = await bricksBuilder.create(
       "payment",
@@ -204,7 +201,7 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
 
   } catch (erro) {
     console.error("ERRO AO ABRIR CARTÃO:", erro);
-    Swal.fire("Erro", "Erro ao carregar pagamento com cartão.", "error");
+    Swal.fire("Erro", erro.message || "Erro ao carregar pagamento com cartão.", "error");
     areaPagamento.classList.add("hidden");
   }
 }
