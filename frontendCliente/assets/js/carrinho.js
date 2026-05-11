@@ -44,95 +44,36 @@ async function carregarConfigEntrega() {
   somenteRetirada = config.somente_retirada === 1;
 }
 
-function encontrarTelefoneUsuario(obj) {
-  if (!obj || typeof obj !== "object") return "";
-
-  const possiveisCampos = [
-    "telefone",
-    "celular",
-    "whatsapp",
-    "phone",
-    "fone",
-    "contato",
-    "numero",
-    "telefone_cliente",
-    "telefoneCliente",
-    "tel"
-  ];
-
-  for (const campo of possiveisCampos) {
-    if (obj[campo]) return obj[campo];
-  }
-
-  for (const chave in obj) {
-    const valor = obj[chave];
-
-    if (
-      typeof valor === "string" ||
-      typeof valor === "number"
-    ) {
-      const numeros = String(valor).replace(/\D/g, "");
-
-      if (numeros.length >= 10 && numeros.length <= 11) {
-        return valor;
-      }
-    }
-  }
-
-  return "";
-}
-
 function preencherUsuario() {
-
-  const nomeInput = document.getElementById("nomeCliente");
+  const nomeInput     = document.getElementById("nomeCliente");
   const telefoneInput = document.getElementById("telefoneCliente");
 
   if (nomeInput) {
-    nomeInput.value =
-      usuario?.nome ||
-      usuario?.name ||
-      "";
+    nomeInput.value = usuario?.nome || usuario?.name || "";
   }
 
   if (telefoneInput) {
-
-    const telefone =
-      usuario?.telefone ||
-      usuario?.celular ||
-      usuario?.whatsapp ||
-      "";
-
+    const telefone = usuario?.telefone || usuario?.celular || usuario?.whatsapp || "";
     telefoneInput.value = aplicarMascaraTelefone(telefone);
-
-    console.log("TELEFONE PREENCHIDO:", telefone);
   }
 }
+
 function aplicarMascaraTelefone(valor) {
   let numeros = String(valor || "").replace(/\D/g, "");
   numeros = numeros.slice(0, 11);
 
-  if (numeros.length <= 2) {
-    return numeros;
-  }
-
-  if (numeros.length <= 6) {
-    return numeros.replace(/^(\d{2})(\d{0,4})/, "($1) $2");
-  }
-
-  if (numeros.length <= 10) {
-    return numeros.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
-  }
+  if (numeros.length <= 2)  return numeros;
+  if (numeros.length <= 6)  return numeros.replace(/^(\d{2})(\d{0,4})/, "($1) $2");
+  if (numeros.length <= 10) return numeros.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
 
   return numeros.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
 }
 
 function telefoneValido(telefone) {
   const numeros = telefone.replace(/\D/g, "");
-
   if (numeros.length < 10 || numeros.length > 11) return false;
   if (/^(\d)\1+$/.test(numeros)) return false;
   if (numeros.startsWith("00")) return false;
-
   return true;
 }
 
@@ -224,29 +165,19 @@ async function carregarCarrinho() {
   }
 
   itens.forEach((item) => {
-    const precoProduto = Number(item.preco);
+    const precoProduto   = Number(item.preco);
     const totalAdicionais = Number(item.total_adicionais || 0);
-    const quantidade = Number(item.quantidade);
+    const quantidade     = Number(item.quantidade);
+    const subtotal       = (precoProduto + totalAdicionais) * quantidade;
 
-    const subtotal = (precoProduto + totalAdicionais) * quantidade;
     totalCarrinho += subtotal;
 
     listaCarrinho.innerHTML += `
       <div class="item-carrinho item-carrinho-compacto">
         <div class="info-item">
           <h4>${item.nome}</h4>
-
-          ${
-            item.adicionais_nomes
-              ? `<small><b>Adicionais:</b> ${item.adicionais_nomes}</small>`
-              : ""
-          }
-
-          ${
-            item.observacao
-              ? `<small><b>Obs:</b> ${item.observacao}</small>`
-              : ""
-          }
+          ${item.adicionais_nomes ? `<small><b>Adicionais:</b> ${item.adicionais_nomes}</small>` : ""}
+          ${item.observacao       ? `<small><b>Obs:</b> ${item.observacao}</small>` : ""}
 
           <div class="controle-qtd">
             <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
@@ -256,17 +187,9 @@ async function carregarCarrinho() {
         </div>
 
         <div class="acoes-item">
-          <button class="editar" onclick="editarItemCarrinho(${item.id}, ${item.produto_id})">
-            Editar
-          </button>
-
-          <button class="btn-lixeira" onclick="removerItem(${item.id})">
-            🗑
-          </button>
-
-          <strong class="preco-item">
-            R$ ${subtotal.toFixed(2).replace(".", ",")}
-          </strong>
+          <button class="editar" onclick="editarItemCarrinho(${item.id}, ${item.produto_id})">Editar</button>
+          <button class="btn-lixeira" onclick="removerItem(${item.id})">🗑</button>
+          <strong class="preco-item">R$ ${subtotal.toFixed(2).replace(".", ",")}</strong>
         </div>
       </div>
     `;
@@ -284,18 +207,11 @@ function renderizarTotalCarrinho() {
   areaTotal.innerHTML = `
     <div class="resumo-total">
       <p>Subtotal: <strong>${formatarMoeda(totalCarrinho)}</strong></p>
-
-      ${
-        tipoEntrega === "entrega" && taxaEntrega > 0
-          ? `<p>Taxa de entrega: <strong>${formatarMoeda(taxaEntrega)}</strong></p>`
-          : ""
-      }
-
+      ${tipoEntrega === "entrega" && taxaEntrega > 0
+        ? `<p>Taxa de entrega: <strong>${formatarMoeda(taxaEntrega)}</strong></p>`
+        : ""}
       <hr>
-
-      <p class="total-final">
-        Total: <strong>${formatarMoeda(totalFinal)}</strong>
-      </p>
+      <p class="total-final">Total: <strong>${formatarMoeda(totalFinal)}</strong></p>
     </div>
   `;
 }
@@ -316,123 +232,78 @@ cepCliente.addEventListener("input", async () => {
 
   try {
     const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-    const dados = await resposta.json();
+    const dados    = await resposta.json();
 
     if (dados.erro) {
-      Swal.fire({
-        icon: "error",
-        title: "CEP inválido",
-        text: "Digite um CEP válido.",
-        confirmButtonColor: "#ff5b00"
-      });
-
-      cepCliente.value = "";
-      ruaCliente.value = "";
-      bairroCliente.value = "";
+      Swal.fire({ icon: "error", title: "CEP inválido", text: "Digite um CEP válido.", confirmButtonColor: "#ff5b00" });
+      cepCliente.value = ruaCliente.value = bairroCliente.value = "";
       return;
     }
 
     if (dados.localidade !== "Cascavel" || dados.uf !== "PR") {
-      Swal.fire({
-        icon: "warning",
-        title: "Fora da área de entrega",
-        text: "Aceitamos somente CEP de Cascavel - PR.",
-        confirmButtonColor: "#ff5b00"
-      });
-
-      cepCliente.value = "";
-      ruaCliente.value = "";
-      bairroCliente.value = "";
+      Swal.fire({ icon: "warning", title: "Fora da área de entrega", text: "Aceitamos somente CEP de Cascavel - PR.", confirmButtonColor: "#ff5b00" });
+      cepCliente.value = ruaCliente.value = bairroCliente.value = "";
       return;
     }
 
-    ruaCliente.value = dados.logradouro || "";
-    bairroCliente.value = dados.bairro || "";
+    ruaCliente.value    = dados.logradouro || "";
+    bairroCliente.value = dados.bairro     || "";
 
     await calcularEntregaCliente();
 
-  } catch (erro) {
-    Swal.fire({
-      icon: "error",
-      title: "Erro ao buscar CEP",
-      text: "Tente novamente.",
-      confirmButtonColor: "#ff5b00"
-    });
+  } catch {
+    Swal.fire({ icon: "error", title: "Erro ao buscar CEP", text: "Tente novamente.", confirmButtonColor: "#ff5b00" });
   }
 });
 
 async function calcularEntregaCliente() {
   const bairro = bairroCliente.value.trim();
-
   if (!bairro) return;
 
-  btnEnviarPedido.disabled = true;
-  btnEnviarPedido.textContent = "Calculando entrega...";
+  btnEnviarPedido.disabled    = true;
+  btnEnviarPedido.textContent = "Calculando entrega…";
 
   const resposta = await fetch("/area-entrega/calcular", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ bairro })
+    method : "POST",
+    headers: { "Content-Type": "application/json" },
+    body   : JSON.stringify({ bairro })
   });
 
   const dados = await resposta.json();
 
+  btnEnviarPedido.disabled    = false;
+  btnEnviarPedido.textContent = "Enviar pedido";
+
   if (!resposta.ok) {
     taxaEntrega = 0;
     renderizarTotalCarrinho();
-
-    btnEnviarPedido.disabled = false;
-    btnEnviarPedido.textContent = "Enviar pedido";
-
-    Swal.fire({
-      icon: "warning",
-      title: "Fora da área de entrega",
-      text: dados.erro || "Não entregamos nesse bairro.",
-      confirmButtonColor: "#ff5b00"
-    });
-
+    Swal.fire({ icon: "warning", title: "Fora da área de entrega", text: dados.erro || "Não entregamos nesse bairro.", confirmButtonColor: "#ff5b00" });
     return;
   }
 
   taxaEntrega = Number(dados.taxa_entrega || 0);
   renderizarTotalCarrinho();
-
-  btnEnviarPedido.disabled = false;
-  btnEnviarPedido.textContent = "Enviar pedido";
 }
 
 async function alterarQuantidade(id, quantidade) {
-  if (quantidade <= 0) {
-    removerItem(id);
-    return;
-  }
+  if (quantidade <= 0) { removerItem(id); return; }
 
   await fetch(`/carrinho/item/${id}/quantidade`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ quantidade })
+    method : "PUT",
+    headers: { "Content-Type": "application/json" },
+    body   : JSON.stringify({ quantidade })
   });
 
   await carregarCarrinho();
 }
 
 async function removerItem(id) {
-  await fetch(`/carrinho/item/${id}`, {
-    method: "DELETE"
-  });
-
+  await fetch(`/carrinho/item/${id}`, { method: "DELETE" });
   await carregarCarrinho();
 }
 
 function marcarPagamento(botao) {
-  document.querySelectorAll(".opcao-pagamento").forEach((btn) => {
-    btn.classList.remove("selecionado");
-  });
-
+  document.querySelectorAll(".opcao-pagamento").forEach((btn) => btn.classList.remove("selecionado"));
   botao.classList.add("selecionado");
 }
 
@@ -456,12 +327,9 @@ btnPagamentoOnline.addEventListener("click", () => {
 
 async function escolherPagamentoOnline() {
   const { value } = await Swal.fire({
-    title: "Pagamento online",
-    input: "select",
-    inputOptions: {
-      pix: "Pix",
-      credito: "Cartão de crédito"
-    },
+    title           : "Pagamento online",
+    input           : "select",
+    inputOptions    : { pix: "Pix", credito: "Cartão de crédito" },
     inputPlaceholder: "Selecione",
     confirmButtonText: "Continuar",
     confirmButtonColor: "#ff5b00"
@@ -469,10 +337,10 @@ async function escolherPagamentoOnline() {
 
   if (!value) return;
 
-  pagamentoSelecionado = "online";
+  pagamentoSelecionado        = "online";
   detalhePagamentoSelecionado = value;
-  precisaTrocoSelecionado = false;
-  trocoParaSelecionado = null;
+  precisaTrocoSelecionado     = false;
+  trocoParaSelecionado        = null;
 
   btnEnviarPedido.classList.remove("hidden");
 }
@@ -483,26 +351,26 @@ async function escolherPagamentoPresencial(tipoPagamento) {
     input: "select",
     inputOptions: {
       dinheiro: "Dinheiro",
-      pix: "Pix",
-      credito: "Cartão de crédito",
-      debito: "Cartão de débito"
+      pix     : "Pix",
+      credito : "Cartão de crédito",
+      debito  : "Cartão de débito"
     },
-    inputPlaceholder: "Selecione",
-    confirmButtonText: "Continuar",
+    inputPlaceholder  : "Selecione",
+    confirmButtonText : "Continuar",
     confirmButtonColor: "#ff5b00"
   });
 
   if (!value) return;
 
   let precisaTroco = false;
-  let trocoPara = null;
+  let trocoPara    = null;
 
   if (value === "dinheiro") {
     const resposta = await Swal.fire({
-      title: "Precisa de troco?",
-      showDenyButton: true,
+      title            : "Precisa de troco?",
+      showDenyButton   : true,
       confirmButtonText: "Sim",
-      denyButtonText: "Não",
+      denyButtonText   : "Não",
       confirmButtonColor: "#ff5b00"
     });
 
@@ -510,23 +378,22 @@ async function escolherPagamentoPresencial(tipoPagamento) {
 
     if (precisaTroco) {
       const troco = await Swal.fire({
-        title: "Troco para quanto?",
-        input: "number",
-        inputPlaceholder: "Ex: 100",
+        title            : "Troco para quanto?",
+        input            : "number",
+        inputPlaceholder : "Ex: 100",
         confirmButtonText: "Continuar",
         confirmButtonColor: "#ff5b00"
       });
 
       if (!troco.value) return;
-
       trocoPara = troco.value;
     }
   }
 
-  pagamentoSelecionado = tipoPagamento;
+  pagamentoSelecionado        = tipoPagamento;
   detalhePagamentoSelecionado = value;
-  precisaTrocoSelecionado = precisaTroco;
-  trocoParaSelecionado = trocoPara;
+  precisaTrocoSelecionado     = precisaTroco;
+  trocoParaSelecionado        = trocoPara;
 
   btnEnviarPedido.classList.remove("hidden");
 }
@@ -546,7 +413,7 @@ btnEnviarPedido.addEventListener("click", () => {
 });
 
 async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
-  const nome = document.getElementById("nomeCliente").value.trim();
+  const nome     = document.getElementById("nomeCliente").value.trim();
   const telefone = telefoneCliente.value.trim();
 
   if (!nome || !telefone) {
@@ -555,22 +422,12 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
   }
 
   if (!telefoneValido(telefone)) {
-    Swal.fire({
-      icon: "warning",
-      title: "Telefone inválido",
-      text: "Digite um telefone válido com DDD.",
-      confirmButtonColor: "#ff5b00"
-    });
+    Swal.fire({ icon: "warning", title: "Telefone inválido", text: "Digite um telefone válido com DDD.", confirmButtonColor: "#ff5b00" });
     return;
   }
 
   if (tipoEntrega === "entrega") {
-    if (
-      !cepCliente.value ||
-      !ruaCliente.value ||
-      !bairroCliente.value ||
-      !document.getElementById("numeroCliente").value.trim()
-    ) {
+    if (!cepCliente.value || !ruaCliente.value || !bairroCliente.value || !document.getElementById("numeroCliente").value.trim()) {
       Swal.fire("Atenção", "Preencha os dados de entrega.", "warning");
       return;
     }
@@ -581,40 +438,34 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
     }
   }
 
-  btnEnviarPedido.disabled = true;
-  btnEnviarPedido.textContent = "Enviando...";
+  btnEnviarPedido.disabled    = true;
+  btnEnviarPedido.textContent = "Enviando…";
 
   const resposta = await fetch("/pedido/finalizar", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      usuario_id: usuario.id,
-      nome_cliente: nome,
-      telefone_cliente: telefone,
-      tipo_entrega: tipoEntrega,
-      tipo_pagamento: tipoPagamento,
+    method : "POST",
+    headers: { "Content-Type": "application/json" },
+    body   : JSON.stringify({
+      usuario_id             : usuario.id,
+      nome_cliente           : nome,
+      telefone_cliente       : telefone,
+      tipo_entrega           : tipoEntrega,
+      tipo_pagamento         : tipoPagamento,
       forma_pagamento_detalhe: formaDetalhe,
-
-      status_pagamento: tipoPagamento === "online"
-        ? "aguardando_pagamento"
-        : "presencial",
-
-      cep: cepCliente.value || null,
-      rua: ruaCliente.value || null,
-      bairro: bairroCliente.value || null,
-      numero: document.getElementById("numeroCliente")?.value || null,
-      complemento: document.getElementById("complementoCliente")?.value || null,
-      precisa_troco: precisaTroco,
-      troco_para: trocoPara,
-      taxa_entrega: taxaEntrega || 0
+      status_pagamento       : tipoPagamento === "online" ? "aguardando_pagamento" : "presencial",
+      cep                    : cepCliente.value || null,
+      rua                    : ruaCliente.value || null,
+      bairro                 : bairroCliente.value || null,
+      numero                 : document.getElementById("numeroCliente")?.value || null,
+      complemento            : document.getElementById("complementoCliente")?.value || null,
+      precisa_troco          : precisaTroco,
+      troco_para             : trocoPara,
+      taxa_entrega           : taxaEntrega || 0
     })
   });
 
   const dados = await resposta.json();
 
-  btnEnviarPedido.disabled = false;
+  btnEnviarPedido.disabled    = false;
   btnEnviarPedido.textContent = "Enviar pedido";
 
   if (!resposta.ok) {
@@ -626,10 +477,10 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
 
   if (tipoPagamento === "online") {
     Swal.fire({
-      icon: "success",
-      title: "Pedido criado!",
-      text: `Agora finalize o pagamento do pedido #${dados.pedido_id}.`,
-      confirmButtonText: "Pagar agora",
+      icon              : "success",
+      title             : "Pedido criado!",
+      text              : `Agora finalize o pagamento do pedido #${dados.pedido_id}.`,
+      confirmButtonText : "Pagar agora",
       confirmButtonColor: "#ff5b00"
     }).then(async () => {
       if (formaDetalhe === "pix") {
@@ -643,10 +494,10 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
   }
 
   Swal.fire({
-    icon: "success",
-    title: "Pedido enviado!",
-    text: `Pedido #${dados.pedido_id} enviado com sucesso.`,
-    confirmButtonText: "Acompanhar",
+    icon              : "success",
+    title             : "Pedido enviado!",
+    text              : `Pedido #${dados.pedido_id} enviado com sucesso.`,
+    confirmButtonText : "Acompanhar",
     confirmButtonColor: "#ff5b00"
   }).then(() => {
     window.location.href = "/pedidos";
@@ -658,44 +509,35 @@ function voltar() {
 }
 
 function formatarMoeda(valor) {
-  return Number(valor || 0).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
+  return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
+
 function salvarEstadoCarrinho() {
   const estado = {
     tipoEntrega,
-    cep: cepCliente.value,
-    rua: ruaCliente.value,
-    bairro: bairroCliente.value,
-    numero: document.getElementById("numeroCliente")?.value || "",
+    cep        : cepCliente.value,
+    rua        : ruaCliente.value,
+    bairro     : bairroCliente.value,
+    numero     : document.getElementById("numeroCliente")?.value || "",
     complemento: document.getElementById("complementoCliente")?.value || "",
     taxaEntrega
   };
-
   localStorage.setItem("estadoCarrinho", JSON.stringify(estado));
 }
 
 function restaurarEstadoCarrinho() {
   const estadoSalvo = localStorage.getItem("estadoCarrinho");
-
-  if (!estadoSalvo) {
-    selecionarRetirada();
-    return;
-  }
+  if (!estadoSalvo) { selecionarRetirada(); return; }
 
   const estado = JSON.parse(estadoSalvo);
 
   if (estado.tipoEntrega === "entrega") {
     selecionarEntrega();
-
-    cepCliente.value = estado.cep || "";
-    ruaCliente.value = estado.rua || "";
+    cepCliente.value   = estado.cep    || "";
+    ruaCliente.value   = estado.rua    || "";
     bairroCliente.value = estado.bairro || "";
-    document.getElementById("numeroCliente").value = estado.numero || "";
+    document.getElementById("numeroCliente").value     = estado.numero      || "";
     document.getElementById("complementoCliente").value = estado.complemento || "";
-
     taxaEntrega = Number(estado.taxaEntrega || 0);
     renderizarTotalCarrinho();
   } else {
@@ -705,13 +547,8 @@ function restaurarEstadoCarrinho() {
 
 async function iniciarCarrinho() {
   await carregarConfigEntrega();
-
   await carregarCarrinho();
-
-  setTimeout(() => {
-    preencherUsuario();
-  }, 100);
-
+  setTimeout(() => preencherUsuario(), 100);
   restaurarEstadoCarrinho();
 }
 
