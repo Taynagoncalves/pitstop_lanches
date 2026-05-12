@@ -131,14 +131,18 @@ async function carregarPedidos() {
 }
 
 function renderizarPedidos(lista) {
+  if (!listaPedidos) return;
+
   listaPedidos.innerHTML = "";
 
   if (!lista.length) {
-    semPedidos.style.display = "block";
+    if (semPedidos) semPedidos.style.display = "block";
     return;
   }
 
-  semPedidos.style.display = "none";
+  if (semPedidos) semPedidos.style.display = "none";
+
+  
 
   lista.forEach((pedido) => {
     const tipoEntrega =
@@ -648,6 +652,8 @@ async function aceitarPedido(id) {
   pararSomPedidoNovo();
 }
 async function carregarResumoDashboard() {
+  if (!totalPedidos || !totalPagoHoje || !totalClientes) return;
+
   const resposta = await fetch("/dashboard/resumo");
 
   if (!resposta.ok) {
