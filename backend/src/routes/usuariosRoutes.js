@@ -3,9 +3,15 @@ const router = express.Router();
 const db = require("../../models/db");
 
 // EDITAR PERFIL DO USUÁRIO
-router.put("/usuarios/:id", async (req, res) => {
+router.put("/usuarios/:id", (req, res) => {
   const { id } = req.params;
   const { nome, telefone } = req.body;
+
+  if (!id) {
+    return res.status(400).json({
+      erro: "ID do usuário não informado"
+    });
+  }
 
   if (!nome || !telefone) {
     return res.status(400).json({
@@ -13,13 +19,15 @@ router.put("/usuarios/:id", async (req, res) => {
     });
   }
 
-  if (nome.trim().length < 3) {
+  const nomeLimpo = nome.trim();
+  const telefoneLimpo = telefone.trim();
+  const telefoneNumeros = telefoneLimpo.replace(/\D/g, "");
+
+  if (nomeLimpo.length < 3) {
     return res.status(400).json({
       erro: "Nome inválido"
     });
   }
-
-  const telefoneNumeros = telefone.replace(/\D/g, "");
 
   if (
     telefoneNumeros.length < 10 ||
@@ -31,18 +39,21 @@ router.put("/usuarios/:id", async (req, res) => {
     });
   }
 
-  try {
-    const sql = `
-      UPDATE usuarios
-      SET nome = ?, telefone = ?
-      WHERE id = ?
-    `;
+  const sql = `
+    UPDATE usuarios
+    SET nome = ?, telefone = ?
+    WHERE id = ?
+  `;
 
-    const [resultado] = await db.query(sql, [
-      nome.trim(),
-      telefone.trim(),
-      id
-    ]);
+  db.query(sql, [nomeLimpo, telefoneLimpo, id], (erro, resultado) => {
+    if (erro) {
+      console.error("Erro ao atualizar perfil:", erro);
+
+      return res.status(500).json({
+        erro: "Erro interno ao atualizar perfil",
+        detalhe: erro.message
+      });
+    }
 
     if (resultado.affectedRows === 0) {
       return res.status(404).json({
@@ -54,18 +65,11 @@ router.put("/usuarios/:id", async (req, res) => {
       mensagem: "Perfil atualizado com sucesso",
       usuario: {
         id: Number(id),
-        nome: nome.trim(),
-        telefone: telefone.trim()
+        nome: nomeLimpo,
+        telefone: telefoneLimpo
       }
     });
-
-  } catch (erro) {
-    console.error("Erro ao atualizar perfil:", erro);
-
-    return res.status(500).json({
-      erro: "Erro interno ao atualizar perfil"
-    });
-  }
+  });
 });
 
 module.exports = router;
