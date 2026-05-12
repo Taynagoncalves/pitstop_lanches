@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Novo Produto</title>
+
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/admin/assets/css/admin.css">
-<link rel="stylesheet" href="/admin/assets/css/cardapio.css">
+  <link rel="stylesheet" href="/admin/assets/css/cardapio.css">
 </head>
+
 <body>
   <div class="admin-layout">
     <aside class="sidebar">
@@ -55,7 +57,7 @@
     <main class="content">
       <div class="titulo-pagina">Novo Produto</div>
 
-      <form id="formProduto" class="form-produto">
+      <form id="formProduto" class="form-produto" enctype="multipart/form-data">
         <div class="form-coluna-esquerda">
           <div class="campo">
             <label for="nome">Nome do Produto</label>
@@ -79,20 +81,21 @@
             </select>
           </div>
 
-           <div class="campo">
-           <label for="temAdicionais">Tem adicionais?</label>
-           <select id="temAdicionais" name="temAdicionais">
-           <option value="nao">Não</option>
-           <option value="sim">Sim</option>
-           </select>
-        </div>
+          <div class="campo">
+            <label for="temAdicionais">Tem adicionais?</label>
+            <select id="temAdicionais" name="temAdicionais">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
 
-           <div class="campo" id="campoGrupoAdicional" style="display: none;">
-           <label for="grupoAdicional">Grupo de adicionais</label>
-           <select id="grupoAdicional" name="grupoAdicional">
-           <option value="">Selecionar grupo</option>
-         </select>
-</div>
+          <div class="campo" id="campoGrupoAdicional" style="display: none;">
+            <label for="grupoAdicional">Grupo de adicionais</label>
+            <select id="grupoAdicional" name="grupoAdicional">
+              <option value="">Selecionar grupo</option>
+            </select>
+          </div>
+
           <div class="acoes-form">
             <button type="submit" class="btn-salvar">SALVAR PRODUTO</button>
             <a href="/admin/cardapio" class="btn-cancelar">CANCELAR</a>
@@ -109,8 +112,12 @@
       </form>
     </main>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Se essa página estiver dando erro de admin.js, remova essa linha daqui -->
   <script src="/admin/assets/js/admin.js"></script>
-  <script src="/admin/assets/js/novo-produto.js"></script>
+
+  <script src="/admin/assets/js/novo-produto.js?v=2"></script>
 </body>
 </html>

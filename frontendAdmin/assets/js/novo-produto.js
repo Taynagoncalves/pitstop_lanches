@@ -36,6 +36,7 @@ async function carregarCategorias() {
 
   } catch (erro) {
     console.error(erro);
+
     Swal.fire({
       icon: "error",
       title: "Erro",
@@ -65,6 +66,7 @@ async function carregarGruposAdicionais() {
 
   } catch (erro) {
     console.error(erro);
+
     Swal.fire({
       icon: "error",
       title: "Erro",
@@ -95,11 +97,13 @@ if (formProduto) {
   formProduto.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const nome        = document.getElementById("nome")?.value.trim();
-    const descricao   = document.getElementById("descricao")?.value.trim();
-    const preco       = document.getElementById("valor")?.value.trim();
+    const nome         = document.getElementById("nome")?.value.trim();
+    const descricao    = document.getElementById("descricao")?.value.trim();
+    const preco        = document.getElementById("valor")?.value.trim();
     const categoria_id = document.getElementById("categoria")?.value;
-    const imagem      = document.getElementById("imagem")?.files[0];
+    const imagem       = document.getElementById("imagem")?.files[0];
+
+    console.log("IMAGEM SELECIONADA:", imagem);
 
     const temAdicionalSelecionado = temAdicionais?.value === "sim";
     const grupo_adicional_id      = selectGrupoAdicional?.value;
@@ -110,6 +114,16 @@ if (formProduto) {
         icon: "warning",
         title: "Campos obrigatórios",
         text: "Preencha nome, valor e categoria.",
+        confirmButtonColor: "#ff6b00"
+      });
+      return;
+    }
+
+    if (!imagem) {
+      Swal.fire({
+        icon: "warning",
+        title: "Imagem obrigatória",
+        text: "Selecione uma imagem para o produto.",
         confirmButtonColor: "#ff6b00"
       });
       return;
@@ -127,17 +141,15 @@ if (formProduto) {
 
     // MONTAR FORM DATA
     const formData = new FormData();
+
     formData.append("nome", nome);
-    formData.append("descricao", descricao);
+    formData.append("descricao", descricao || "");
     formData.append("preco", preco);
     formData.append("categoria_id", categoria_id);
+    formData.append("imagem", imagem);
 
     if (temAdicionalSelecionado && grupo_adicional_id) {
       formData.append("grupo_adicional_id", grupo_adicional_id);
-    }
-
-    if (imagem) {
-      formData.append("imagem", imagem);
     }
 
     try {
@@ -146,17 +158,22 @@ if (formProduto) {
         body: formData
       });
 
+      const textoResposta = await resposta.text();
+
       if (!resposta.ok) {
-        const texto = await resposta.text();
-        console.error("Erro ao salvar produto:", texto);
+        console.error("Erro ao salvar produto:", textoResposta);
+
         Swal.fire({
           icon: "error",
           title: "Erro",
           text: "Erro ao salvar produto.",
           confirmButtonColor: "#ff6b00"
         });
+
         return;
       }
+
+      console.log("Produto salvo:", textoResposta);
 
       Swal.fire({
         icon: "success",
@@ -168,7 +185,8 @@ if (formProduto) {
       });
 
     } catch (erro) {
-      console.error(erro);
+      console.error("Erro de conexão:", erro);
+
       Swal.fire({
         icon: "error",
         title: "Erro de conexão",
@@ -180,6 +198,9 @@ if (formProduto) {
 }
 
 // ─── PREVIEW DE IMAGEM ────────────────────────────────────────────────────────
+// IMPORTANTE:
+// Não use uploadImagem.innerHTML = "..."
+// porque isso apaga o input file e a imagem fica NULL no banco.
 
 const inputImagem  = document.getElementById("imagem");
 const uploadImagem = document.querySelector(".upload-imagem");
@@ -192,10 +213,26 @@ if (inputImagem && uploadImagem) {
     const reader = new FileReader();
 
     reader.onload = (evento) => {
-      uploadImagem.innerHTML = `
-        <img src="${evento.target.result}" class="preview-imagem">
-        <span class="trocar-imagem">Clique para trocar imagem</span>
-      `;
+      let preview = uploadImagem.querySelector(".preview-imagem");
+      const iconeCamera = uploadImagem.querySelector(".icone-camera");
+      const textoUpload = uploadImagem.querySelector("span");
+
+      if (!preview) {
+        preview = document.createElement("img");
+        preview.className = "preview-imagem";
+        uploadImagem.appendChild(preview);
+      }
+
+      preview.src = evento.target.result;
+
+      if (iconeCamera) {
+        iconeCamera.style.display = "none";
+      }
+
+      if (textoUpload) {
+        textoUpload.textContent = "Clique para trocar imagem";
+        textoUpload.className = "trocar-imagem";
+      }
     };
 
     reader.readAsDataURL(arquivo);
