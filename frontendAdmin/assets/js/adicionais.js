@@ -18,13 +18,16 @@ function renderizar() {
   selectGrupo.innerHTML = `<option value="">Selecione</option>`;
   lista.innerHTML = "";
 
-  grupos.forEach((grupo) => {
+  grupos.forEach((grupo, indexGrupo) => {
+    const primeiroGrupo = indexGrupo === 0;
+    const ultimoGrupo = indexGrupo === grupos.length - 1;
+
     selectGrupo.innerHTML += `
       <option value="${grupo.id}">${grupo.nome}</option>
     `;
 
     const adicionaisDoGrupo = adicionais.filter(
-      (adicional) => adicional.grupo_id === grupo.id
+      (adicional) => Number(adicional.grupo_id) === Number(grupo.id)
     );
 
     lista.innerHTML += `
@@ -33,16 +36,37 @@ function renderizar() {
           <strong>${grupo.nome}</strong>
 
           <div class="acoes">
+
+            <button
+              class="btn-acao btn-mover"
+              onclick="moverGrupo(${grupo.id}, 'cima')"
+              ${primeiroGrupo ? "disabled" : ""}
+              title="Mover grupo para cima"
+            >
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+
+            <button
+              class="btn-acao btn-mover"
+              onclick="moverGrupo(${grupo.id}, 'baixo')"
+              ${ultimoGrupo ? "disabled" : ""}
+              title="Mover grupo para baixo"
+            >
+              <i class="fa-solid fa-arrow-down"></i>
+            </button>
+
             <button onclick="alterarStatusGrupo(${grupo.id}, ${grupo.ativo})">
               <i class="fa-solid ${grupo.ativo ? "fa-eye" : "fa-eye-slash"}"></i>
             </button>
-<button class="btn-acao btn-editar" onclick="editarGrupo(${grupo.id})">
-  <i class="fa-solid fa-pen"></i>
-</button>
 
-<button class="btn-acao btn-excluir" onclick="excluirGrupo(${grupo.id})">
-  <i class="fa-solid fa-trash"></i>
-</button>
+            <button class="btn-acao btn-editar" onclick="editarGrupo(${grupo.id})">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+
+            <button class="btn-acao btn-excluir" onclick="excluirGrupo(${grupo.id})">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+
           </div>
         </div>
 
@@ -50,28 +74,52 @@ function renderizar() {
           adicionaisDoGrupo.length === 0
             ? `<div class="item-adicional">Nenhum adicional cadastrado</div>`
             : adicionaisDoGrupo
-                .map(
-                  (adicional) => `
+                .map((adicional, indexAdicional) => {
+                  const primeiroAdicional = indexAdicional === 0;
+                  const ultimoAdicional =
+                    indexAdicional === adicionaisDoGrupo.length - 1;
+
+                  return `
                     <div class="item-adicional ${adicional.ativo === 0 ? "adicional-inativo" : ""}">
                       <span>${adicional.nome}</span>
                       <span>R$ ${Number(adicional.valor).toFixed(2)}</span>
 
                       <div class="acoes">
+
+                        <button
+                          class="btn-acao btn-mover"
+                          onclick="moverAdicional(${adicional.id}, ${grupo.id}, 'cima')"
+                          ${primeiroAdicional ? "disabled" : ""}
+                          title="Mover adicional para cima"
+                        >
+                          <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+
+                        <button
+                          class="btn-acao btn-mover"
+                          onclick="moverAdicional(${adicional.id}, ${grupo.id}, 'baixo')"
+                          ${ultimoAdicional ? "disabled" : ""}
+                          title="Mover adicional para baixo"
+                        >
+                          <i class="fa-solid fa-arrow-down"></i>
+                        </button>
+
                         <button onclick="alterarStatusAdicional(${adicional.id}, ${adicional.ativo})">
                           <i class="fa-solid ${adicional.ativo ? "fa-eye" : "fa-eye-slash"}"></i>
                         </button>
 
                         <button class="btn-acao btn-editar" onclick="editarAdicional(${adicional.id})">
-  <i class="fa-solid fa-pen"></i>
-</button>
+                          <i class="fa-solid fa-pen"></i>
+                        </button>
 
-<button class="btn-acao btn-excluir" onclick="excluirAdicional(${adicional.id})">
-  <i class="fa-solid fa-trash"></i>
-</button>
+                        <button class="btn-acao btn-excluir" onclick="excluirAdicional(${adicional.id})">
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+
                       </div>
                     </div>
-                  `
-                )
+                  `;
+                })
                 .join("")
         }
       </div>
@@ -79,11 +127,162 @@ function renderizar() {
   });
 }
 
+async function moverGrupo(id, direcao) {
+  const indexAtual = grupos.findIndex((grupo) => Number(grupo.id) === Number(id));
+
+  if (indexAtual === -1) return;
+
+  let novoIndex = indexAtual;
+
+  if (direcao === "cima") {
+    novoIndex = indexAtual - 1;
+  }
+
+  if (direcao === "baixo") {
+    novoIndex = indexAtual + 1;
+  }
+
+  if (novoIndex < 0 || novoIndex >= grupos.length) return;
+
+  const grupoMovido = grupos[indexAtual];
+
+  grupos.splice(indexAtual, 1);
+  grupos.splice(novoIndex, 0, grupoMovido);
+
+  renderizar();
+
+  try {
+    const ids = grupos.map((grupo) => grupo.id);
+
+    const resposta = await fetch("/grupos-adicionais/reordenar", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ ids })
+    });
+
+    if (!resposta.ok) {
+      const erro = await resposta.json();
+
+      Swal.fire({
+        icon: "error",
+        title: "Erro",
+        text: erro.erro || "Erro ao mover grupo.",
+        confirmButtonColor: "#ff6a00"
+      });
+
+      await carregarTudo();
+      return;
+    }
+
+    await carregarTudo();
+
+  } catch (erro) {
+    console.log(erro);
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao conectar com o servidor.",
+      confirmButtonColor: "#ff6a00"
+    });
+
+    await carregarTudo();
+  }
+}
+
+async function moverAdicional(id, grupoId, direcao) {
+  const adicionaisDoGrupo = adicionais.filter(
+    (adicional) => Number(adicional.grupo_id) === Number(grupoId)
+  );
+
+  const indexAtual = adicionaisDoGrupo.findIndex(
+    (adicional) => Number(adicional.id) === Number(id)
+  );
+
+  if (indexAtual === -1) return;
+
+  let novoIndex = indexAtual;
+
+  if (direcao === "cima") {
+    novoIndex = indexAtual - 1;
+  }
+
+  if (direcao === "baixo") {
+    novoIndex = indexAtual + 1;
+  }
+
+  if (novoIndex < 0 || novoIndex >= adicionaisDoGrupo.length) return;
+
+  const adicionalMovido = adicionaisDoGrupo[indexAtual];
+
+  adicionaisDoGrupo.splice(indexAtual, 1);
+  adicionaisDoGrupo.splice(novoIndex, 0, adicionalMovido);
+
+  const ids = adicionaisDoGrupo.map((adicional) => adicional.id);
+
+  adicionais = [
+    ...adicionais.filter(
+      (adicional) => Number(adicional.grupo_id) !== Number(grupoId)
+    ),
+    ...adicionaisDoGrupo
+  ];
+
+  renderizar();
+
+  try {
+    const resposta = await fetch("/adicionais/reordenar", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        grupo_id: grupoId,
+        ids
+      })
+    });
+
+    if (!resposta.ok) {
+      const erro = await resposta.json();
+
+      Swal.fire({
+        icon: "error",
+        title: "Erro",
+        text: erro.erro || "Erro ao mover adicional.",
+        confirmButtonColor: "#ff6a00"
+      });
+
+      await carregarTudo();
+      return;
+    }
+
+    await carregarTudo();
+
+  } catch (erro) {
+    console.log(erro);
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao conectar com o servidor.",
+      confirmButtonColor: "#ff6a00"
+    });
+
+    await carregarTudo();
+  }
+}
+
 document.getElementById("btnCriarGrupo").onclick = async () => {
   const nome = document.getElementById("nomeGrupo").value.trim();
 
   if (!nome) {
-    alert("Digite o nome do grupo");
+    Swal.fire({
+      icon: "warning",
+      title: "Campo obrigatório",
+      text: "Digite o nome do grupo.",
+      confirmButtonColor: "#ff6a00"
+    });
     return;
   }
 
@@ -98,8 +297,23 @@ document.getElementById("btnCriarGrupo").onclick = async () => {
   if (resposta.ok) {
     document.getElementById("nomeGrupo").value = "";
     await carregarTudo();
+
+    Swal.fire({
+      icon: "success",
+      title: "Grupo criado!",
+      showConfirmButton: false,
+      timer: 1200
+    });
+
   } else {
-    alert("Erro ao criar grupo");
+    const erro = await resposta.json();
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: erro.erro || "Erro ao criar grupo.",
+      confirmButtonColor: "#ff6a00"
+    });
   }
 };
 
@@ -109,7 +323,12 @@ document.getElementById("btnCriarAdicional").onclick = async () => {
   const grupo_id = selectGrupo.value;
 
   if (!nome || !valor || !grupo_id) {
-    alert("Preencha nome, valor e grupo");
+    Swal.fire({
+      icon: "warning",
+      title: "Campos obrigatórios",
+      text: "Preencha nome, valor e grupo.",
+      confirmButtonColor: "#ff6a00"
+    });
     return;
   }
 
@@ -130,13 +349,30 @@ document.getElementById("btnCriarAdicional").onclick = async () => {
     document.getElementById("valorAdicional").value = "";
     selectGrupo.value = "";
     await carregarTudo();
+
+    Swal.fire({
+      icon: "success",
+      title: "Adicional criado!",
+      showConfirmButton: false,
+      timer: 1200
+    });
+
   } else {
-    alert("Erro ao criar adicional");
+    const erro = await resposta.json();
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: erro.erro || "Erro ao criar adicional.",
+      confirmButtonColor: "#ff6a00"
+    });
   }
 };
 
 async function editarGrupo(id) {
-  const grupo = grupos.find((g) => g.id === id);
+  const grupo = grupos.find((g) => Number(g.id) === Number(id));
+
+  if (!grupo) return;
 
   const { value: novoNome } = await Swal.fire({
     title: "Editar grupo",
@@ -156,7 +392,7 @@ async function editarGrupo(id) {
 
   if (!novoNome) return;
 
-  await fetch(`/grupos-adicionais/${id}`, {
+  const resposta = await fetch(`/grupos-adicionais/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
@@ -166,15 +402,18 @@ async function editarGrupo(id) {
     })
   });
 
-  Swal.fire({
-    icon: "success",
-    title: "Grupo atualizado!",
-    showConfirmButton: false,
-    timer: 1400
-  });
+  if (resposta.ok) {
+    Swal.fire({
+      icon: "success",
+      title: "Grupo atualizado!",
+      showConfirmButton: false,
+      timer: 1400
+    });
 
-  carregarTudo();
+    carregarTudo();
+  }
 }
+
 async function alterarStatusGrupo(id, ativoAtual) {
   const novoStatus = ativoAtual ? 0 : 1;
 
@@ -219,7 +458,9 @@ async function excluirGrupo(id) {
 }
 
 async function editarAdicional(id) {
-  const adicional = adicionais.find((a) => a.id === id);
+  const adicional = adicionais.find((a) => Number(a.id) === Number(id));
+
+  if (!adicional) return;
 
   const { value: formValues } = await Swal.fire({
     title: "Editar adicional",
@@ -234,9 +475,17 @@ async function editarAdicional(id) {
     confirmButtonColor: "#ff6a00",
 
     preConfirm: () => {
+      const nome = document.getElementById("swalNome").value.trim();
+      const valor = document.getElementById("swalValor").value;
+
+      if (!nome || !valor) {
+        Swal.showValidationMessage("Preencha nome e valor");
+        return false;
+      }
+
       return {
-        nome: document.getElementById("swalNome").value,
-        valor: document.getElementById("swalValor").value
+        nome,
+        valor
       };
     }
   });
@@ -320,8 +569,12 @@ async function excluirAdicional(id) {
 window.editarGrupo = editarGrupo;
 window.alterarStatusGrupo = alterarStatusGrupo;
 window.excluirGrupo = excluirGrupo;
+
 window.editarAdicional = editarAdicional;
 window.alterarStatusAdicional = alterarStatusAdicional;
 window.excluirAdicional = excluirAdicional;
+
+window.moverGrupo = moverGrupo;
+window.moverAdicional = moverAdicional;
 
 carregarTudo();
