@@ -160,7 +160,15 @@ document.addEventListener("DOMContentLoaded", () => {
           })
         });
 
-        const resultado = await resposta.json();
+        let resultado = {};
+
+         try {
+          resultado = await resposta.json();
+   }     catch {
+         resultado = {
+         erro: "Resposta inválida do servidor"
+  };
+}
 
         if (!resposta.ok) {
           btnEditar.disabled = false;

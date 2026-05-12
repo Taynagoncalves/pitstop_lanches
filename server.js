@@ -14,7 +14,7 @@ const areaEntregaRoutes   = require("./backend/src/routes/areaEntregaRoutes");
 const pedidosRoutes       = require("./backend/src/routes/pedidosRoutes");
 const adminAuthRoutes     = require("./backend/src/routes/adminAuthRoutes");
 const pagamentoRoutes     = require("./backend/src/routes/pagamentoRoutes");
-
+const usuariosRoutes = require("./backend/src/routes/usuariosRoutes");
 // ─── Middlewares ──────────────────────────────────────────────────────────────
 
 app.use(express.json());
@@ -42,7 +42,8 @@ app.use("/", carrinhoRoutes);
 app.use("/", areaEntregaRoutes);
 app.use("/", pedidosRoutes);
 app.use("/", adminAuthRoutes);
-app.use("/", pagamentoRoutes);   // ← inclui PIX, cartão, webhook e /admin/api/mp-config
+app.use("/", pagamentoRoutes);
+app.use("/", usuariosRoutes);   // ← inclui PIX, cartão, webhook e /admin/api/mp-config
 
 // ─── Frontend cliente ─────────────────────────────────────────────────────────
 
