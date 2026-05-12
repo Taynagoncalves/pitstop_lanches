@@ -2,7 +2,6 @@
 <html lang="pt-BR">
 <head>
 
-
 <script>
   (function () {
     const tema = localStorage.getItem("tema") === "dark" ? "dark" : "light";
@@ -25,7 +24,9 @@
     `);
   })();
 </script>
+
   <meta charset="UTF-8">
+
   <meta
     name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
@@ -41,6 +42,7 @@
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
   >
+
 </head>
 
 <body>
@@ -50,6 +52,7 @@
     <img
       src="/assets/img/logoavenidao.png"
       class="logo-perfil"
+      alt="Logo Avenidão"
     >
 
     <div class="card-perfil">
@@ -65,7 +68,8 @@
           <p id="telefoneUsuario"></p>
         </div>
 
-        <button class="btn-editar">
+        <!-- NÃO SUME O LÁPIS -->
+        <button type="button" class="btn-editar" title="Editar perfil">
           <i class="fa-solid fa-pen"></i>
         </button>
 
@@ -83,39 +87,41 @@
         <i class="fa-solid fa-chevron-right"></i>
       </button>
 
-  
-
     </div>
-<button type="button" class="btn-sair">
-  Sair da conta
-</button>
+
+    <button type="button" class="btn-sair">
+      Sair da conta
+    </button>
+
   </div>
 
-    <footer class="menu-bottom">
+  <footer class="menu-bottom">
 
-      <a href="/home" class="menu-item" data-menu="home">
-        <img class="icon" alt="Início">
-        <span>Início</span>
-      </a>
+    <a href="/home" class="menu-item" data-menu="home">
+      <img class="icon" alt="Início">
+      <span>Início</span>
+    </a>
 
-      <a href="/pedidos" class="menu-item" data-menu="pedidos">
-        <div class="pedido-icon">
-          <img class="icon" alt="Pedidos">
-          <span id="badgePedidos" class="badge-menu">0</span>
-        </div>
-        <span>Pedidos</span>
-      </a>
+    <a href="/pedidos" class="menu-item" data-menu="pedidos">
+      <div class="pedido-icon">
+        <img class="icon" alt="Pedidos">
+        <span id="badgePedidos" class="badge-menu">0</span>
+      </div>
+      <span>Pedidos</span>
+    </a>
 
-      <a href="/perfil" class="menu-item active" data-menu="perfil">
-        <img class="icon" alt="Perfil">
-        <span>Perfil</span>
-      </a>
+    <a href="/perfil" class="menu-item active" data-menu="perfil">
+      <img class="icon" alt="Perfil">
+      <span>Perfil</span>
+    </a>
 
-    </footer>
+  </footer>
+
+  <!-- SweetAlert precisa vir ANTES do perfil.js -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <script src="/assets/js/perfil.js"></script>
-  <script src="../assets/js/tema.js"></script>
-
+  <script src="/assets/js/tema.js"></script>
 
 </body>
 </html>
