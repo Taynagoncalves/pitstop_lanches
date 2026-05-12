@@ -28,7 +28,10 @@ async function carregarCategorias() {
 
   lista.innerHTML = "";
 
-  categorias.forEach((cat) => {
+  categorias.forEach((cat, index) => {
+    const primeira = index === 0;
+    const ultima = index === categorias.length - 1;
+
     lista.innerHTML += `
       <div class="item-categoria ${
         cat.ativo === 0 ? "categoria-inativa" : ""
@@ -47,6 +50,124 @@ async function carregarCategorias() {
         <span>${cat.grupo_nome || "-"}</span>
 
         <div class="acoes">
+
+          <button
+            class="btn-acao btn-mover"
+            onclick="moverCategoria(${cat.id}, 'cima')"
+            ${primeira ? "disabled" : ""}
+            title="Mover para cima"
+          >
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-mover"
+            onclick="moverCategoria(${cat.id}, 'baixo')"
+            ${ultima ? "disabled" : ""}
+            title="Mover para baixo"
+          >
+            <i class="fa-solid fa-arrow-down"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-status ${
+              cat.ativo ? "ativo" : "inativo"
+            }"
+            onclick="alterarStatusCategoria(${cat.id}, ${cat.ativo})"
+            title="${cat.ativo ? "Desativar" : "Ativar"} categoria"
+          >
+            <i class="fa-solid ${
+              cat.ativo ? "fa-eye" : "fa-eye-slash"
+            }"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-editar"
+            onclick="editarCategoria(${cat.id})"
+            title="Editar categoria"
+          >
+            <i class="fa-solid fa-pen"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-excluir"
+            onclick="excluirCategoria(${cat.id})"
+            title="Excluir categoria"
+          >
+            <i class="fa-solid fa-trash"></i>
+          </button>
+
+        </div>
+      </div>
+    `;
+  });
+}
+
+// MOVER CATEGORIA
+async function moverCategoria(id, direcao) {
+  const indexAtual = categorias.findIndex((cat) => cat.id === id);
+
+  if (indexAtual === -1) return;
+
+  let novoIndex = indexAtual;
+
+  if (direcao === "cima") {
+    novoIndex = indexAtual - 1;
+  }
+
+  if (direcao === "baixo") {
+    novoIndex = indexAtual + 1;
+  }
+
+  if (novoIndex < 0 || novoIndex >= categorias.length) return;
+
+  const categoriaMovida = categorias[indexAtual];
+
+  categorias.splice(indexAtual, 1);
+  categorias.splice(novoIndex, 0, categoriaMovida);
+
+  lista.innerHTML = "";
+
+  categorias.forEach((cat, index) => {
+    const primeira = index === 0;
+    const ultima = index === categorias.length - 1;
+
+    lista.innerHTML += `
+      <div class="item-categoria ${
+        cat.ativo === 0 ? "categoria-inativa" : ""
+      }">
+
+        <span>${cat.nome}</span>
+
+        <span>
+          ${
+            cat.contem_adicionais
+              ? '<span class="badge badge-sim">Sim</span>'
+              : '<span class="badge badge-nao">Não</span>'
+          }
+        </span>
+
+        <span>${cat.grupo_nome || "-"}</span>
+
+        <div class="acoes">
+
+          <button
+            class="btn-acao btn-mover"
+            onclick="moverCategoria(${cat.id}, 'cima')"
+            ${primeira ? "disabled" : ""}
+            title="Mover para cima"
+          >
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-mover"
+            onclick="moverCategoria(${cat.id}, 'baixo')"
+            ${ultima ? "disabled" : ""}
+            title="Mover para baixo"
+          >
+            <i class="fa-solid fa-arrow-down"></i>
+          </button>
 
           <button
             class="btn-acao btn-status ${
@@ -77,6 +198,46 @@ async function carregarCategorias() {
       </div>
     `;
   });
+
+  try {
+    const ids = categorias.map((cat) => cat.id);
+
+    const resposta = await fetch("/categorias/reordenar", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ ids })
+    });
+
+    if (!resposta.ok) {
+      const erro = await resposta.json();
+
+      Swal.fire({
+        icon: "error",
+        title: "Erro",
+        text: erro.erro || "Erro ao mover categoria.",
+        confirmButtonColor: "#ff6a00"
+      });
+
+      await carregarCategorias();
+      return;
+    }
+
+    await carregarCategorias();
+
+  } catch (erro) {
+    console.log(erro);
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao conectar com o servidor.",
+      confirmButtonColor: "#ff6a00"
+    });
+
+    await carregarCategorias();
+  }
 }
 
 // CRIAR CATEGORIA
@@ -171,7 +332,6 @@ async function editarCategoria(id) {
       (option) => `
         <option
           value="${option.value}"
-
           ${
             Number(option.value) ===
             Number(categoria.grupo_adicional_id)
@@ -433,6 +593,9 @@ window.alterarStatusCategoria =
 
 window.excluirCategoria =
   excluirCategoria;
+
+window.moverCategoria =
+  moverCategoria;
 
 carregarGruposAdicionais();
 carregarCategorias();
