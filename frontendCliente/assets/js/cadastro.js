@@ -4,8 +4,8 @@ const termosCheck = document.getElementById("termos");
 const erroTermos = document.querySelector(".erro-termos");
 const botao = document.querySelector(".btn-primary");
 
-// começa desabilitado
-botao.disabled = true;
+// deixa o botão habilitado para conseguir mostrar o Swal caso não aceite os termos
+botao.disabled = false;
 
 // função geral
 function validarCampo(index, condicao, msgErro) {
@@ -98,7 +98,6 @@ inputs[4].addEventListener("input", () => {
 
 // TERMOS
 termosCheck.addEventListener("change", () => {
-  botao.disabled = !termosCheck.checked;
   erroTermos.style.display = "none";
 });
 
@@ -121,7 +120,7 @@ window.onclick = function (event) {
 
 window.aceitarTermos = function () {
   termosCheck.checked = true;
-  botao.disabled = false;
+  erroTermos.style.display = "none";
   fecharModal();
 };
 
@@ -183,10 +182,19 @@ form.addEventListener("submit", async (e) => {
     )
   ) valido = false;
 
-  if (!termosCheck.checked) {
-    erroTermos.style.display = "block";
-    return;
-  }
+if (!termosCheck.checked) {
+  erroTermos.style.display = "block";
+
+  Swal.fire({
+    icon: "warning",
+    title: "Atenção",
+    text: "Você precisa aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.",
+    confirmButtonText: "Entendi",
+    confirmButtonColor: "#ff5b00"
+  });
+
+  return;
+}
 
   if (!valido) return;
 
