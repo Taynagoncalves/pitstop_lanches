@@ -17,13 +17,24 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary,
   params: {
-    folder         : "produtos",
-    allowed_formats: ["jpg", "jpeg", "png", "webp"],
-    transformation : [{ width: 800, crop: "limit" }]
+    folder          : "produtos",
+    allowed_formats : ["jpg", "jpeg", "png", "webp"],
+    transformation  : [{ width: 800, crop: "limit" }]
   }
 });
 
 const upload = multer({ storage });
+
+// ─── FUNÇÃO PARA USAR ASYNC COM MYSQL2 NORMAL ────────────────────────────────
+
+function query(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.query(sql, params, (erro, resultado) => {
+      if (erro) reject(erro);
+      else resolve(resultado);
+    });
+  });
+}
 
 // ─── PEGAR URL CORRETA DA IMAGEM ──────────────────────────────────────────────
 
@@ -52,22 +63,46 @@ router.post("/produtos", upload.single("imagem"), (req, res) => {
   console.log("URL SALVA NO BANCO:", imagem);
 
   if (!nome || !preco || !categoria_id) {
-    return res.status(400).json({ erro: "Preencha os campos obrigatórios" });
+    return res.status(400).json({
+      erro: "Preencha os campos obrigatórios"
+    });
   }
 
   const sql = `
     INSERT INTO produtos
-    (nome, descricao, preco, imagem, categoria_id, grupo_adicional_id)
-    VALUES (?, ?, ?, ?, ?, ?)
+    (
+      nome,
+      descricao,
+      preco,
+      imagem,
+      categoria_id,
+      grupo_adicional_id,
+      ordem
+    )
+    SELECT ?, ?, ?, ?, ?, ?, COALESCE(MAX(ordem), 0) + 1
+    FROM produtos
+    WHERE categoria_id = ?
   `;
 
   db.query(
     sql,
-    [nome, descricao, preco, imagem, categoria_id, grupo_adicional_id],
+    [
+      nome,
+      descricao,
+      preco,
+      imagem,
+      categoria_id,
+      grupo_adicional_id,
+      categoria_id
+    ],
     (erro, resultado) => {
       if (erro) {
         console.error("ERRO AO SALVAR PRODUTO:", erro);
-        return res.status(500).json({ erro: "Erro ao salvar produto" });
+
+        return res.status(500).json({
+          erro: "Erro ao salvar produto",
+          detalhe: erro.message
+        });
       }
 
       res.status(201).json({
@@ -83,20 +118,66 @@ router.post("/produtos", upload.single("imagem"), (req, res) => {
 
 router.get("/produtos", (req, res) => {
   const sql = `
-    SELECT p.*, c.nome AS categoria_nome
+    SELECT 
+      p.*,
+      c.nome AS categoria_nome,
+      c.ordem AS categoria_ordem
     FROM produtos p
     INNER JOIN categorias c ON p.categoria_id = c.id
-    ORDER BY p.id DESC
+    ORDER BY c.ordem ASC, c.id ASC, p.ordem ASC, p.id ASC
   `;
 
   db.query(sql, (erro, resultado) => {
     if (erro) {
-      console.error(erro);
-      return res.status(500).json({ erro: "Erro ao buscar produtos" });
+      console.error("ERRO AO BUSCAR PRODUTOS:", erro);
+
+      return res.status(500).json({
+        erro: "Erro ao buscar produtos",
+        detalhe: erro.message
+      });
     }
 
     res.json(resultado);
   });
+});
+
+// ─── REORDENAR PRODUTOS ───────────────────────────────────────────────────────
+
+router.put("/produtos/reordenar", async (req, res) => {
+  const { categoria_id, ids } = req.body;
+
+  if (!categoria_id) {
+    return res.status(400).json({
+      erro: "Categoria não informada"
+    });
+  }
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return res.status(400).json({
+      erro: "Lista de produtos inválida"
+    });
+  }
+
+  try {
+    for (let i = 0; i < ids.length; i++) {
+      await query(
+        "UPDATE produtos SET ordem = ? WHERE id = ? AND categoria_id = ?",
+        [i + 1, ids[i], categoria_id]
+      );
+    }
+
+    res.json({
+      mensagem: "Ordem dos produtos atualizada com sucesso"
+    });
+
+  } catch (erro) {
+    console.error("ERRO AO REORDENAR PRODUTOS:", erro);
+
+    res.status(500).json({
+      erro: "Erro ao reordenar produtos",
+      detalhe: erro.message
+    });
+  }
 });
 
 // ─── BUSCAR UM PRODUTO ────────────────────────────────────────────────────────
@@ -117,11 +198,17 @@ router.get("/produtos/:id", (req, res) => {
   db.query(sql, [id], (erro, resultado) => {
     if (erro) {
       console.error(erro);
-      return res.status(500).json({ erro: "Erro ao buscar produto" });
+
+      return res.status(500).json({
+        erro: "Erro ao buscar produto",
+        detalhe: erro.message
+      });
     }
 
     if (resultado.length === 0) {
-      return res.status(404).json({ erro: "Produto não encontrado" });
+      return res.status(404).json({
+        erro: "Produto não encontrado"
+      });
     }
 
     res.json(resultado[0]);
@@ -149,10 +236,17 @@ router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
     db.query(sql, [nome, descricao, preco, categoria_id, imagem, id], (err) => {
       if (err) {
         console.error(err);
-        return res.status(500).json({ erro: "Erro ao atualizar produto" });
+
+        return res.status(500).json({
+          erro: "Erro ao atualizar produto",
+          detalhe: err.message
+        });
       }
 
-      res.json({ sucesso: true, imagem });
+      res.json({
+        sucesso: true,
+        imagem
+      });
     });
 
   } else {
@@ -165,10 +259,16 @@ router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
     db.query(sql, [nome, descricao, preco, categoria_id, id], (err) => {
       if (err) {
         console.error(err);
-        return res.status(500).json({ erro: "Erro ao atualizar produto" });
+
+        return res.status(500).json({
+          erro: "Erro ao atualizar produto",
+          detalhe: err.message
+        });
       }
 
-      res.json({ sucesso: true });
+      res.json({
+        sucesso: true
+      });
     });
   }
 });
@@ -185,10 +285,16 @@ router.put("/produtos/:id/status", (req, res) => {
     (erro) => {
       if (erro) {
         console.error(erro);
-        return res.status(500).json({ erro: "Erro ao alterar status" });
+
+        return res.status(500).json({
+          erro: "Erro ao alterar status",
+          detalhe: erro.message
+        });
       }
 
-      res.json({ mensagem: "Status alterado com sucesso" });
+      res.json({
+        mensagem: "Status alterado com sucesso"
+      });
     }
   );
 });
@@ -204,10 +310,16 @@ router.delete("/produtos/:id", (req, res) => {
     (erro) => {
       if (erro) {
         console.error(erro);
-        return res.status(500).json({ erro: "Erro ao excluir produto" });
+
+        return res.status(500).json({
+          erro: "Erro ao excluir produto",
+          detalhe: erro.message
+        });
       }
 
-      res.json({ mensagem: "Produto excluído com sucesso" });
+      res.json({
+        mensagem: "Produto excluído com sucesso"
+      });
     }
   );
 });

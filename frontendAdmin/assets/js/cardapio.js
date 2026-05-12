@@ -36,7 +36,9 @@ function atualizarBotaoCategoria(idCategoria) {
     btn.classList.remove("active");
   });
 
-  const botaoAtivo = document.querySelector(`.filtro-categoria[data-id="${idCategoria}"]`);
+  const botaoAtivo = document.querySelector(
+    `.filtro-categoria[data-id="${idCategoria}"]`
+  );
 
   if (botaoAtivo) {
     botaoAtivo.classList.add("active");
@@ -52,7 +54,10 @@ function filtrarCategoria(idCategoria) {
     return;
   }
 
-  const filtrados = produtos.filter((produto) => produto.categoria_id == idCategoria);
+  const filtrados = produtos.filter(
+    (produto) => Number(produto.categoria_id) === Number(idCategoria)
+  );
+
   renderizarProdutos(filtrados);
 }
 
@@ -66,90 +71,203 @@ function renderizarProdutos(lista) {
 
   semProdutos.style.display = "none";
 
-lista.forEach((produto) => {
-const imagem = produto.imagem
-  ? `${produto.imagem}?t=${Date.now()}`
-  : "/admin/assets/img/sem-imagem.png";
+  lista.forEach((produto) => {
+    const imagem = produto.imagem
+      ? `${produto.imagem}?t=${Date.now()}`
+      : "/admin/assets/img/sem-imagem.png";
 
-  listaProdutos.innerHTML += `
-    <div class="produto-card ${
-      produto.ativo ? "" : "produto-inativo"
-    }">
+    const produtosDaMesmaCategoria = produtos.filter(
+      (p) => Number(p.categoria_id) === Number(produto.categoria_id)
+    );
 
-      <div class="produto-imagem-area">
-        <img
-          src="${imagem}"
-          alt="${produto.nome}"
-          class="produto-img"
-          onerror="this.src='/admin/assets/img/sem-imagem.png'"
-        >
+    const indexNaCategoria = produtosDaMesmaCategoria.findIndex(
+      (p) => Number(p.id) === Number(produto.id)
+    );
 
-        ${
-          produto.ativo
-            ? `<span class="badge-status ativo">Ativo</span>`
-            : `<span class="badge-status inativo">Inativo</span>`
-        }
-      </div>
+    const primeiroDaCategoria = indexNaCategoria === 0;
+    const ultimoDaCategoria =
+      indexNaCategoria === produtosDaMesmaCategoria.length - 1;
 
-      <div class="produto-info">
+    listaProdutos.innerHTML += `
+      <div class="produto-card ${
+        produto.ativo ? "" : "produto-inativo"
+      }">
 
-        <div class="produto-topo">
-          <h3>${produto.nome}</h3>
+        <div class="produto-imagem-area">
+          <img
+            src="${imagem}"
+            alt="${produto.nome}"
+            class="produto-img"
+            onerror="this.src='/admin/assets/img/sem-imagem.png'"
+          >
 
-          <span class="produto-preco">
-            R$ ${Number(produto.preco)
-              .toFixed(2)
-              .replace(".", ",")}
-          </span>
+          ${
+            produto.ativo
+              ? `<span class="badge-status ativo">Ativo</span>`
+              : `<span class="badge-status inativo">Inativo</span>`
+          }
         </div>
 
-        <p>
-          ${
-            produto.descricao ||
-            "Sem descrição cadastrada."
-          }
-        </p>
+        <div class="produto-info">
+
+          <div class="produto-topo">
+            <h3>${produto.nome}</h3>
+
+            <span class="produto-preco">
+              R$ ${Number(produto.preco)
+                .toFixed(2)
+                .replace(".", ",")}
+            </span>
+          </div>
+
+          <p>
+            ${
+              produto.descricao ||
+              "Sem descrição cadastrada."
+            }
+          </p>
+
+        </div>
+
+        <div class="produto-acoes">
+
+          <button
+            class="btn-acao btn-mover"
+            onclick="moverProduto(${produto.id}, ${produto.categoria_id}, 'cima')"
+            ${primeiroDaCategoria ? "disabled" : ""}
+            title="Mover produto para cima"
+          >
+            <i class="fa-solid fa-arrow-up"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-mover"
+            onclick="moverProduto(${produto.id}, ${produto.categoria_id}, 'baixo')"
+            ${ultimoDaCategoria ? "disabled" : ""}
+            title="Mover produto para baixo"
+          >
+            <i class="fa-solid fa-arrow-down"></i>
+          </button>
+
+          <button
+            class="btn-acao btn-status ${
+              produto.ativo
+                ? "ativo"
+                : "inativo"
+            }"
+            onclick="alterarStatus(${produto.id}, ${produto.ativo})"
+            title="${produto.ativo ? "Desativar" : "Ativar"} produto"
+          >
+            <i class="fa-solid ${
+              produto.ativo
+                ? "fa-eye"
+                : "fa-eye-slash"
+            }"></i>
+          </button>
+
+          <a
+            href="/admin/editar-produto?id=${produto.id}"
+            class="btn-acao-texto btn-editar"
+            title="Editar produto"
+          >
+            <i class="fa-solid fa-pen"></i>
+            Editar
+          </a>
+
+          <button
+            class="btn-acao btn-excluir"
+            onclick="excluirProduto(${produto.id})"
+            title="Excluir produto"
+          >
+            <i class="fa-solid fa-trash"></i>
+          </button>
+
+        </div>
 
       </div>
+    `;
+  });
+}
 
-      <div class="produto-acoes">
+async function moverProduto(id, categoriaId, direcao) {
+  const produtosDaCategoria = produtos.filter(
+    (produto) => Number(produto.categoria_id) === Number(categoriaId)
+  );
 
-        <button
-          class="btn-acao btn-status ${
-            produto.ativo
-              ? "ativo"
-              : "inativo"
-          }"
+  const indexAtual = produtosDaCategoria.findIndex(
+    (produto) => Number(produto.id) === Number(id)
+  );
 
-          onclick="alterarStatus(${produto.id}, ${produto.ativo})"
-        >
-          <i class="fa-solid ${
-            produto.ativo
-              ? "fa-eye"
-              : "fa-eye-slash"
-          }"></i>
-        </button>
+  if (indexAtual === -1) return;
 
-        <a
-          href="/admin/editar-produto?id=${produto.id}"
-          class="btn-acao-texto btn-editar"
-        >
-          <i class="fa-solid fa-pen"></i>
-          Editar
-        </a>
+  let novoIndex = indexAtual;
 
-        <button
-          class="btn-acao btn-excluir"
-          onclick="excluirProduto(${produto.id})"
-        >
-          <i class="fa-solid fa-trash"></i>
-        </button>
+  if (direcao === "cima") {
+    novoIndex = indexAtual - 1;
+  }
 
-      </div>
+  if (direcao === "baixo") {
+    novoIndex = indexAtual + 1;
+  }
 
-    </div>
-  `;
-});
+  if (novoIndex < 0 || novoIndex >= produtosDaCategoria.length) return;
+
+  const produtoMovido = produtosDaCategoria[indexAtual];
+
+  produtosDaCategoria.splice(indexAtual, 1);
+  produtosDaCategoria.splice(novoIndex, 0, produtoMovido);
+
+  const ids = produtosDaCategoria.map((produto) => produto.id);
+
+  produtos = [
+    ...produtos.filter(
+      (produto) => Number(produto.categoria_id) !== Number(categoriaId)
+    ),
+    ...produtosDaCategoria
+  ];
+
+  filtrarCategoria(categoriaAtual);
+
+  try {
+    const resposta = await fetch("/produtos/reordenar", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        categoria_id: categoriaId,
+        ids
+      })
+    });
+
+    if (!resposta.ok) {
+      const erro = await resposta.json();
+
+      Swal.fire({
+        icon: "error",
+        title: "Erro",
+        text: erro.erro || "Erro ao mover produto.",
+        confirmButtonColor: "#ff6b00"
+      });
+
+      await carregarProdutos();
+      return;
+    }
+
+    await carregarProdutos();
+
+  } catch (erro) {
+    console.log(erro);
+
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Erro ao conectar com o servidor.",
+      confirmButtonColor: "#ff6b00"
+    });
+
+    await carregarProdutos();
+  }
 }
 
 async function alterarStatus(id, ativoAtual) {
@@ -194,6 +312,7 @@ async function alterarStatus(id, ativoAtual) {
     });
   }
 }
+
 async function excluirProduto(id) {
   const resultado = await Swal.fire({
     title: "Excluir produto?",
@@ -242,5 +361,10 @@ async function excluirProduto(id) {
     });
   }
 }
+
+window.moverProduto = moverProduto;
+window.alterarStatus = alterarStatus;
+window.excluirProduto = excluirProduto;
+
 carregarCategorias();
 carregarProdutos();
