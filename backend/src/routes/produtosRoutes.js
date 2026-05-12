@@ -25,6 +25,20 @@ const storage = new CloudinaryStorage({
 
 const upload = multer({ storage });
 
+// ─── PEGAR URL CORRETA DA IMAGEM ──────────────────────────────────────────────
+
+function pegarUrlImagem(file) {
+  if (!file) return null;
+
+  return (
+    file.secure_url ||
+    file.url ||
+    file.path ||
+    file.filename ||
+    null
+  );
+}
+
 // ─── CRIAR PRODUTO ────────────────────────────────────────────────────────────
 
 router.post("/produtos", upload.single("imagem"), (req, res) => {
@@ -32,8 +46,10 @@ router.post("/produtos", upload.single("imagem"), (req, res) => {
 
   grupo_adicional_id = grupo_adicional_id || null;
 
-  // ✅ req.file.path retorna a URL pública do Cloudinary
-  const imagem = req.file ? req.file.path : null;
+  const imagem = pegarUrlImagem(req.file);
+
+  console.log("ARQUIVO RECEBIDO CLOUDINARY:", req.file);
+  console.log("URL SALVA NO BANCO:", imagem);
 
   if (!nome || !preco || !categoria_id) {
     return res.status(400).json({ erro: "Preencha os campos obrigatórios" });
@@ -56,7 +72,8 @@ router.post("/produtos", upload.single("imagem"), (req, res) => {
 
       res.status(201).json({
         mensagem: "Produto salvo",
-        id: resultado.insertId
+        id: resultado.insertId,
+        imagem
       });
     }
   );
@@ -117,8 +134,10 @@ router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
   const { nome, descricao, preco, categoria_id } = req.body;
   const id = req.params.id;
 
-  // ✅ req.file.path retorna a URL pública do Cloudinary
-  const imagem = req.file ? req.file.path : null;
+  const imagem = pegarUrlImagem(req.file);
+
+  console.log("ARQUIVO RECEBIDO CLOUDINARY EDIÇÃO:", req.file);
+  console.log("URL SALVA NO BANCO EDIÇÃO:", imagem);
 
   if (imagem) {
     const sql = `
@@ -133,7 +152,7 @@ router.put("/produtos/:id", upload.single("imagem"), (req, res) => {
         return res.status(500).json({ erro: "Erro ao atualizar produto" });
       }
 
-      res.json({ sucesso: true });
+      res.json({ sucesso: true, imagem });
     });
 
   } else {
