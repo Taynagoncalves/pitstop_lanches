@@ -5,6 +5,10 @@ let paymentBrickController = null;
 async function abrirPagamentoPix(pedidoId, totalPedido) {
   const areaPagamento = document.getElementById("areaPagamentoOnline");
 
+  // Esconde o botão "Enviar pedido"
+  const btnEnviar = document.getElementById("btnEnviarPedido");
+  if (btnEnviar) btnEnviar.classList.add("hidden");
+
   areaPagamento.classList.remove("hidden");
   areaPagamento.innerHTML = `
     <h3>Pagamento Pix</h3>
@@ -44,10 +48,6 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
       <button class="btn-enviar-pedido" onclick="copiarCodigoPix()">
         Copiar código Pix
       </button>
-
-      <button class="btn-enviar-pedido" onclick="window.location.href='/pedidos'">
-        Acompanhar pedido
-      </button>
     `;
 
     iniciarVerificacaoPix(pedidoId);
@@ -57,7 +57,6 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
     areaPagamento.classList.add("hidden");
   }
 }
-
 function copiarCodigoPix() {
   const codigo = document.getElementById("codigoPix");
 
