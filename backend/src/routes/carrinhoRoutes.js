@@ -507,6 +507,7 @@ router.get("/cliente/pedidos/:usuario_id", async (req, res) => {
       SELECT *
       FROM pedidos
       WHERE usuario_id = ?
+        AND (tipo_pagamento != 'online' OR status_pagamento = 'approved')
       ORDER BY id DESC
       `,
       [usuario_id]
@@ -545,6 +546,49 @@ router.get("/cliente/pedidos/:usuario_id", async (req, res) => {
   }
 });
 
+// ATUALIZAR FORMA DE PAGAMENTO (troca após pedido criado)
+router.put("/pedido/:id/pagamento", (req, res) => {
+  const { id } = req.params;
+  const {
+    tipo_pagamento,
+    forma_pagamento_detalhe,
+    status_pagamento,
+    precisa_troco,
+    troco_para
+  } = req.body;
+
+  const sql = `
+    UPDATE pedidos
+    SET
+      tipo_pagamento          = ?,
+      forma_pagamento_detalhe = ?,
+      status_pagamento        = ?,
+      precisa_troco           = ?,
+      troco_para              = ?
+    WHERE id = ?
+  `;
+
+  db.query(
+    sql,
+    [
+      tipo_pagamento,
+      forma_pagamento_detalhe,
+      status_pagamento,
+      precisa_troco ? 1 : 0,
+      troco_para || null,
+      id
+    ],
+    (erro) => {
+      if (erro) {
+        console.log("ERRO AO ATUALIZAR PAGAMENTO:", erro);
+        return res.status(500).json({ erro: "Erro ao atualizar forma de pagamento" });
+      }
+
+      res.json({ sucesso: true });
+    }
+  );
+});
+
 // CLIENTE CONCLUIR PEDIDO
 router.put("/cliente/pedido/:id/concluir", (req, res) => {
   const { id } = req.params;
@@ -572,7 +616,8 @@ router.get("/cliente/pedidos/contador/:usuario_id", (req, res) => {
     SELECT COUNT(*) AS total
     FROM pedidos
     WHERE usuario_id = ?
-    AND status != 'concluido'
+      AND status != 'concluido'
+      AND (tipo_pagamento != 'online' OR status_pagamento = 'approved')
   `;
 
   db.query(sql, [usuario_id], (erro, resultado) => {

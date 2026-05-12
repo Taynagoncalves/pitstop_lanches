@@ -1,5 +1,5 @@
 const listaPedidos = document.getElementById("listaPedidos");
-const btnAtivos = document.getElementById("btnAtivos");
+const btnAtivos    = document.getElementById("btnAtivos");
 const btnHistorico = document.getElementById("btnHistorico");
 
 const usuario = JSON.parse(localStorage.getItem("usuario"));
@@ -42,8 +42,10 @@ async function carregarPedidos() {
     listaPedidos.innerHTML = "";
 
     const pedidosFiltrados = pedidos.filter((pedido) => {
-      const ativo = pedido.status !== "concluido";
+      // ✅ Oculta pedidos aguardando pagamento online
+      if (pedido.status_pagamento === "aguardando_pagamento") return false;
 
+      const ativo = pedido.status !== "concluido";
       if (modo === "ativos") return ativo;
       return !ativo;
     });
@@ -60,9 +62,9 @@ async function carregarPedidos() {
     pedidosFiltrados.forEach((pedido) => {
       let etapa = 1;
 
-      if (pedido.status === "preparo") etapa = 2;
-      if (pedido.status === "entrega") etapa = 3;
-      if (pedido.status === "pronto") etapa = 3;
+      if (pedido.status === "preparo")   etapa = 2;
+      if (pedido.status === "entrega")   etapa = 3;
+      if (pedido.status === "pronto")    etapa = 3;
       if (pedido.status === "concluido") etapa = 3;
 
       const ehEntrega = pedido.tipo_entrega === "entrega";
@@ -71,14 +73,9 @@ async function carregarPedidos() {
         ? ["Recebido", "Em preparo", "Saiu para entrega"]
         : ["Recebido", "Em preparo", "Pronto"];
 
-      const textoTipo = ehEntrega ? "Entrega" : "Retirada";
-
-      const formaPagamento =
-        pedido.forma_pagamento_detalhe || pedido.tipo_pagamento || "Pagamento";
-
-      const mostrarBotao =
-        pedido.status === "preparo" ||
-        pedido.status === "pronto";
+      const textoTipo       = ehEntrega ? "Entrega" : "Retirada";
+      const formaPagamento  = pedido.forma_pagamento_detalhe || pedido.tipo_pagamento || "Pagamento";
+      const mostrarBotao    = pedido.status === "preparo" || pedido.status === "pronto";
 
       let aviso = "";
 
@@ -86,16 +83,14 @@ async function carregarPedidos() {
         aviso = `
           <div class="aviso-status">
             <strong>!</strong>
-            <p>
-              Esperando a confirmação do Avenidão...
-            </p>
+            <p>Esperando a confirmação do Avenidão...</p>
           </div>
         `;
       }
 
       if (pedido.status === "preparo") {
-        if (pedido.tipo_entrega === "entrega") {
-          aviso = `
+        aviso = pedido.tipo_entrega === "entrega"
+          ? `
             <div class="aviso-status">
               <strong>!</strong>
               <p>
@@ -103,9 +98,8 @@ async function carregarPedidos() {
                 Por favor, aguarde o tempo estimado para entrega.
               </p>
             </div>
-          `;
-        } else {
-          aviso = `
+          `
+          : `
             <div class="aviso-status">
               <strong>!</strong>
               <p>
@@ -114,16 +108,13 @@ async function carregarPedidos() {
               </p>
             </div>
           `;
-        }
       }
 
       if (pedido.status === "entrega") {
         aviso = `
           <div class="aviso-status">
             <strong>!</strong>
-            <p>
-              Seu pedido saiu para entrega!
-            </p>
+            <p>Seu pedido saiu para entrega!</p>
           </div>
         `;
       }
@@ -132,9 +123,7 @@ async function carregarPedidos() {
         aviso = `
           <div class="aviso-status">
             <strong>!</strong>
-            <p>
-              Seu pedido está pronto para retirada!
-            </p>
+            <p>Seu pedido está pronto para retirada!</p>
           </div>
         `;
       }
@@ -148,18 +137,8 @@ async function carregarPedidos() {
               ? pedido.itens.map((item) => `
                   <div class="item-pedido">
                     <p>${item.quantidade} ${item.nome}</p>
-
-                    ${
-                      item.adicionais
-                        ? `<small>Adicionais: ${item.adicionais}</small>`
-                        : ""
-                    }
-
-                    ${
-                      item.observacao
-                        ? `<small>Obs: ${item.observacao}</small>`
-                        : ""
-                    }
+                    ${item.adicionais  ? `<small>Adicionais: ${item.adicionais}</small>` : ""}
+                    ${item.observacao  ? `<small>Obs: ${item.observacao}</small>`         : ""}
                   </div>
                 `).join("")
               : `<small>Itens não encontrados.</small>`
@@ -172,23 +151,24 @@ async function carregarPedidos() {
           <h3>Pedido #${pedido.id}</h3>
 
           <p class="tipo-pedido">${textoTipo}</p>
-${
-  modo === "ativos"
-    ? `
-      <div class="status-bar">
-        <div class="${etapa >= 1 ? "ativo" : ""}"></div>
-        <div class="${etapa >= 2 ? "ativo" : ""}"></div>
-        <div class="${etapa >= 3 ? "ativo" : ""}"></div>
-      </div>
 
-      <div class="status-texto">
-        <span>${textoEtapas[0]}</span>
-        <span>${textoEtapas[1]}</span>
-        <span>${textoEtapas[2]}</span>
-      </div>
-    `
-    : ""
-}
+          ${
+            modo === "ativos"
+              ? `
+                <div class="status-bar">
+                  <div class="${etapa >= 1 ? "ativo" : ""}"></div>
+                  <div class="${etapa >= 2 ? "ativo" : ""}"></div>
+                  <div class="${etapa >= 3 ? "ativo" : ""}"></div>
+                </div>
+
+                <div class="status-texto">
+                  <span>${textoEtapas[0]}</span>
+                  <span>${textoEtapas[1]}</span>
+                  <span>${textoEtapas[2]}</span>
+                </div>
+              `
+              : ""
+          }
 
           <div class="info-pagamento">
             <span>Forma de pagamento: ${formatarPagamento(formaPagamento)}</span>
@@ -208,7 +188,6 @@ ${
             mostrarBotao
               ? `
                 <div class="acoes-pedido">
-
                   <button class="btn-whatsapp" onclick="falarComLoja()">
                     Falar com a Loja
                   </button>
@@ -226,7 +205,6 @@ ${
                   <button class="btn-concluir" onclick="concluirPedidoCliente(${pedido.id})">
                     Concluir pedido
                   </button>
-
                 </div>
               `
               : ""
@@ -245,28 +223,26 @@ ${
 
 async function concluirPedidoCliente(id) {
   const result = await Swal.fire({
-    title: "Concluir pedido?",
-    text: "Tem certeza que deseja concluir este pedido?",
-    icon: "question",
-    showCancelButton: true,
+    title             : "Concluir pedido?",
+    text              : "Tem certeza que deseja concluir este pedido?",
+    icon              : "question",
+    showCancelButton  : true,
     confirmButtonColor: "#ff5b00",
-    cancelButtonColor: "#999",
-    confirmButtonText: "Sim, concluir",
-    cancelButtonText: "Cancelar"
+    cancelButtonColor : "#999",
+    confirmButtonText : "Sim, concluir",
+    cancelButtonText  : "Cancelar"
   });
 
   if (!result.isConfirmed) return;
 
-  await fetch(`/cliente/pedido/${id}/concluir`, {
-    method: "PUT"
-  });
+  await fetch(`/cliente/pedido/${id}/concluir`, { method: "PUT" });
 
   await Swal.fire({
-    title: "Pedido concluído!",
-    icon: "success",
+    title             : "Pedido concluído!",
+    icon              : "success",
     confirmButtonColor: "#ff5b00",
-    timer: 1500,
-    showConfirmButton: false
+    timer             : 1500,
+    showConfirmButton : false
   });
 
   carregarPedidos();
@@ -276,32 +252,29 @@ function falarComLoja() {
   window.open("https://wa.me/5545998269678", "_blank");
 }
 
-function formatarMoeda(valor) {
-  return Number(valor || 0).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
-}
-
-function formatarPagamento(valor) {
-  const mapa = {
-    pix: "Pix",
-    credito: "Cartão de crédito",
-    debito: "Cartão de débito",
-    dinheiro: "Dinheiro",
-    online: "Pagamento online",
-    balcao: "Pagamento no balcão",
-    entrega: "Pagamento na entrega"
-  };
-
-  return mapa[valor] || valor;
-}
 function abrirLocalizacaoLoja() {
   window.open(
     "https://www.google.com/maps/search/?api=1&query=Avenida+Papagaios+2191+Floresta+Cascavel+PR",
     "_blank"
   );
 }
-carregarPedidos();
 
+function formatarMoeda(valor) {
+  return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatarPagamento(valor) {
+  const mapa = {
+    pix     : "Pix",
+    credito : "Cartão de crédito",
+    debito  : "Cartão de débito",
+    dinheiro: "Dinheiro",
+    online  : "Pagamento online",
+    balcao  : "Pagamento no balcão",
+    entrega : "Pagamento na entrega"
+  };
+  return mapa[valor] || valor;
+}
+
+carregarPedidos();
 setInterval(carregarPedidos, 5000);

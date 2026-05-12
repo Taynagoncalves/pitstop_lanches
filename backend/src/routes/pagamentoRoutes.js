@@ -155,7 +155,19 @@ router.post("/pagamentos/processar", async (req, res) => {
     res.status(500).json({ erro: erro.message || "Erro ao processar cartão" });
   }
 });
+// No seu routes — atualiza pagamento de pedido já criado
+router.put("/pedido/:id/pagamento", (req, res) => {
+  const { tipo_pagamento, forma_pagamento_detalhe, status_pagamento, precisa_troco, troco_para } = req.body;
 
+  db.query(
+    `UPDATE pedidos SET tipo_pagamento=?, forma_pagamento_detalhe=?, status_pagamento=?, precisa_troco=?, troco_para=? WHERE id=?`,
+    [tipo_pagamento, forma_pagamento_detalhe, status_pagamento, precisa_troco, troco_para, req.params.id],
+    (err) => {
+      if (err) return res.status(500).json({ erro: "Erro ao atualizar pagamento" });
+      res.json({ sucesso: true });
+    }
+  );
+});
 // ─── Webhook ──────────────────────────────────────────────────────────────────
 // Chamado automaticamente pelo Mercado Pago quando o status do pagamento muda.
 // Só funciona em produção com APP_URL configurado com https no .env

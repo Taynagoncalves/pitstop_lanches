@@ -30,6 +30,7 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
     if (!resposta.ok) {
       Swal.fire("Erro", dados.erro || "Erro ao gerar Pix.", "error");
       areaPagamento.classList.add("hidden");
+      if (btnEnviar) btnEnviar.classList.remove("hidden");
       return;
     }
 
@@ -48,6 +49,13 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
       <button class="btn-enviar-pedido" onclick="copiarCodigoPix()">
         Copiar código Pix
       </button>
+
+      <button
+        class="btn-trocar-pagamento"
+        onclick="trocarFormaPagamento()"
+      >
+        ← Trocar forma de pagamento
+      </button>
     `;
 
     iniciarVerificacaoPix(pedidoId);
@@ -55,8 +63,10 @@ async function abrirPagamentoPix(pedidoId, totalPedido) {
     console.error("ERRO AO ABRIR PIX:", erro);
     Swal.fire("Erro", "Erro ao gerar Pix.", "error");
     areaPagamento.classList.add("hidden");
+    if (btnEnviar) btnEnviar.classList.remove("hidden");
   }
 }
+
 function copiarCodigoPix() {
   const codigo = document.getElementById("codigoPix");
 
@@ -77,14 +87,23 @@ function copiarCodigoPix() {
 async function abrirPagamentoCartao(pedidoId, totalPedido) {
   const areaPagamento = document.getElementById("areaPagamentoOnline");
 
+  // Esconde o botão "Enviar pedido"
+  const btnEnviar = document.getElementById("btnEnviarPedido");
+  if (btnEnviar) btnEnviar.classList.add("hidden");
+
   areaPagamento.classList.remove("hidden");
   areaPagamento.innerHTML = `
     <h3>Pagamento com cartão</h3>
     <div id="paymentBrick_container"></div>
+    <button
+      class="btn-trocar-pagamento"
+      onclick="trocarFormaPagamento()"
+    >
+      ← Trocar forma de pagamento
+    </button>
   `;
 
   try {
-    // Verifica se o SDK foi carregado
     if (typeof MercadoPago === "undefined") {
       throw new Error("SDK do MercadoPago não carregado. Verifique o <script> no HTML.");
     }
@@ -94,6 +113,7 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
     if (!respostaKey.ok) {
       Swal.fire("Erro", "Pagamento com cartão indisponível no momento.", "error");
       areaPagamento.classList.add("hidden");
+      if (btnEnviar) btnEnviar.classList.remove("hidden");
       return;
     }
 
@@ -125,10 +145,9 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
         paymentMethods: {
           creditCard : "all",
           debitCard  : "all"
-          // bankTransfer omitido = desabilitado por padrão
         },
         installments: {
-          maxInstallments: 12   // posição correta — fora de paymentMethods
+          maxInstallments: 12
         }
       },
 
@@ -182,7 +201,6 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
               return;
             }
 
-            // rejected / outro status
             Swal.fire({
               icon              : "warning",
               title             : "Pagamento não aprovado",
@@ -218,6 +236,7 @@ async function abrirPagamentoCartao(pedidoId, totalPedido) {
     console.error("ERRO AO ABRIR CARTÃO:", erro);
     Swal.fire("Erro", erro.message || "Erro ao carregar pagamento com cartão.", "error");
     areaPagamento.classList.add("hidden");
+    if (btnEnviar) btnEnviar.classList.remove("hidden");
   }
 }
 

@@ -536,3 +536,16 @@ body.dark .area-pagamento-online {
   width: calc(100% - 16px);
   margin: 10px 8px;
 }
+
+.btn-trocar-pagamento {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border: 2px solid #ff5b00;
+  border-radius: 10px;
+  background: transparent;
+  color: #ff5b00;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}

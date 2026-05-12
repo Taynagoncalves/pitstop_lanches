@@ -6,74 +6,73 @@ const btnRetirar = document.getElementById("btnRetirar");
 const btnEntrega = document.getElementById("btnEntrega");
 const areaEntrega = document.getElementById("areaEntrega");
 
-const cepCliente = document.getElementById("cepCliente");
-const ruaCliente = document.getElementById("ruaCliente");
-const bairroCliente = document.getElementById("bairroCliente");
-const telefoneCliente = document.getElementById("telefoneCliente");
+const cepCliente        = document.getElementById("cepCliente");
+const ruaCliente        = document.getElementById("ruaCliente");
+const bairroCliente     = document.getElementById("bairroCliente");
+const telefoneCliente   = document.getElementById("telefoneCliente");
 const campoExtraEntrega = document.querySelector(".campo-extra-entrega");
 
 const btnPagamentoEntrega = document.getElementById("btnPagamentoEntrega");
-const btnPagamentoBalcao = document.getElementById("btnPagamentoBalcao");
-const btnPagamentoOnline = document.getElementById("btnPagamentoOnline");
-const btnEnviarPedido = document.getElementById("btnEnviarPedido");
+const btnPagamentoBalcao  = document.getElementById("btnPagamentoBalcao");
+const btnPagamentoOnline  = document.getElementById("btnPagamentoOnline");
+const btnEnviarPedido     = document.getElementById("btnEnviarPedido");
 
 let totalCarrinho = 0;
-let taxaEntrega = 0;
+let taxaEntrega   = 0;
 let somenteRetirada = false;
-let tipoEntrega = "retirar";
+let tipoEntrega   = "retirar";
 
-let pagamentoSelecionado = null;
+let pagamentoSelecionado        = null;
 let detalhePagamentoSelecionado = null;
-let precisaTrocoSelecionado = false;
-let trocoParaSelecionado = null;
+let precisaTrocoSelecionado     = false;
+let trocoParaSelecionado        = null;
+
+// ─── Pedido já criado (para troca de pagamento) ───────────────────────────────
+let pedidoCriadoId    = null;
+let pedidoCriadoTotal = null;
 
 if (!usuario) {
   Swal.fire({
-    icon: "warning",
-    title: "Faça login",
-    text: "Você precisa estar logado para ver o carrinho.",
+    icon              : "warning",
+    title             : "Faça login",
+    text              : "Você precisa estar logado para ver o carrinho.",
     confirmButtonColor: "#ff5b00"
   }).then(() => {
     window.location.href = "/";
   });
 }
 
+// ─── Configuração de entrega ──────────────────────────────────────────────────
+
 async function carregarConfigEntrega() {
   const resposta = await fetch("/area-entrega/config");
-  const config = await resposta.json();
+  const config   = await resposta.json();
   somenteRetirada = config.somente_retirada === 1;
 }
+
+// ─── Usuário ──────────────────────────────────────────────────────────────────
 
 function preencherUsuario() {
   const nomeInput     = document.getElementById("nomeCliente");
   const telefoneInput = document.getElementById("telefoneCliente");
 
-  if (nomeInput) {
-    nomeInput.value = usuario?.nome || usuario?.name || "";
-  }
-
-  if (telefoneInput) {
-    const telefone = usuario?.telefone || usuario?.celular || usuario?.whatsapp || "";
-    telefoneInput.value = aplicarMascaraTelefone(telefone);
-  }
+  if (nomeInput)     nomeInput.value     = usuario?.nome || usuario?.name || "";
+  if (telefoneInput) telefoneInput.value = aplicarMascaraTelefone(usuario?.telefone || usuario?.celular || usuario?.whatsapp || "");
 }
 
 function aplicarMascaraTelefone(valor) {
-  let numeros = String(valor || "").replace(/\D/g, "");
-  numeros = numeros.slice(0, 11);
-
-  if (numeros.length <= 2)  return numeros;
-  if (numeros.length <= 6)  return numeros.replace(/^(\d{2})(\d{0,4})/, "($1) $2");
-  if (numeros.length <= 10) return numeros.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
-
-  return numeros.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
+  let n = String(valor || "").replace(/\D/g, "").slice(0, 11);
+  if (n.length <= 2)  return n;
+  if (n.length <= 6)  return n.replace(/^(\d{2})(\d{0,4})/, "($1) $2");
+  if (n.length <= 10) return n.replace(/^(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3");
+  return n.replace(/^(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3");
 }
 
 function telefoneValido(telefone) {
-  const numeros = telefone.replace(/\D/g, "");
-  if (numeros.length < 10 || numeros.length > 11) return false;
-  if (/^(\d)\1+$/.test(numeros)) return false;
-  if (numeros.startsWith("00")) return false;
+  const n = telefone.replace(/\D/g, "");
+  if (n.length < 10 || n.length > 11) return false;
+  if (/^(\d)\1+$/.test(n))            return false;
+  if (n.startsWith("00"))             return false;
   return true;
 }
 
@@ -81,11 +80,13 @@ telefoneCliente.addEventListener("input", () => {
   telefoneCliente.value = aplicarMascaraTelefone(telefoneCliente.value);
 });
 
+// ─── Pagamento ────────────────────────────────────────────────────────────────
+
 function limparPagamentoSelecionado() {
-  pagamentoSelecionado = null;
+  pagamentoSelecionado        = null;
   detalhePagamentoSelecionado = null;
-  precisaTrocoSelecionado = false;
-  trocoParaSelecionado = null;
+  precisaTrocoSelecionado     = false;
+  trocoParaSelecionado        = null;
 
   document.querySelectorAll(".opcao-pagamento").forEach((btn) => {
     btn.classList.remove("selecionado");
@@ -106,6 +107,37 @@ function atualizarPagamentos() {
   btnPagamentoOnline.classList.remove("hidden");
 }
 
+// ─── Trocar forma de pagamento (após pedido criado) ───────────────────────────
+
+window.trocarFormaPagamento = function () {
+  // Esconde área de pagamento online
+  const areaPagamento = document.getElementById("areaPagamentoOnline");
+  areaPagamento.classList.add("hidden");
+  areaPagamento.innerHTML = "";
+
+  // Desmonta o Brick do cartão se estiver ativo
+  if (window.paymentBrickController) {
+    window.paymentBrickController.unmount();
+    window.paymentBrickController = null;
+  }
+
+  // Limpa seleção visual e variáveis
+  pagamentoSelecionado        = null;
+  detalhePagamentoSelecionado = null;
+  precisaTrocoSelecionado     = false;
+  trocoParaSelecionado        = null;
+
+  document.querySelectorAll(".opcao-pagamento").forEach((btn) => {
+    btn.classList.remove("selecionado");
+  });
+
+  // Mostra botão de enviar para o cliente escolher de novo
+  btnEnviarPedido.classList.remove("hidden");
+  btnEnviarPedido.textContent = "Confirmar pagamento";
+};
+
+// ─── Tipo de entrega ──────────────────────────────────────────────────────────
+
 function selecionarRetirada() {
   tipoEntrega = "retirar";
   taxaEntrega = 0;
@@ -116,8 +148,8 @@ function selecionarRetirada() {
   areaEntrega.classList.add("hidden");
   campoExtraEntrega.classList.add("hidden");
 
-  cepCliente.value = "";
-  ruaCliente.value = "";
+  cepCliente.value    = "";
+  ruaCliente.value    = "";
   bairroCliente.value = "";
 
   atualizarPagamentos();
@@ -128,12 +160,11 @@ function selecionarRetirada() {
 function selecionarEntrega() {
   if (somenteRetirada) {
     Swal.fire({
-      icon: "warning",
-      title: "Entrega indisponível",
-      text: "Não estamos entregando no momento, somente pedidos para retirar ou consumo no local.",
+      icon              : "warning",
+      title             : "Entrega indisponível",
+      text              : "Não estamos entregando no momento, somente pedidos para retirar ou consumo no local.",
       confirmButtonColor: "#ff5b00"
     });
-
     selecionarRetirada();
     return;
   }
@@ -151,8 +182,10 @@ function selecionarEntrega() {
   renderizarTotalCarrinho();
 }
 
+// ─── Carrinho ─────────────────────────────────────────────────────────────────
+
 async function carregarCarrinho() {
-  const res = await fetch(`/carrinho/${usuario.id}`);
+  const res   = await fetch(`/carrinho/${usuario.id}`);
   const itens = await res.json();
 
   listaCarrinho.innerHTML = "";
@@ -165,10 +198,10 @@ async function carregarCarrinho() {
   }
 
   itens.forEach((item) => {
-    const precoProduto   = Number(item.preco);
+    const precoProduto    = Number(item.preco);
     const totalAdicionais = Number(item.total_adicionais || 0);
-    const quantidade     = Number(item.quantidade);
-    const subtotal       = (precoProduto + totalAdicionais) * quantidade;
+    const quantidade      = Number(item.quantidade);
+    const subtotal        = (precoProduto + totalAdicionais) * quantidade;
 
     totalCarrinho += subtotal;
 
@@ -177,7 +210,7 @@ async function carregarCarrinho() {
         <div class="info-item">
           <h4>${item.nome}</h4>
           ${item.adicionais_nomes ? `<small><b>Adicionais:</b> ${item.adicionais_nomes}</small>` : ""}
-          ${item.observacao       ? `<small><b>Obs:</b> ${item.observacao}</small>` : ""}
+          ${item.observacao       ? `<small><b>Obs:</b> ${item.observacao}</small>`               : ""}
 
           <div class="controle-qtd">
             <button onclick="alterarQuantidade(${item.id}, ${quantidade - 1})">−</button>
@@ -220,6 +253,8 @@ function editarItemCarrinho(itemId, produtoId) {
   salvarEstadoCarrinho();
   window.location.href = `/produto?id=${produtoId}&itemId=${itemId}&modo=editar&voltar=carrinho`;
 }
+
+// ─── CEP ──────────────────────────────────────────────────────────────────────
 
 cepCliente.addEventListener("input", async () => {
   const cep = cepCliente.value.replace(/\D/g, "");
@@ -285,6 +320,8 @@ async function calcularEntregaCliente() {
   renderizarTotalCarrinho();
 }
 
+// ─── Quantidade / remover ─────────────────────────────────────────────────────
+
 async function alterarQuantidade(id, quantidade) {
   if (quantidade <= 0) { removerItem(id); return; }
 
@@ -301,6 +338,8 @@ async function removerItem(id) {
   await fetch(`/carrinho/item/${id}`, { method: "DELETE" });
   await carregarCarrinho();
 }
+
+// ─── Seleção de pagamento ─────────────────────────────────────────────────────
 
 function marcarPagamento(botao) {
   document.querySelectorAll(".opcao-pagamento").forEach((btn) => btn.classList.remove("selecionado"));
@@ -327,11 +366,11 @@ btnPagamentoOnline.addEventListener("click", () => {
 
 async function escolherPagamentoOnline() {
   const { value } = await Swal.fire({
-    title           : "Pagamento online",
-    input           : "select",
-    inputOptions    : { pix: "Pix", credito: "Cartão de crédito" },
-    inputPlaceholder: "Selecione",
-    confirmButtonText: "Continuar",
+    title             : "Pagamento online",
+    input             : "select",
+    inputOptions      : { pix: "Pix", credito: "Cartão de crédito" },
+    inputPlaceholder  : "Selecione",
+    confirmButtonText : "Continuar",
     confirmButtonColor: "#ff5b00"
   });
 
@@ -347,14 +386,9 @@ async function escolherPagamentoOnline() {
 
 async function escolherPagamentoPresencial(tipoPagamento) {
   const { value } = await Swal.fire({
-    title: tipoPagamento === "entrega" ? "Pagamento na entrega" : "Pagamento no balcão",
-    input: "select",
-    inputOptions: {
-      dinheiro: "Dinheiro",
-      pix     : "Pix",
-      credito : "Cartão de crédito",
-      debito  : "Cartão de débito"
-    },
+    title             : tipoPagamento === "entrega" ? "Pagamento na entrega" : "Pagamento no balcão",
+    input             : "select",
+    inputOptions      : { dinheiro: "Dinheiro", pix: "Pix", credito: "Cartão de crédito", debito: "Cartão de débito" },
     inputPlaceholder  : "Selecione",
     confirmButtonText : "Continuar",
     confirmButtonColor: "#ff5b00"
@@ -367,10 +401,10 @@ async function escolherPagamentoPresencial(tipoPagamento) {
 
   if (value === "dinheiro") {
     const resposta = await Swal.fire({
-      title            : "Precisa de troco?",
-      showDenyButton   : true,
-      confirmButtonText: "Sim",
-      denyButtonText   : "Não",
+      title             : "Precisa de troco?",
+      showDenyButton    : true,
+      confirmButtonText : "Sim",
+      denyButtonText    : "Não",
       confirmButtonColor: "#ff5b00"
     });
 
@@ -378,10 +412,10 @@ async function escolherPagamentoPresencial(tipoPagamento) {
 
     if (precisaTroco) {
       const troco = await Swal.fire({
-        title            : "Troco para quanto?",
-        input            : "number",
-        inputPlaceholder : "Ex: 100",
-        confirmButtonText: "Continuar",
+        title             : "Troco para quanto?",
+        input             : "number",
+        inputPlaceholder  : "Ex: 100",
+        confirmButtonText : "Continuar",
         confirmButtonColor: "#ff5b00"
       });
 
@@ -398,9 +432,17 @@ async function escolherPagamentoPresencial(tipoPagamento) {
   btnEnviarPedido.classList.remove("hidden");
 }
 
+// ─── Botão enviar / confirmar ─────────────────────────────────────────────────
+
 btnEnviarPedido.addEventListener("click", () => {
   if (!pagamentoSelecionado || !detalhePagamentoSelecionado) {
     Swal.fire("Atenção", "Selecione uma forma de pagamento.", "warning");
+    return;
+  }
+
+  // Se pedido já foi criado, só reprocessa o pagamento — não cria novo pedido
+  if (pedidoCriadoId) {
+    processarPagamentoExistente();
     return;
   }
 
@@ -411,6 +453,56 @@ btnEnviarPedido.addEventListener("click", () => {
     trocoParaSelecionado
   );
 });
+
+// ─── Reprocessar pagamento de pedido já criado ────────────────────────────────
+
+async function processarPagamentoExistente() {
+  if (pagamentoSelecionado === "online") {
+    if (detalhePagamentoSelecionado === "pix") {
+      await abrirPagamentoPix(pedidoCriadoId, pedidoCriadoTotal);
+    } else {
+      await abrirPagamentoCartao(pedidoCriadoId, pedidoCriadoTotal);
+    }
+    return;
+  }
+
+  // Trocou para pagamento presencial — atualiza o pedido no backend
+  try {
+    btnEnviarPedido.disabled    = true;
+    btnEnviarPedido.textContent = "Atualizando…";
+
+    await fetch(`/pedido/${pedidoCriadoId}/pagamento`, {
+      method : "PUT",
+      headers: { "Content-Type": "application/json" },
+      body   : JSON.stringify({
+        tipo_pagamento         : pagamentoSelecionado,
+        forma_pagamento_detalhe: detalhePagamentoSelecionado,
+        status_pagamento       : "presencial",
+        precisa_troco          : precisaTrocoSelecionado,
+        troco_para             : trocoParaSelecionado
+      })
+    });
+
+    Swal.fire({
+      icon              : "success",
+      title             : "Pedido atualizado!",
+      text              : `Pedido #${pedidoCriadoId} confirmado.`,
+      confirmButtonText : "Acompanhar",
+      confirmButtonColor: "#ff5b00"
+    }).then(() => {
+      window.location.href = "/pedidos";
+    });
+
+  } catch (erro) {
+    console.error(erro);
+    Swal.fire("Erro", "Não foi possível atualizar o pagamento.", "error");
+  } finally {
+    btnEnviarPedido.disabled    = false;
+    btnEnviarPedido.textContent = "Confirmar pagamento";
+  }
+}
+
+// ─── Finalizar pedido (novo) ──────────────────────────────────────────────────
 
 async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
   const nome     = document.getElementById("nomeCliente").value.trim();
@@ -475,6 +567,10 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
 
   const totalFinal = totalCarrinho + (taxaEntrega || 0);
 
+  // Guarda o pedido criado para permitir troca de pagamento
+  pedidoCriadoId    = dados.pedido_id;
+  pedidoCriadoTotal = totalFinal;
+
   if (tipoPagamento === "online") {
     Swal.fire({
       icon              : "success",
@@ -503,6 +599,8 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
     window.location.href = "/pedidos";
   });
 }
+
+// ─── Utilitários ──────────────────────────────────────────────────────────────
 
 function voltar() {
   window.location.href = "/home";
@@ -533,10 +631,10 @@ function restaurarEstadoCarrinho() {
 
   if (estado.tipoEntrega === "entrega") {
     selecionarEntrega();
-    cepCliente.value   = estado.cep    || "";
-    ruaCliente.value   = estado.rua    || "";
+    cepCliente.value    = estado.cep    || "";
+    ruaCliente.value    = estado.rua    || "";
     bairroCliente.value = estado.bairro || "";
-    document.getElementById("numeroCliente").value     = estado.numero      || "";
+    document.getElementById("numeroCliente").value      = estado.numero      || "";
     document.getElementById("complementoCliente").value = estado.complemento || "";
     taxaEntrega = Number(estado.taxaEntrega || 0);
     renderizarTotalCarrinho();
@@ -544,6 +642,8 @@ function restaurarEstadoCarrinho() {
     selecionarRetirada();
   }
 }
+
+// ─── Iniciar ──────────────────────────────────────────────────────────────────
 
 async function iniciarCarrinho() {
   await carregarConfigEntrega();
