@@ -29,6 +29,7 @@
     "multer-storage-cloudinary": "^4.0.0",
     "mysql2": "^3.22.3",
     "nodemailer": "^8.0.7",
-    "path": "^0.12.7"
+    "path": "^0.12.7",
+    "resend": "^6.12.3"
   }
 }
