@@ -44,13 +44,17 @@ function configurarOlho(idInput, idIcone) {
   const input = document.getElementById(idInput);
   const icon = document.getElementById(idIcone);
 
+  if (!input || !icon) return;
+
   icon.addEventListener("click", () => {
     if (input.type === "password") {
       input.type = "text";
-      icon.classList.replace("fa-eye", "fa-eye-slash");
+      icon.classList.remove("fa-eye");
+      icon.classList.add("fa-eye-slash");
     } else {
       input.type = "password";
-      icon.classList.replace("fa-eye-slash", "fa-eye");
+      icon.classList.remove("fa-eye-slash");
+      icon.classList.add("fa-eye");
     }
   });
 }
@@ -73,7 +77,7 @@ async function validarToken() {
       });
     }
   } catch (erro) {
-    console.error(erro);
+    console.error("Erro ao validar token:", erro);
   }
 }
 
@@ -120,7 +124,6 @@ btnRedefinirSenha.addEventListener("click", async () => {
         text: data.erro || "Erro ao redefinir senha.",
         confirmButtonColor: "#ff5b00"
       });
-
       return;
     }
 
