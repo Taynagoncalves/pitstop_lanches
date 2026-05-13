@@ -14,13 +14,30 @@ router.get("/area-entrega/config", (req, res) => {
   });
 });
 
-// ALTERAR SOMENTE RETIRADA
+// ALTERAR CONFIGURAÇÃO
 router.put("/area-entrega/config", (req, res) => {
-  const { somente_retirada } = req.body;
+  const {
+    somente_retirada,
+    tempo_retirada,
+    tempo_entrega
+  } = req.body;
+
+  const sql = `
+    UPDATE configuracoes_entrega
+    SET 
+      somente_retirada = ?,
+      tempo_retirada = ?,
+      tempo_entrega = ?
+    WHERE id = 1
+  `;
 
   db.query(
-    "UPDATE configuracoes_entrega SET somente_retirada = ? WHERE id = 1",
-    [somente_retirada],
+    sql,
+    [
+      somente_retirada ? 1 : 0,
+      tempo_retirada || "20 a 30 minutos",
+      tempo_entrega || "40 a 60 minutos"
+    ],
     (erro) => {
       if (erro) {
         console.log(erro);

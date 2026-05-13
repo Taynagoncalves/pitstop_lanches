@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>Área de Entrega</title>
-   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/admin/assets/css/admin.css">
   <link rel="stylesheet" href="/admin/assets/css/area-entrega.css">
 </head>
-<body>
 
+<body>
 <div class="admin-layout">
   <aside class="sidebar">
     <div class="loja-status">
@@ -24,36 +25,35 @@
       <img src="/admin/assets/img/logoavenidao.png" alt="Logo">
     </div>
 
-     <nav class="menu">
-        <a href="/admin/index" >
-          <img src="/admin/assets/icons/sino.png" alt="">
-          <span>Ver Pedidos</span>
-        </a>
+    <nav class="menu">
+      <a href="/admin/index">
+        <img src="/admin/assets/icons/sino.png" alt="">
+        <span>Ver Pedidos</span>
+      </a>
 
-        <a href="/admin/cardapio">
-          <img src="/admin/assets/icons/cardapio.png" alt="">
-          <span>Cardápio</span>
-        </a>
+      <a href="/admin/cardapio">
+        <img src="/admin/assets/icons/cardapio.png" alt="">
+        <span>Cardápio</span>
+      </a>
 
-        <a href="/admin/categorias">
-          <img src="/admin/assets/icons/categoria.png" alt="">
-          <span>Categorias</span>
-        </a>
+      <a href="/admin/categorias">
+        <img src="/admin/assets/icons/categoria.png" alt="">
+        <span>Categorias</span>
+      </a>
 
-        <a href="/admin/adicionais">
-          <img src="/admin/assets/icons/botao-mais.png" alt="">
-          <span>Adicionais</span>
-        </a>
+      <a href="/admin/adicionais">
+        <img src="/admin/assets/icons/botao-mais.png" alt="">
+        <span>Adicionais</span>
+      </a>
 
-        <a href="/admin/area-entrega"class="active">
-          <img src="/admin/assets/icons/entrega.png" alt="">
-          <span>Área de entrega</span>
-        </a>
-      </nav>
-    </aside>
+      <a href="/admin/area-entrega" class="active">
+        <img src="/admin/assets/icons/entrega.png" alt="">
+        <span>Área de entrega</span>
+      </a>
+    </nav>
+  </aside>
 
   <main class="content">
-
     <div class="topo-entrega">
       <label class="somente-retirada">
         <span>Somente para retirada</span>
@@ -62,42 +62,60 @@
       </label>
     </div>
 
-<div class="titulo-pagina">Área de Entrega</div>
+    <div class="titulo-pagina">Área de Entrega</div>
 
-<section class="box">
-  <h3>Adicionar bairro de entrega</h3>
+    <section class="box">
+      <h3>Tempo estimado dos pedidos</h3>
 
-  <div class="form-faixa">
-    <div>
-      <label>Bairro</label>
-      <input id="bairroEntrega" type="text" placeholder="Ex: Floresta">
-    </div>
+      <div class="form-tempo">
+        <div>
+          <label>Tempo para retirada</label>
+          <input id="tempoRetirada" type="text" placeholder="Ex: 20 a 30 minutos">
+        </div>
 
-    <div>
-      <label>Valor da entrega</label>
-      <input id="valorBairro" type="number" step="0.01" placeholder="Ex: 5.00">
-    </div>
+        <div>
+          <label>Tempo para entrega</label>
+          <input id="tempoEntrega" type="text" placeholder="Ex: 40 a 60 minutos">
+        </div>
 
-    <button id="btnAdicionarBairro">ADICIONAR BAIRRO</button>
-  </div>
-</section>
+        <button id="btnSalvarTempo" type="button">SALVAR TEMPOS</button>
+      </div>
+    </section>
 
-<section class="box">
-  <h3>Bairros atendidos</h3>
+    <section class="box">
+      <h3>Adicionar bairro de entrega</h3>
 
-  <div class="cabecalho-tabela">
-    <strong>Bairro</strong>
-    <strong>Valor</strong>
-    <strong></strong>
-  </div>
+      <div class="form-faixa">
+        <div>
+          <label>Bairro</label>
+          <input id="bairroEntrega" type="text" placeholder="Ex: Floresta">
+        </div>
 
-  <div id="listaBairros"></div>
-</section>
+        <div>
+          <label>Valor da entrega</label>
+          <input id="valorBairro" type="number" step="0.01" placeholder="Ex: 5.00">
+        </div>
 
+        <button id="btnAdicionarBairro" type="button">ADICIONAR BAIRRO</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>Bairros atendidos</h3>
+
+      <div class="cabecalho-tabela">
+        <strong>Bairro</strong>
+        <strong>Valor</strong>
+        <strong></strong>
+      </div>
+
+      <div id="listaBairros"></div>
+    </section>
   </main>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="/admin/assets/js/admin.js"></script>
-<script src="/admin/assets/js/area-entrega.js"></script>
+<script src="/admin/assets/js/area-entrega.js?v=2"></script>
 </body>
 </html>

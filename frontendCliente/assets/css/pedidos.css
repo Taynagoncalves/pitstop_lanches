@@ -305,3 +305,14 @@ body.dark .detalhes-itens {
 body.dark .item-pedido small {
   color: #aaa;
 }
+
+.tempo-estimado-pedido {
+  margin: 2px 0 10px;
+  font-size: 13px;
+  color: #bdbdbd;
+}
+
+.tempo-estimado-pedido strong {
+  color: #ff5b00;
+  font-weight: 800;
+}

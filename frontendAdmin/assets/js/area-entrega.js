@@ -1,26 +1,88 @@
 const somenteRetirada = document.getElementById("somenteRetirada");
 
+const tempoRetirada = document.getElementById("tempoRetirada");
+const tempoEntrega = document.getElementById("tempoEntrega");
+const btnSalvarTempo = document.getElementById("btnSalvarTempo");
+
 const bairroEntrega = document.getElementById("bairroEntrega");
 const valorBairro = document.getElementById("valorBairro");
 const btnAdicionarBairro = document.getElementById("btnAdicionarBairro");
 const listaBairros = document.getElementById("listaBairros");
 
+let configAtual = {
+  somente_retirada: 0,
+  tempo_retirada: "20 a 30 minutos",
+  tempo_entrega: "40 a 60 minutos"
+};
+
 async function carregarConfig() {
   const resposta = await fetch("/area-entrega/config");
   const config = await resposta.json();
 
-  somenteRetirada.checked = config.somente_retirada === 1;
+  configAtual = {
+    somente_retirada: config.somente_retirada || 0,
+    tempo_retirada: config.tempo_retirada || "20 a 30 minutos",
+    tempo_entrega: config.tempo_entrega || "40 a 60 minutos"
+  };
+
+  somenteRetirada.checked = configAtual.somente_retirada === 1;
+
+  if (tempoRetirada) {
+    tempoRetirada.value = configAtual.tempo_retirada;
+  }
+
+  if (tempoEntrega) {
+    tempoEntrega.value = configAtual.tempo_entrega;
+  }
 }
 
 async function salvarConfig() {
-  await fetch("/area-entrega/config", {
+  const resposta = await fetch("/area-entrega/config", {
     method: "PUT",
     headers: {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      somente_retirada: somenteRetirada.checked ? 1 : 0
+      somente_retirada: somenteRetirada.checked ? 1 : 0,
+      tempo_retirada: tempoRetirada?.value.trim() || configAtual.tempo_retirada,
+      tempo_entrega: tempoEntrega?.value.trim() || configAtual.tempo_entrega
     })
+  });
+
+  if (!resposta.ok) {
+    Swal.fire({
+      icon: "error",
+      title: "Erro",
+      text: "Não foi possível salvar as configurações.",
+      confirmButtonColor: "#ff5b00"
+    });
+    return;
+  }
+
+  await carregarConfig();
+}
+
+if (btnSalvarTempo) {
+  btnSalvarTempo.addEventListener("click", async () => {
+    if (!tempoRetirada.value.trim() || !tempoEntrega.value.trim()) {
+      Swal.fire({
+        icon: "warning",
+        title: "Campos obrigatórios",
+        text: "Preencha o tempo de retirada e o tempo de entrega.",
+        confirmButtonColor: "#ff5b00"
+      });
+
+      return;
+    }
+
+    await salvarConfig();
+
+    Swal.fire({
+      icon: "success",
+      title: "Tempos salvos!",
+      showConfirmButton: false,
+      timer: 1400
+    });
   });
 }
 
@@ -139,7 +201,9 @@ async function excluirBairro(id) {
   }
 }
 
-somenteRetirada.addEventListener("change", salvarConfig);
+somenteRetirada.addEventListener("change", async () => {
+  await salvarConfig();
+});
 
 window.excluirBairro = excluirBairro;
 
