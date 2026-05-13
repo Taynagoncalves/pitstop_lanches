@@ -44,8 +44,23 @@ btnEnviarRecuperacao.addEventListener("click", async () => {
       body: JSON.stringify({ email })
     });
 
-    const data = await resposta.json();
+    const texto = await resposta.text();
 
+let data;
+try {
+  data = JSON.parse(texto);
+} catch {
+  console.error("Resposta não JSON do servidor:", texto);
+
+  Swal.fire({
+    icon: "error",
+    title: "Erro no servidor",
+    text: "O servidor retornou erro. Verifique os logs do Render.",
+    confirmButtonColor: "#ff5b00"
+  });
+
+  return;
+}
     if (!resposta.ok) {
       Swal.fire({
         icon: "error",
