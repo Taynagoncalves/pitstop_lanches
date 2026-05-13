@@ -3,30 +3,28 @@ const router = express.Router();
 const db = require("../../models/db");
 const crypto = require("crypto");
 const bcrypt = require("bcrypt");
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
 const { register, login } = require("../controllers/authController");
 
 router.post("/register", register);
 router.post("/login", login);
 
-// ─── CONFIGURAÇÃO DO EMAIL ───────────────────────────────────────────────────
+// ─── CONFIGURAÇÃO DO RESEND ──────────────────────────────────────────────────
 
-function criarTransporterEmail() {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error("EMAIL_USER ou EMAIL_PASS não configurado no .env");
+function criarClienteEmail() {
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY não configurada no .env");
   }
 
-  return nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS
-    }
-  });
+  return new Resend(process.env.RESEND_API_KEY);
 }
 
-// ─── ESQUECI MINHA SENHA ──────────────────────────────────────────────────────
+function getEmailFrom() {
+  return process.env.EMAIL_FROM || "Pedidos Online <onboarding@resend.dev>";
+}
+
+// ─── ESQUECI MINHA SENHA ─────────────────────────────────────────────────────
 
 router.post("/esqueci-senha", async (req, res) => {
   try {
@@ -45,7 +43,7 @@ router.post("/esqueci-senha", async (req, res) => {
       [emailLimpo]
     );
 
-    // Retorno genérico por segurança
+    // Resposta genérica por segurança
     if (!usuarios.length) {
       return res.json({
         mensagem: "Se este e-mail estiver cadastrado, enviaremos um link para redefinir a senha."
@@ -68,55 +66,70 @@ router.post("/esqueci-senha", async (req, res) => {
     );
 
     const appUrl = process.env.APP_URL || "http://localhost:8000";
-
     const link = `${appUrl}/redefinir-senha?token=${token}`;
 
-    const transporter = criarTransporterEmail();
+    const resend = criarClienteEmail();
 
-    await transporter.sendMail({
-      from: `"Avenidão Container" <${process.env.EMAIL_USER}>`,
+    const { data, error } = await resend.emails.send({
+      from: getEmailFrom(),
       to: usuario.email,
-      subject: "Redefinição de senha - Avenidão Container",
+      subject: "Redefinição de senha",
       html: `
-        <div style="font-family: Arial, sans-serif; line-height: 1.5;">
-          <h2>Redefinição de senha</h2>
+        <div style="font-family: Arial, sans-serif; line-height: 1.5; color: #222;">
+          <h2 style="color:#d32f2f;">Redefinição de senha</h2>
 
           <p>Olá, ${usuario.nome || "cliente"}.</p>
 
           <p>Recebemos uma solicitação para redefinir sua senha.</p>
 
-          <p>
-            Clique no botão abaixo para criar uma nova senha:
-          </p>
+          <p>Clique no botão abaixo para criar uma nova senha:</p>
 
           <p>
             <a href="${link}"
-               style="background:#d32f2f;color:#fff;padding:12px 18px;text-decoration:none;border-radius:8px;display:inline-block;">
+               style="
+                background:#d32f2f;
+                color:#fff;
+                padding:12px 18px;
+                text-decoration:none;
+                border-radius:8px;
+                display:inline-block;
+                font-weight:bold;
+               ">
               Redefinir senha
             </a>
           </p>
 
-          <p>Este link expira em 30 minutos.</p>
+          <p>Este link expira em <b>30 minutos</b>.</p>
 
           <p>Se você não solicitou isso, ignore este e-mail.</p>
         </div>
       `
     });
 
-    res.json({
+    if (error) {
+      console.error("ERRO RESEND:", error);
+
+      return res.status(500).json({
+        erro: "Erro ao enviar e-mail de recuperação."
+      });
+    }
+
+    console.log("EMAIL DE RECUPERAÇÃO ENVIADO:", data);
+
+    return res.json({
       mensagem: "Se este e-mail estiver cadastrado, enviaremos um link para redefinir a senha."
     });
 
   } catch (erro) {
     console.error("ERRO ESQUECI SENHA:", erro);
 
-    res.status(500).json({
+    return res.status(500).json({
       erro: "Erro ao solicitar redefinição de senha."
     });
   }
 });
 
-// ─── VALIDAR TOKEN ────────────────────────────────────────────────────────────
+// ─── VALIDAR TOKEN ───────────────────────────────────────────────────────────
 
 router.get("/validar-token-senha/:token", async (req, res) => {
   try {
@@ -139,20 +152,20 @@ router.get("/validar-token-senha/:token", async (req, res) => {
       });
     }
 
-    res.json({
+    return res.json({
       valido: true
     });
 
   } catch (erro) {
     console.error("ERRO VALIDAR TOKEN:", erro);
 
-    res.status(500).json({
+    return res.status(500).json({
       erro: "Erro ao validar link."
     });
   }
 });
 
-// ─── REDEFINIR SENHA ──────────────────────────────────────────────────────────
+// ─── REDEFINIR SENHA ─────────────────────────────────────────────────────────
 
 router.post("/redefinir-senha", async (req, res) => {
   try {
@@ -202,20 +215,20 @@ router.post("/redefinir-senha", async (req, res) => {
       [senhaCriptografada, usuario.id]
     );
 
-    res.json({
+    return res.json({
       mensagem: "Senha redefinida com sucesso."
     });
 
   } catch (erro) {
     console.error("ERRO REDEFINIR SENHA:", erro);
 
-    res.status(500).json({
+    return res.status(500).json({
       erro: "Erro ao redefinir senha."
     });
   }
 });
 
-// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
 
 router.get("/dashboard/resumo", (req, res) => {
   const sql = `
@@ -234,10 +247,13 @@ router.get("/dashboard/resumo", (req, res) => {
   db.query(sql, (erro, resultado) => {
     if (erro) {
       console.log("ERRO DASHBOARD:", erro);
-      return res.status(500).json({ erro: "Erro ao buscar resumo" });
+
+      return res.status(500).json({
+        erro: "Erro ao buscar resumo"
+      });
     }
 
-    res.json(resultado[0]);
+    return res.json(resultado[0]);
   });
 });
 
