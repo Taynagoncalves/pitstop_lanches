@@ -338,3 +338,9 @@ input, select, textarea {
   align-items: center;
   justify-content: center;
 }
+.texto-recuperar {
+  font-size: 13px;
+  color: #555;
+  margin: 8px 0 18px;
+  line-height: 1.4;
+}

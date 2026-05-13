@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script>
+    (function () {
+      const tema = localStorage.getItem("tema") === "dark" ? "dark" : "light";
+
+      document.documentElement.className = tema + " theme-loading";
+      document.documentElement.style.backgroundColor = tema === "dark" ? "#000" : "#fff";
+
+      document.write(`
+        <style>
+          html, body {
+            margin: 0;
+            padding: 0;
+            background: ${tema === "dark" ? "#000" : "#fff"} !important;
+          }
+
+          html.theme-loading body {
+            visibility: hidden !important;
+          }
+        </style>
+      `);
+    })();
+  </script>
+
+  <meta charset="UTF-8">
+  <title>Esqueci minha senha</title>
+
+  <link rel="stylesheet" href="../assets/css/login.css">
+  <link rel="stylesheet" href="/assets/css/tema.css">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="container">
+    <button id="btnTema" class="btn-tema login-tema">
+      <img id="iconeTema" src="/assets/icons/modo-noturno.png" alt="Tema">
+    </button>
+
+    <div class="logo">
+      <img src="../assets/img/logoavenidao.png" alt="Logo">
+    </div>
+
+    <div class="login-box">
+      <h2>Recuperar senha</h2>
+
+      <p class="texto-recuperar">
+        Informe seu e-mail para receber o link de redefinição.
+      </p>
+
+      <div class="input-group">
+        <i class="fa-solid fa-envelope"></i>
+        <input type="email" id="emailRecuperacao" placeholder="Seu e-mail">
+      </div>
+
+      <p class="erro-msg" id="erroEmail">Email obrigatório</p>
+
+      <button class="btn-primary" id="btnEnviarRecuperacao">
+        ENVIAR LINK
+      </button>
+
+      <a href="/" class="link">Voltar para o login</a>
+    </div>
+
+    <div class="footer"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../assets/js/esqueci-senha.js"></script>
+  <script src="../assets/js/tema.js"></script>
+</body>
+</html>

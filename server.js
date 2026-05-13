@@ -52,6 +52,13 @@ app.use(express.static(path.join(__dirname, "frontendCliente")));
 app.get("/",        (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/login.html")));
 app.get("/cadastro",(req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/cadastro.html")));
 app.get("/home",    (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/home.html")));
+app.get("/esqueci-senha", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendCliente/pages/esqueci-senha.html"));
+});
+
+app.get("/redefinir-senha", (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendCliente/pages/redefinir-senha.html"));
+});
 app.get("/produto", (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/produto.html")));
 app.get("/carrinho",(req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/carrinho.html")));
 app.get("/pedidos", (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/pedidos.html")));
