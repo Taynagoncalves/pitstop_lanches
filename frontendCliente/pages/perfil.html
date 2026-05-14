@@ -38,6 +38,45 @@
   <link rel="stylesheet" href="/assets/css/home.css">
   <link rel="stylesheet" href="/assets/css/tema.css">
 
+  <style>
+    .view-visitante {
+      padding: 0 20px;
+      margin-top: 10px;
+    }
+
+    .acoes-visitante {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 20px;
+      margin-top: 24px;
+    }
+
+    .btn-login-perfil {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #ff5b00;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-cadastro-perfil {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #b71c1c;
+      border-radius: 12px;
+      background: transparent;
+      color: #b71c1c;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+
   <link
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
@@ -55,43 +94,63 @@
       alt="Logo Avenidão"
     >
 
-    <div class="card-perfil">
-
-      <div class="topo-perfil">
-
-        <div class="foto-perfil">
-          <i class="fa-solid fa-user"></i>
+    <!-- ─── Visitante (não logado) ─────────────────────────────────────── -->
+    <div id="viewVisitante" class="view-visitante" style="display:none;">
+      <div class="card-perfil">
+        <div class="topo-perfil">
+          <div class="foto-perfil">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="info-perfil">
+            <h2>Olá, visitante!</h2>
+            <p>Entre ou cadastre-se para acompanhar seus pedidos.</p>
+          </div>
         </div>
-
-        <div class="info-perfil">
-          <h2 id="nomeUsuario"></h2>
-          <p id="telefoneUsuario"></p>
-        </div>
-
-        <!-- NÃO SUME O LÁPIS -->
-        <button type="button" class="btn-editar" title="Editar perfil">
-          <i class="fa-solid fa-pen"></i>
-        </button>
-
       </div>
 
+      <div class="acoes-visitante">
+        <button class="btn-login-perfil" onclick="window.location.href='/login'">
+          Fazer login
+        </button>
+        <button class="btn-cadastro-perfil" onclick="window.location.href='/cadastro'">
+          Cadastrar-se
+        </button>
+      </div>
     </div>
 
-    <div class="acoes-perfil">
+    <!-- ─── Logado ────────────────────────────────────────────────────── -->
+    <div id="viewLogado" style="display:none;">
 
-      <button class="item-perfil" onclick="window.location.href='/pedidos'">
-        <i class="fa-solid fa-bag-shopping"></i>
+      <div class="card-perfil">
+        <div class="topo-perfil">
+          <div class="foto-perfil">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div class="info-perfil">
+            <h2 id="nomeUsuario"></h2>
+            <p id="telefoneUsuario"></p>
+          </div>
+          <button type="button" class="btn-editar" title="Editar perfil">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </div>
+      </div>
 
-        <span>Meus pedidos</span>
+      <div class="acoes-perfil">
+        <button class="item-perfil" onclick="window.location.href='/pedidos'">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span>Meus pedidos</span>
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
 
-        <i class="fa-solid fa-chevron-right"></i>
+      <button type="button" class="btn-sair">
+        Sair da conta
       </button>
 
     </div>
 
-    <button type="button" class="btn-sair">
-      Sair da conta
-    </button>
+    </div>
 
   </div>
 

@@ -1,10 +1,19 @@
 document.addEventListener("DOMContentLoaded", () => {
   let usuario = JSON.parse(localStorage.getItem("usuario"));
 
+  const viewVisitante = document.getElementById("viewVisitante");
+  const viewLogado    = document.getElementById("viewLogado");
+
+  // ─── Visitante ────────────────────────────────────────────────────────────
   if (!usuario) {
-    window.location.href = "/";
+    viewVisitante.style.display = "block";
+    viewLogado.style.display    = "none";
     return;
   }
+
+  // ─── Logado ───────────────────────────────────────────────────────────────
+  viewVisitante.style.display = "none";
+  viewLogado.style.display    = "block";
 
   const nomeUsuario = document.getElementById("nomeUsuario");
   const telefoneUsuario = document.getElementById("telefoneUsuario");
@@ -41,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     usuario = JSON.parse(localStorage.getItem("usuario"));
 
     if (!usuario) {
-      window.location.href = "/";
+      window.location.href = "/login";
       return;
     }
 
@@ -60,7 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     btnSair.addEventListener("click", () => {
       localStorage.removeItem("usuario");
       localStorage.removeItem("estadoCarrinho");
-      window.location.href = "/";
+      window.location.href = "/login";
     });
   }
 
@@ -69,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
       usuario = JSON.parse(localStorage.getItem("usuario"));
 
       if (!usuario) {
-        window.location.href = "/";
+        window.location.href = "/login";
         return;
       }
 

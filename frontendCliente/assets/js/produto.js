@@ -155,8 +155,18 @@ document.querySelector(".btn-add").addEventListener("click", async () => {
     Swal.fire({
       icon: "warning",
       title: "Faça login",
-      text: "Você precisa estar logado.",
-      confirmButtonColor: "#ff5b00"
+      text: "Você precisa estar logado para adicionar ao carrinho.",
+      showCancelButton   : true,
+      confirmButtonText  : "Fazer login",
+      cancelButtonText   : "Cadastrar-se",
+      confirmButtonColor : "#ff5b00",
+      cancelButtonColor  : "#b71c1c"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = "/login";
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        window.location.href = "/cadastro";
+      }
     });
     return;
   }
