@@ -38,7 +38,7 @@ if (!usuario) {
     text              : "Você precisa estar logado para ver o carrinho.",
     confirmButtonColor: "#ff5b00"
   }).then(() => {
-    window.location.href = "/";
+    window.location.href = "/login";
   });
 }
 

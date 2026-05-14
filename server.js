@@ -53,7 +53,8 @@ app.use("/", comandasRoutes);  // ← inclui PIX, cartão, webhook e /admin/api/
 
 app.use(express.static(path.join(__dirname, "frontendCliente")));
 
-app.get("/",        (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/login.html")));
+app.get("/",        (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/home.html")));
+app.get("/login",   (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/login.html")));
 app.get("/cadastro",(req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/cadastro.html")));
 app.get("/home",    (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/home.html")));
 app.get("/esqueci-senha", (req, res) => {
