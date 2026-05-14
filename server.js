@@ -15,6 +15,8 @@ const pedidosRoutes       = require("./backend/src/routes/pedidosRoutes");
 const adminAuthRoutes     = require("./backend/src/routes/adminAuthRoutes");
 const pagamentoRoutes     = require("./backend/src/routes/pagamentoRoutes");
 const usuariosRoutes = require("./backend/src/routes/usuariosRoutes");
+const mesasRoutes = require("./backend/src/routes/mesasRoutes");
+const comandasRoutes = require("./backend/src/routes/comandasRoutes");
 // ─── Middlewares ──────────────────────────────────────────────────────────────
 
 app.use(express.json());
@@ -43,7 +45,9 @@ app.use("/", areaEntregaRoutes);
 app.use("/", pedidosRoutes);
 app.use("/", adminAuthRoutes);
 app.use("/", pagamentoRoutes);
-app.use("/", usuariosRoutes);   // ← inclui PIX, cartão, webhook e /admin/api/mp-config
+app.use("/", usuariosRoutes); 
+app.use("/", mesasRoutes);
+app.use("/", comandasRoutes);  // ← inclui PIX, cartão, webhook e /admin/api/mp-config
 
 // ─── Frontend cliente ─────────────────────────────────────────────────────────
 
@@ -63,7 +67,8 @@ app.get("/produto", (req, res) => res.sendFile(path.join(__dirname, "frontendCli
 app.get("/carrinho",(req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/carrinho.html")));
 app.get("/pedidos", (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/pedidos.html")));
 app.get("/perfil",  (req, res) => res.sendFile(path.join(__dirname, "frontendCliente/pages/perfil.html")));
-
+app.get("/garcom", (req, res) => { res.sendFile(path.join(__dirname, "frontendCliente/pages/garcom.html"));
+});
 // ─── Middleware de proteção do admin ─────────────────────────────────────────
 
 function protegerAdmin(req, res, next) {
@@ -83,6 +88,9 @@ app.get("/admin/editar-produto", protegerAdmin, (req, res) => res.sendFile(path.
 app.get("/admin/categorias",     protegerAdmin, (req, res) => res.sendFile(path.join(__dirname, "frontendAdmin/pages/categorias.html")));
 app.get("/admin/adicionais",     protegerAdmin, (req, res) => res.sendFile(path.join(__dirname, "frontendAdmin/pages/adicionais.html")));
 app.get("/admin/area-entrega",   protegerAdmin, (req, res) => res.sendFile(path.join(__dirname, "frontendAdmin/pages/area-entrega.html")));
+app.get("/admin/mesas", protegerAdmin, (req, res) => {
+  res.sendFile(path.join(__dirname, "frontendAdmin/pages/mesas.html"));
+});
 
 // ── Nova página: configuração do Mercado Pago ────────────────────────────────
 app.get("/admin/mercadopago",    protegerAdmin, (req, res) => res.sendFile(path.join(__dirname, "frontendAdmin/pages/mercadopago.html")));

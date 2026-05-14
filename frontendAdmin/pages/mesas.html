@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mesas</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/admin/assets/css/admin.css">
+  <link rel="stylesheet" href="/admin/assets/css/mesas.css">
+</head>
+
+<body>
+ <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="loja-status">
+        <button id="btnStatusLoja" class="status-loja ligado" type="button">
+          <span class="switch-track">
+            <span class="switch-ball"></span>
+          </span>
+          <span id="textoStatusLoja">LIGADO</span>
+        </button>
+      </div>
+
+      <div class="logo-area">
+        <img src="/admin/assets/img/logoavenidao.png" alt="Logo Avenida Container" />
+      </div>
+
+      <nav class="menu">
+        <a href="/admin/index">
+          <img src="/admin/assets/icons/sino.png" alt="">
+          <span>Ver Pedidos</span>
+        </a>
+
+        <a href="/admin/cardapio">
+          <img src="/admin/assets/icons/cardapio.png" alt="">
+          <span>Cardápio</span>
+        </a>
+
+        <a href="/admin/categorias">
+          <img src="/admin/assets/icons/categoria.png" alt="">
+          <span>Categorias</span>
+        </a>
+
+        <a href="/admin/adicionais">
+          <img src="/admin/assets/icons/botao-mais.png" alt="">
+          <span>Adicionais</span>
+        </a>
+
+        <a href="/admin/area-entrega">
+          <img src="/admin/assets/icons/entrega.png" alt="">
+          <span>Área de entrega</span>
+        </a>
+          <a href="/admin/mesas" class="active" >
+        <i class="fa-solid fa-chair"></i>
+        <span>Mesas</span>
+        </a>
+        
+      </nav>
+    </aside>
+  <main class="content">
+    <div class="titulo-pagina">Mesas</div>
+
+    <section class="box">
+      <h3>Cadastrar mesa</h3>
+
+      <div class="form-mesa">
+        <div>
+          <label>Número da mesa</label>
+          <input id="numeroMesa" type="number" placeholder="Ex: 1">
+        </div>
+
+        <div>
+          <label>Nome da mesa</label>
+          <input id="nomeMesa" type="text" placeholder="Ex: Mesa 1">
+        </div>
+
+        <button id="btnAdicionarMesa" type="button">
+          ADICIONAR MESA
+        </button>
+      </div>
+    </section>
+
+    <section class="box">
+      <h3>Mesas cadastradas</h3>
+
+      <div class="cabecalho-mesas">
+        <strong>Mesa</strong>
+        <strong>Status</strong>
+        <strong>Ativa</strong>
+        <strong>Ações</strong>
+      </div>
+
+      <div id="listaMesas"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/admin/assets/js/mesas.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Comanda Eletrônica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+  <link rel="stylesheet" href="/assets/css/garcom.css">
+  <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+  <div class="app-garcom">
+    <header class="topo-garcom">
+      <h1>Comanda Eletrônica</h1>
+      <p>Enviar pedido para a cozinha</p>
+    </header>
+
+    <section class="box-garcom">
+      <label>Nome do garçom</label>
+      <input id="garcomNome" type="text" placeholder="Ex: João">
+
+      <label>Mesa</label>
+      <select id="mesaSelect">
+        <option value="">Selecione a mesa</option>
+      </select>
+    </section>
+
+    <section class="box-garcom">
+      <h2>Produtos</h2>
+
+      <div id="categoriasGarcom" class="categorias-garcom"></div>
+
+      <div id="listaProdutosGarcom" class="lista-produtos-garcom"></div>
+    </section>
+
+    <section class="box-garcom carrinho-fixo">
+      <h2>Pedido da mesa</h2>
+
+      <div id="itensComanda"></div>
+
+      <div class="total-comanda">
+        <span>Total</span>
+        <strong id="totalComanda">R$ 0,00</strong>
+      </div>
+
+      <button id="btnEnviarComanda" class="btn-enviar-comanda">
+        ENVIAR PARA COZINHA
+      </button>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/assets/js/garcom.js"></script>
+</body>
+</html>

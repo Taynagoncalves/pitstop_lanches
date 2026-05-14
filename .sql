@@ -245,3 +245,23 @@ CREATE TABLE IF NOT EXISTS taxas_bairro (
 ALTER TABLE pedidos
 ADD COLUMN status_pagamento VARCHAR(50) DEFAULT 'aguardando',
 ADD COLUMN mercado_pago_payment_id VARCHAR(100) NULL;
+
+
+CREATE TABLE IF NOT EXISTS mesas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  numero INT NOT NULL,
+  nome VARCHAR(50) NULL,
+  status ENUM('livre', 'ocupada', 'fechando') DEFAULT 'livre',
+  ativo TINYINT(1) DEFAULT 1,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS comandas (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  mesa_id INT NOT NULL,
+  status ENUM('aberta', 'fechada', 'cancelada') DEFAULT 'aberta',
+  total DECIMAL(10,2) DEFAULT 0,
+  garcom_nome VARCHAR(100) NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fechado_em DATETIME NULL,
+  FOREIGN KEY (mesa_id) REFERENCES mesas(id)
+);

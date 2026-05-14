@@ -9,9 +9,9 @@ const db = mysql.createPool({
 
 db.getConnection((err, conn) => {
   if (err) {
-    console.error(" ERRO AO CONECTAR:", err);
+    console.error("❌ ERRO AO CONECTAR:", err);
   } else {
-    console.log("CONECTADO AO BANCO!");
+    console.log("✅ CONECTADO AO BANCO!");
     conn.release();
   }
 });
