@@ -5,180 +5,101 @@
 <script>
   (function () {
     const tema = localStorage.getItem("tema") === "dark" ? "dark" : "light";
-
     document.documentElement.className = tema + " theme-loading";
     document.documentElement.style.backgroundColor = tema === "dark" ? "#000" : "#fff";
-
     document.write(`
       <style>
-        html, body {
-          margin: 0;
-          padding: 0;
-          background: ${tema === "dark" ? "#000" : "#fff"} !important;
-        }
-
-        html.theme-loading body {
-          visibility: hidden !important;
-        }
+        html, body { margin: 0; padding: 0; background: ${tema === "dark" ? "#000" : "#fff"} !important; }
+        html.theme-loading body { visibility: hidden !important; }
       </style>
     `);
   })();
 </script>
-  <meta charset="UTF-8">
 
+  <meta charset="UTF-8">
   <title>Cadastro</title>
   <link rel="stylesheet" href="../assets/css/login.css">
   <link rel="stylesheet" href="../assets/css/tema.css">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" rel="stylesheet">
-  
+
 </head>
 <body>
-  
 
   <div class="container">
 
-    <!-- LOGO -->
     <div class="logo">
       <img src="../assets/img/logoavenidao.png" alt="Logo">
     </div>
 
-    <!-- FORM -->
     <form class="login-box" id="formCadastro">
       <h2>Crie sua conta</h2>
 
-      <div class="input-group">
-        <i class="fa-solid fa-user"></i>
-        <input type="text" placeholder="Seu nome">
-      </div>
-      <p class="erro-msg">Nome Obrigatório</p>
-
+      <!-- EMAIL -->
       <div class="input-group">
         <i class="fa-solid fa-envelope"></i>
-        <input type="email" placeholder="Seu email">
+        <input id="inputEmail" type="email" placeholder="Seu e-mail">
       </div>
-      <p class="erro-msg">Email Obrigatório</p>
+      <p class="erro-msg" id="erroEmail"></p>
 
+      <!-- SENHA -->
       <div class="input-group">
-        <i class="fa-solid fa-phone"></i>
-        <input type="text" placeholder="(00) 99999-1111">
+        <i class="fa-solid fa-lock"></i>
+        <input id="inputSenha" type="password" placeholder="Senha">
+        <button type="button" class="btn-olho" onclick="toggleSenha('inputSenha', this)">
+          <i class="fa-solid fa-eye"></i>
+        </button>
       </div>
-      <p class="erro-msg">Telefone Obrigatório</p>
-
- <div class="input-group">
-
-  <i class="fa-solid fa-lock"></i>
-
-  <input
-    type="password"
-    id="senha"
-    placeholder="Senha"
-  >
-
-  <button
-    type="button"
-    class="btn-olho"
-    onclick="toggleSenha('senha', this)"
-  >
-    <i class="fa-solid fa-eye"></i>
-  </button>
-
-</div>
-
-<p class="erro-msg">Senha Obrigatória</p>
-
-<div class="input-group">
-
-  <i class="fa-solid fa-lock"></i>
-
-  <input
-    type="password"
-    id="confirmarSenha"
-    placeholder="Confirmar Senha"
-  >
-
-  <button
-    type="button"
-    class="btn-olho"
-    onclick="toggleSenha('confirmarSenha', this)"
-  >
-    <i class="fa-solid fa-eye"></i>
-  </button>
-
-</div>
-
-<p class="erro-msg">
-  Confirmação de senha obrigatória
-</p>
+      <p class="erro-msg" id="erroSenha"></p>
 
       <!-- TERMOS -->
       <div class="terms-box">
         <input type="checkbox" id="termos">
         <label for="termos">
-          Eu concordo com os 
-          <span onclick="abrirTermos()">Termos de Uso</span> e 
+          Eu concordo com os
+          <span onclick="abrirTermos()">Termos de Uso</span> e
           <span onclick="abrirPrivacidade()">Política de Privacidade</span>
         </label>
       </div>
+      <p class="erro-termos" id="erroTermos">Você precisa aceitar os termos</p>
 
-      <p class="erro-termos">Você precisa aceitar os termos</p>
+      <button type="submit" class="btn-primary">CRIAR CONTA</button>
 
-    <button type="submit" class="btn-primary">
-  CRIAR CONTA
-</button>
+      <a href="/login" class="link" style="display:block;margin-top:12px;">
+        Já tenho conta
+      </a>
 
-  </div>
-  </form>
-<div id="modalTermos" class="modal">
-  <div class="modal-content">
-
-    <div class="modal-header">
-      <h3>Termos de Uso</h3>
-      <span class="fechar" onclick="fecharModal()">&times;</span>
-    </div>
-
-    <div class="modal-body">
-
-      <h4>1. Uso da Plataforma</h4>
-      <p>
-        Ao utilizar o aplicativo, você concorda em fornecer informações verdadeiras
-        e utilizar o sistema apenas para fins legais.
-      </p>
-
-      <h4>2. Cadastro</h4>
-      <p>
-        O usuário é responsável por manter a segurança de sua conta e senha.
-      </p>
-
-      <h4>3. Privacidade</h4>
-      <p>
-        Seus dados serão utilizados apenas para funcionamento da plataforma,
-        respeitando a Lei Geral de Proteção de Dados (LGPD).
-      </p>
-
-      <h4>4. Responsabilidades</h4>
-      <p>
-        Não nos responsabilizamos por uso indevido da conta ou informações fornecidas incorretamente.
-      </p>
-
-      <h4>5. Alterações</h4>
-      <p>
-        Os termos podem ser atualizados a qualquer momento sem aviso prévio.
-      </p>
-
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-aceitar" onclick="aceitarTermos()">
-        Aceitar termos
-      </button>
-    </div>
+    </form>
 
   </div>
-</div>
- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="../assets/js/cadastro.js"></script>
-<script src="../assets/js/tema.js"></script>
+
+  <!-- Modal Termos -->
+  <div id="modalTermos" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Termos de Uso</h3>
+        <span class="fechar" onclick="fecharModal()">&times;</span>
+      </div>
+      <div class="modal-body">
+        <h4>1. Uso da Plataforma</h4>
+        <p>Ao utilizar o aplicativo, você concorda em fornecer informações verdadeiras e utilizar o sistema apenas para fins legais.</p>
+        <h4>2. Cadastro</h4>
+        <p>O usuário é responsável por manter a segurança de sua conta e senha.</p>
+        <h4>3. Privacidade</h4>
+        <p>Seus dados serão utilizados apenas para funcionamento da plataforma, respeitando a Lei Geral de Proteção de Dados (LGPD).</p>
+        <h4>4. Responsabilidades</h4>
+        <p>Não nos responsabilizamos por uso indevido da conta ou informações fornecidas incorretamente.</p>
+        <h4>5. Alterações</h4>
+        <p>Os termos podem ser atualizados a qualquer momento sem aviso prévio.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-aceitar" onclick="aceitarTermos()">Aceitar termos</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../assets/js/cadastro.js"></script>
+  <script src="../assets/js/tema.js"></script>
 </body>
 </html>

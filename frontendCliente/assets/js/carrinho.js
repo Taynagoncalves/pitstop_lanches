@@ -27,20 +27,8 @@ let detalhePagamentoSelecionado = null;
 let precisaTrocoSelecionado     = false;
 let trocoParaSelecionado        = null;
 
-// ─── Pedido já criado (para troca de pagamento) ───────────────────────────────
 let pedidoCriadoId    = null;
 let pedidoCriadoTotal = null;
-
-if (!usuario) {
-  Swal.fire({
-    icon              : "warning",
-    title             : "Faça login",
-    text              : "Você precisa estar logado para ver o carrinho.",
-    confirmButtonColor: "#ff5b00"
-  }).then(() => {
-    window.location.href = "/login";
-  });
-}
 
 // ─── Configuração de entrega ──────────────────────────────────────────────────
 
@@ -53,6 +41,8 @@ async function carregarConfigEntrega() {
 // ─── Usuário ──────────────────────────────────────────────────────────────────
 
 function preencherUsuario() {
+  if (!usuario) return; // visitante preenche manualmente
+
   const nomeInput     = document.getElementById("nomeCliente");
   const telefoneInput = document.getElementById("telefoneCliente");
 
@@ -107,21 +97,18 @@ function atualizarPagamentos() {
   btnPagamentoOnline.classList.remove("hidden");
 }
 
-// ─── Trocar forma de pagamento (após pedido criado) ───────────────────────────
+// ─── Trocar forma de pagamento ────────────────────────────────────────────────
 
 window.trocarFormaPagamento = function () {
-  // Esconde área de pagamento online
   const areaPagamento = document.getElementById("areaPagamentoOnline");
   areaPagamento.classList.add("hidden");
   areaPagamento.innerHTML = "";
 
-  // Desmonta o Brick do cartão se estiver ativo
   if (window.paymentBrickController) {
     window.paymentBrickController.unmount();
     window.paymentBrickController = null;
   }
 
-  // Limpa seleção visual e variáveis
   pagamentoSelecionado        = null;
   detalhePagamentoSelecionado = null;
   precisaTrocoSelecionado     = false;
@@ -131,7 +118,6 @@ window.trocarFormaPagamento = function () {
     btn.classList.remove("selecionado");
   });
 
-  // Mostra botão de enviar para o cliente escolher de novo
   btnEnviarPedido.classList.remove("hidden");
   btnEnviarPedido.textContent = "Confirmar pagamento";
 };
@@ -185,6 +171,17 @@ function selecionarEntrega() {
 // ─── Carrinho ─────────────────────────────────────────────────────────────────
 
 async function carregarCarrinho() {
+  // Visitante sem login — carrinho vazio, campos preenchíveis manualmente
+  if (!usuario) {
+    listaCarrinho.innerHTML = `
+      <p style="font-size:13px;color:#777;margin:8px 0;">
+        Faça login para ver os itens do seu carrinho.
+      </p>
+    `;
+    renderizarTotalCarrinho();
+    return;
+  }
+
   const res   = await fetch(`/carrinho/${usuario.id}`);
   const itens = await res.json();
 
@@ -440,7 +437,27 @@ btnEnviarPedido.addEventListener("click", () => {
     return;
   }
 
-  // Se pedido já foi criado, só reprocessa o pagamento — não cria novo pedido
+  // Pede login se ainda não estiver logado
+  if (!usuario) {
+    Swal.fire({
+      icon              : "warning",
+      title             : "Faça login para continuar",
+      text              : "Você precisa estar logado para finalizar o pedido.",
+      showCancelButton  : true,
+      confirmButtonText : "Fazer login",
+      cancelButtonText  : "Cadastrar-se",
+      confirmButtonColor: "#ff5b00",
+      cancelButtonColor : "#b71c1c"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = "/login";
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        window.location.href = "/cadastro";
+      }
+    });
+    return;
+  }
+
   if (pedidoCriadoId) {
     processarPagamentoExistente();
     return;
@@ -466,7 +483,6 @@ async function processarPagamentoExistente() {
     return;
   }
 
-  // Trocou para pagamento presencial — atualiza o pedido no backend
   try {
     btnEnviarPedido.disabled    = true;
     btnEnviarPedido.textContent = "Atualizando…";
@@ -489,9 +505,7 @@ async function processarPagamentoExistente() {
       text              : `Pedido #${pedidoCriadoId} confirmado.`,
       confirmButtonText : "Acompanhar",
       confirmButtonColor: "#ff5b00"
-    }).then(() => {
-      window.location.href = "/pedidos";
-    });
+    }).then(() => { window.location.href = "/pedidos"; });
 
   } catch (erro) {
     console.error(erro);
@@ -502,7 +516,7 @@ async function processarPagamentoExistente() {
   }
 }
 
-// ─── Finalizar pedido (novo) ──────────────────────────────────────────────────
+// ─── Finalizar pedido ─────────────────────────────────────────────────────────
 
 async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false, trocoPara = null) {
   const nome     = document.getElementById("nomeCliente").value.trim();
@@ -567,7 +581,6 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
 
   const totalFinal = totalCarrinho + (taxaEntrega || 0);
 
-  // Guarda o pedido criado para permitir troca de pagamento
   pedidoCriadoId    = dados.pedido_id;
   pedidoCriadoTotal = totalFinal;
 
@@ -585,7 +598,6 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
         await abrirPagamentoCartao(dados.pedido_id, totalFinal);
       }
     });
-
     return;
   }
 
@@ -595,9 +607,7 @@ async function finalizarPedido(tipoPagamento, formaDetalhe, precisaTroco = false
     text              : `Pedido #${dados.pedido_id} enviado com sucesso.`,
     confirmButtonText : "Acompanhar",
     confirmButtonColor: "#ff5b00"
-  }).then(() => {
-    window.location.href = "/pedidos";
-  });
+  }).then(() => { window.location.href = "/pedidos"; });
 }
 
 // ─── Utilitários ──────────────────────────────────────────────────────────────
